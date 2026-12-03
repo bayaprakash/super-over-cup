@@ -849,7 +849,7 @@ function finishMatch(e){
     h('div',{class:'figs'},h('div',{},h('b',{text:G.runs}),h('small',{text:'Runs'})),h('div',{},h('b',{text:G.stats.fours}),h('small',{text:'Fours'})),h('div',{},h('b',{text:G.stats.sixes}),h('small',{text:'Sixes'})),h('div',{},h('b',{text:sr}),h('small',{text:'Strike rate'}))),
     battingTable(),
     h('div',{class:'actions'},
-      h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS)enterFS()}},'Play again'),
+      h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},'Play again'),
       h('button',{class:'btn',onclick:()=>{G=null;show('setup');renderProfile()}},'Change teams'),
       h('button',{class:'btn',onclick:()=>show('board')},'Records')),
     status));
@@ -976,6 +976,8 @@ window.addEventListener('keydown',e=>{
 });
 /* The match view fills the frame (YouTube owns real full screen). The page never requests full screen or locks the screen. */
 const vm=$('viewMatch');const wantFS=true;
+/* Fill the frame only inside YouTube Playables, where the iframe already is the whole screen. On an ordinary web page (e.g. iPhone Safari) a fixed full-page view would block scrolling. */
+function fsOK(){return PL}
 function enterFS(){if(!G||view!=='match')return;vm.classList.add('pseudo','fs');syncFS()}
 function exitFS(){vm.classList.remove('fs','pseudo');syncFS()}
 function syncRot(){}
@@ -985,7 +987,7 @@ function pauseGame(){if(!G||G.paused||G.over||!G.started)return;G.paused=true;$(
 function resumeGame(){if(!G||!G.paused)return;G.paused=false;$('pauseOv').hidden=true;lastTs=performance.now()}
 $('resumeBtn').addEventListener('click',resumeGame);
 $('overSum').addEventListener('click',e=>{if(e.target===$('overSum')&&G&&G.phase==='break'&&gt-G.pt>.5)endBreak()});
-$('startBtn').addEventListener('click',()=>{ac();newMatch();enterFS()});
+$('startBtn').addEventListener('click',()=>{ac();newMatch();if(fsOK())enterFS()});
 /* YouTube pause / resume: stop the loop, rendering and audio completely, resume only on onResume */
 var sysPause=false;
 function onSysPause(){
