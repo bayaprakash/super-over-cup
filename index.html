@@ -787,8 +787,7 @@ function renderMute(){const b=$('muteBtn');b.textContent=muted?'Sound off':'Soun
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('sc.muted',muted);renderMute()});
 
 /* ============ canvas / drawing ============ */
-const W=960,H=540,CX=480,HY=95,NY=430,K=1.8,U_ST=1.04,LATE=.2,CD=.22;
-const sc=u=>1/(1+K*(1-u)),gy=u=>HY+(NY-HY)*sc(u);
+const W=960,H=540,CX=480,LATE=.2,CD=.1;
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas');
 let PX=1;
 function resizeCanvas(){
@@ -808,8 +807,6 @@ const TYPES=[
  {id:'bouncer',label:'Bouncer',T:.95,ub:.45,hA:58,kmh:[136,148],w:10,win:.9},
  {id:'full',label:'Full toss',T:1.0,ub:1,hA:30,kmh:[118,134],w:10,win:1}
 ];
-const TABLE={perfect:[[6,.45],[4,.55]],good:[[4,.34],[2,.2],[3,.06],[1,.28],[0,.12]],edge:[[1,.38],[2,.14],[0,.33],['W',.15]],mis:[[1,.28],[0,.38],['W',.34]]};
-const pick=t=>{let r=Math.random(),a=0;for(const [v,p] of t){a+=p;if(r<a)return v}return t[t.length-1][0]};
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 function oppScore(overs,str,tgt){
   const base={1:11.5,5:11.5,10:10.4,20:7.9}[overs];
@@ -820,28 +817,13 @@ function oppScore(overs,str,tgt){
 }
 function makeDelivery(str){
   const PC=G&&G.pc||PITCHES[0],wt=x=>x.w*(PC.mix[x.id]||1);let r=Math.random()*TYPES.reduce((a,t)=>a+wt(t),0),t=TYPES[0];for(const x of TYPES){r-=wt(x);if(r<=0){t=x;break}}
-  const wide=Math.random()<.06,onLine=Math.random()<.8;
-  const sgn=()=>Math.random()<.5?-1:1;
-  const lat1=wide?sgn()*(68+Math.random()*8):onLine?(Math.random()*2-1)*13:sgn()*(18+Math.random()*18);
-  const kmh=Math.round(lerp(t.kmh[0],t.kmh[1],Math.random()));
-  return{type:t,TA:t.T*(.97+Math.random()*.06),ub:t.ub,h0:78,hA:t.ub<.85?t.hA*PC.bounce:t.hA,lat0:(Math.random()*2-1)*5,lat1,
-    swing:t.spin?sgn()*(16+Math.random()*10)*PC.turn:(Math.random()<.4*PC.move?sgn()*8*PC.move:0),wide,onLine:!wide&&Math.abs(lat1)<=16,kmh,
-    k:clamp(1.08-(str-70)/150,.85,1.15)*t.win*(wide?.6:1)*(G&&G.diff?G.diff.win:1)*(G&&G.pw||1)*PC.win};
-}
-function ballAt(d,t){
-  const u=t<=d.TA?t/d.TA:1+(U_ST-1)*Math.min(1,(t-d.TA)/LATE)+(t>d.TA+LATE?(t-d.TA-LATE)*.35:0);
-  const uu=Math.min(u,1),s=sc(Math.min(u,1.3)),y=gy(Math.min(u,1.3));
-  let lat=lerp(d.lat0,d.lat1,uu);if(d.swing&&uu>d.ub)lat+=d.swing*Math.sin(Math.PI*Math.min(1,(uu-d.ub)/(1-d.ub)));
-  let hh;
-  if(d.ub>=1)hh=d.h0+(d.hA-d.h0)*uu*uu;
-  else if(uu<d.ub)hh=d.h0*(1-Math.pow(uu/d.ub,2));
-  else{const w=(uu-d.ub)/(1-d.ub);hh=d.hA*w+18*Math.sin(Math.PI*w)*(d.ub<.8?1:.3)}
-  if(u>1)hh=d.hA*Math.max(0,1-(u-1)*8)*.8+4;
-  return{x:CX+lat*s,gy:y,h:hh*s,s,u,bounced:d.ub<1&&uu>=d.ub};
+  const D=PHYS.delivery(Math.random,t,PC,CD);D.type=t;D.kmh=Math.round(lerp(t.kmh[0],t.kmh[1],Math.random()));
+  D.k=clamp(1.08-(str-70)/150,.85,1.15)*t.win*(D.wide?.6:1)*(G&&G.diff?G.diff.win:1)*(G&&G.pw||1)*PC.win;
+  D.fate=PHYS.fate(D);return D;
 }
 function newMatch(){
   const TF=tourNext(),me=findCountry(TF?TF.me:S.mine),op=findCountry(TF?TF.op:S.opp),ov=TF?TF.overs:S.overs;
-  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=groundOf(),pc=pitchOf(),o=oppScore(ov,op.s,dif.tgt*gd.tgt*pc.tgt);RR=gd.r;
+  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=groundOf(),pc=pitchOf(),o=oppScore(ov,op.s,dif.tgt*gd.tgt*pc.tgt*ENG_TGT);RR=gd.r;
   G={me,op,diff:dif,overs:ov,maxBalls:ov*6,runs:0,wk:0,balls:0,target:o.runs+1,oppRuns:o.runs,oppWk:o.wk,
      phase:'intro',pt:0,del:null,tRel:0,shot:null,fx:null,over:false,started:false,
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},thisOver:[],pop:[],parts:[],shake:0,stumps:null,
@@ -911,13 +893,15 @@ function press(){
   const now=gt+Math.min(.05,(performance.now()-lastTs)/1000),t=now-G.tRel,d=G.del,dd=t-d.TA;
   if(dd<-.75){setComm('Too soon','Wait for the ball to reach the bat');return}
   const j=judge(dd,d.k);
-  let res={j,dd,hit:false,runs:0,out:null,bowled:false};
-  if(j==='early'||j==='late'){res.bowled=d.onLine&&(j==='late'||Math.random()<.4)}
-  else{let o=pick(TABLE[j]);const sx=G.gd?G.gd.six:1;if(o===6&&sx<1&&Math.random()>sx)o=4;else if(o===4&&sx>1&&(j==='perfect'||j==='good')&&Math.random()<(sx-1)*.5)o=6;
-    res.hit=true;if(o==='W')res.out='caught';else res.runs=o;res.sp=pickShot(d,res.runs,!!res.out)}
+  if(d.fate&&d.fate.out&&t>d.fate.t)return;
+  let res={j,dd,hit:j!=='early'&&j!=='late',runs:0,out:null};
   const start=dd<0?Math.max(t,d.TA-CD):t;
   G.bat.start=start;G.bat.miss=!res.hit;G.bat.t0=gt;
   res.tL=clamp(start+CD,0,d.TA+LATE-.01);
+  // a well-timed shot meets the ball in front of the pad; a poor one can be too late, the ball already in the stumps or on the pad
+  if(res.hit&&(j==='perfect'||j==='good'))res.tL=Math.min(res.tL,PHYS.tAtZ(d,1.05));
+  else if(res.hit&&d.fate&&(d.fate.out||d.fate.k==='pad')&&res.tL>d.fate.t+.01){res.hit=false;res.late=true}
+  if(res.hit){res.sp=pickShot(d,j);res.tl=PHYS.play(Math.random,d,res.tL,j,dd,res.sp,fieldXZ(),G.gd);res.runs=res.tl.runs;if(res.tl.res==='caught')res.out='caught'}
   G.shot=res;
 }
 function startBalls(){
@@ -957,15 +941,15 @@ function endCheck(){
   return null;
 }
 function say(a){return a[Math.floor(Math.random()*a.length)]}
-function popup(text,x,y,color,size,dur){G.pop.push({text,x,y,t0:gt,dur:dur||1.1,color,size:size||44})}
-function burst(x,y,n,cols,power){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(power||220);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t0:gt,life:.9+Math.random()*.7,c:cols[i%cols.length],s:2+Math.random()*3})}}
-function flashes(){for(let i=0;i<26;i++)G.parts.push({x:20+Math.random()*(W-40),y:72+Math.random()*56,vx:0,vy:0,t0:gt+Math.random()*.9,life:.12,c:'#fff',s:3,fl:1})}
+function popup(text,x,y,color,size,dur,delay){G.pop.push({text,x,y,t0:gt+(delay||0),dur:dur||1.1,color,size:size||44})}
+function burst(x,y,n,cols,power,delay){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(power||220);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t0:gt+(delay||0),life:.9+Math.random()*.7,c:cols[i%cols.length],s:2+Math.random()*3})}}
+function flashes(delay){for(let i=0;i<26;i++)G.parts.push({x:20+Math.random()*(W-40),y:72+Math.random()*56,vx:0,vy:0,t0:gt+(delay||0)+Math.random()*.9,life:.12,c:'#fff',s:3,fl:1})}
 
 /* apply outcome of the ball at the moment of contact / pass */
+/* apply the outcome of the ball: a shot was settled by the physics when it was played; a miss by where the ball went */
+const fielderName=fi=>fi===8?'the keeper':fi===9?'slip':fi===10?'the bowler':fieldName(FPOL[fi][0],FPOL[fi][1]);
 function resolveBall(){
-  const d=G.del,sh=G.shot,t=gt-G.tRel,ball=ballAt(d,Math.min(t,sh&&sh.hit?sh.tL:d.TA+LATE)),P0=ball3(d,Math.min(t,sh&&sh.hit?sh.tL:d.TA+LATE));
-  const bx=ball.x,by=ball.gy-ball.h,spot=fi=>{const f=fielderSpots()[fi];return[f[0],1.6,f[1]]},rim=(phi,k,y)=>{const a=phi*Math.PI/180;return[Math.sin(a)*RR*k,y,PCZ+Math.cos(a)*RR*k]};
-  G.stats.faced+=0;
+  const d=G.del,sh=G.shot;
   if(d.wide&&(!sh||!sh.hit)){
     G.runs+=1;G.overRuns+=1;sfx.wide();popup('WIDE +1',CX,300,'#c4a7ff',46);umpSig('wide',.15);
     G.thisOver.push({t:'Wd',c:'x'});renderDots();setHUD();setComm('Wide ball','+1 extra. Bowl it again.');
@@ -974,42 +958,40 @@ function resolveBall(){
   G.balls++;G.stats.faced++;G.overBalls++;
   {const sb=G.bt[G.st],qv=(sh&&sh.hit)?({perfect:1,good:.75,edge:.45,mis:.2})[sh.j]||0:0;sb.balls++;sb.q+=qv;G.overQ+=qv}
   if(sh&&sh.hit){
-    if(sh.out){ // caught
-      const fi=nearFielder(sh.sp.phi),to3=spot(fi);to3[1]=2.1;
-      G.fx={type:'caught',t0:gt,dur:clamp(Math.hypot(to3[0],to3[2])/30+.5,1.15,2.2),from3:P0,to3,arcm:10+Math.random()*8,fi};
-      G.wk++;batOut('c');sfx.hit(.2);setTimeout(sfx.out,900);
-      popup('CAUGHT!',CX,255,'#ff5d5d',70,1.4);popup(sh.sp.name,CX,318,'#ffffff',38,1.4);G.shake=.35;
-      finishBall('W','w',['Caught! '+sh.sp.name+' · '+NAMES[sh.j],say(['Skied it and the fielder holds on.','Straight to the man in the deep.','A catch under pressure.'])]);
-      G.fx.after=1.4;G.rp=mkReplay('caught',{fi,name:sh.sp.name});umpSig('out',G.fx.dur*.8);applause(.45,.85);
-    }else if(sh.runs>=4){
-      const six=sh.runs===6,phi=sh.sp.phi,B={x:CX,y:170};
-      G.fx={type:six?'six':'four',t0:gt,dur:six?1.9:1.5,from3:P0,to3:six?rim(phi,1.2+Math.random()*.1,7):rim(phi,1,BALL_R),arcm:six?24+Math.random()*10:1.4};
-      addRuns(sh.runs);if(six){G.stats.sixes++;sfx.hit(1);sfx.six();flashes()}else{G.stats.fours++;sfx.hit(.7);sfx.four()}
-      if(sh.j==='perfect')G.stats.perfect++;
-      popup(six?'SIX!':'FOUR!',CX,240,six?'#ffc83d':'#4cc9f0',92,1.4);
-      burst(CX,330,six?46:26,[G.me.k,G.me.t,'#ffc83d','#fff'],six?300:220);popup(sh.sp.name,CX,318,'#ffffff',38,1.4);
-      finishBall(String(sh.runs),six?'s':'f',[sh.runs+' runs! '+sh.sp.name+' · '+NAMES[sh.j],six?say(['Out of the ground!','Into the stands!','Maximum!']):say(['Races away to the rope.','Cracked through the gap.','Beautifully timed.'])]);
-      G.fx.after=six?1.0:.7;G.rp=mkReplay(six?'six':'four',{phi,name:sh.sp.name});umpSig(six?'six':'four',G.fx.dur*.7);for(let i=0;i<18;i++){const a=Math.random()*6.283,v=60+Math.random()*140;G.parts.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t0:gt+G.fx.dur*.92,life:.7+Math.random()*.5,c:six?'#ffc83d':'#4cc9f0',s:2.5+Math.random()*2.5,fw:1,g:200})}applause(six?1:.65,six?.9:.55);
+    const tl=sh.tl,spd=clamp(tl.tEnd/3.4,1.35,3),ev=tl.tEv/spd,name=sh.sp.name,who=tl.fi>=0?fielderName(tl.fi):'';
+    G.fx={type:tl.res==='caught'?'caught':tl.res==='six'?'six':tl.res==='four'?'four':'run',t0:gt,dur:tl.tEnd/spd,spd,tl,fi:tl.fi,runs:tl.runs};
+    if(sh.j==='perfect'&&tl.res!=='caught')G.stats.perfect++;
+    if(tl.res==='caught'){
+      G.wk++;batOut('c');sfx.hit(.2);setTimeout(sfx.out,ev*1000);
+      popup('CAUGHT!',CX,255,'#ff5d5d',70,1.4,ev);popup(name,CX,318,'#ffffff',38,1.4,ev);
+      finishBall('W','w',['Caught! '+name+' · '+NAMES[sh.j],tl.fi===8?'Edged, and the keeper takes it.':tl.fi===9?'Edged to slip, and taken.':tl.fi===10?'Caught and bowled!':tl.dive?'A diving catch by '+who+'!':'Taken by '+who+'.']);
+      G.fx.after=1.1;G.rp=mkReplay('caught',{tl,name,where:who});umpSig('out',ev+.25);applause(.45,ev+.1);
+    }else if(tl.res==='six'||tl.res==='four'){
+      const six=tl.res==='six',B={x:CX,y:170};addRuns(tl.runs);
+      if(six){G.stats.sixes++;sfx.hit(1);setTimeout(sfx.six,ev*1000);flashes(ev)}else{G.stats.fours++;sfx.hit(.7);setTimeout(sfx.four,ev*1000)}
+      popup(six?'SIX!':'FOUR!',CX,240,six?'#ffc83d':'#4cc9f0',92,1.4,ev);popup(name,CX,318,'#ffffff',38,1.4,ev);
+      burst(CX,330,six?46:26,[G.me.k,G.me.t,'#ffc83d','#fff'],six?300:220,ev);
+      finishBall(String(tl.runs),six?'s':'f',[tl.runs+' runs! '+name+' · '+NAMES[sh.j],six?(tl.carry?tl.carry+' metres. ':'')+say(['Out of the ground!','Into the stands!','Maximum!']):(tl.dropped?'Dropped, and it runs away to the rope.':say(['Races away to the rope.','Cracked through the gap.','Beautifully timed.']))]);
+      G.fx.after=six?.9:.6;G.rp=mkReplay(six?'six':'four',{tl,name});umpSig(six?'six':'four',ev+.15);
+      for(let i=0;i<18;i++){const a=Math.random()*6.283,v=60+Math.random()*140;G.parts.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t0:gt+ev,life:.7+Math.random()*.5,c:six?'#ffc83d':'#4cc9f0',s:2.5+Math.random()*2.5,fw:1,g:200})}applause(six?1:.65,ev);
     }else{
-      const fi=nearFielder(sh.sp.phi),to3=spot(fi);to3[1]=.5;
-      G.fx={type:'run',t0:gt,dur:1.1+sh.runs*.25,from3:P0,to3,arcm:sh.runs===0?.25:1.6,fi,runs:sh.runs};
-      addRuns(sh.runs);sfx.hit(.3);if(!sh.runs)G.stats.dots++;
-      if(sh.j==='perfect')G.stats.perfect++;
-      popup(sh.runs?'+'+sh.runs:'DOT',bx,300,sh.runs?'#fff':'#93abc2',48,1);
-      finishBall(sh.runs?String(sh.runs):'•','r',[(sh.runs?sh.runs+(sh.runs===1?' run':' runs'):'No run')+'. '+sh.sp.name+' · '+NAMES[sh.j],say(['Pushed into the gap.','Good running between the wickets.','Fielder cuts it off.'])]);
-      G.fx.after=.5;
+      addRuns(tl.runs);sfx.hit(.3);if(!tl.runs)G.stats.dots++;
+      popup(tl.runs?'+'+tl.runs:'DOT',CX,300,tl.runs?'#fff':'#93abc2',48,1,Math.min(G.fx.dur*.8,ev+.4));
+      finishBall(tl.runs?String(tl.runs):'•','r',[(tl.runs?tl.runs+(tl.runs===1?' run':' runs'):'No run')+'. '+name+' · '+NAMES[sh.j],tl.dropped?'Dropped! A chance goes down.':(tl.dive?'Diving stop by ':'Fielded by ')+who+'.'+(tl.runs>=2?' Good running.':'')]);
+      G.fx.after=.4;
     }
   }else{
-    const bowled=sh?sh.bowled:d.onLine;
-    const isBowled=sh?bowled:(d.onLine);
-    if(isBowled){
-      G.wk++;batOut('b');sfx.out();G.shake=.5;popup('BOWLED!',CX,255,'#ff5d5d',76,1.5);
-      G.stumps=[-.114,0,.114].map(x=>({x,vx:(Math.random()*2-1)*.6,vz:-(1+Math.random()*1.5),vr:2.5+Math.random()*3,sx:Math.random()*2-1,t0:gt})).concat([-.06,.06].map(x=>({bail:1,x,y:.72,vx:(Math.random()*2-1)*2,vy:2.5+Math.random()*2,vz:-(2+Math.random()*2),r:0,vr:(Math.random()*2-1)*14,t0:gt})));
-      {const sp=CAM.p(0,.5,0);burst(sp.x,sp.y,18,['#f4e4b8','#ffc83d'],200)}G.rp=mkReplay('bowled',{});umpSig('out',.15);applause(.4,.2);
-      finishBall('W','w',['Bowled! '+(sh?NAMES[sh.j]:'No shot offered'),say(['Clean bowled. The stumps are shattered.','Through the gate and into the stumps.','Beaten all ends up.'])]);
+    const f=d.fate||(d.fate=PHYS.fate(d));
+    if(f.out){
+      const lbw=f.k==='lbw',why=sh?(sh.late?'Too late':NAMES[sh.j]):'No shot offered';G.wk++;batOut(lbw?'lbw':'b');sfx.out();G.shake=lbw?.15:.5;
+      popup(lbw?'LBW!':'BOWLED!',CX,255,'#ff5d5d',76,1.5);
+      if(!lbw){const t0=G.tRel+f.t;G.stumps=[-.114,0,.114].map(x=>({x,vx:(Math.random()*2-1)*.6,vz:-(1+Math.random()*1.5),vr:2.5+Math.random()*3,sx:Math.random()*2-1,t0})).concat([-.06,.06].map(x=>({bail:1,x,y:.72,vx:(Math.random()*2-1)*2,vy:2.5+Math.random()*2,vz:-(2+Math.random()*2),r:0,vr:(Math.random()*2-1)*14,t0})));
+        const sp=CAM.p(0,.5,0);burst(sp.x,sp.y,18,['#f4e4b8','#ffc83d'],200)}
+      G.rp=mkReplay(lbw?'lbw':'bowled',{fate:f});umpSig('out',lbw?.55:.15);applause(.4,.2);
+      finishBall('W','w',[(lbw?'LBW! ':'Bowled! ')+why,lbw?say(['Trapped in front.','Plumb, in line and hitting.','Up goes the finger.']):say(['Clean bowled. The stumps are shattered.','Through the gate and into the stumps.','Beaten all ends up.'])]);
     }else{
-      G.stats.dots++;sfx.tick();popup(sh?'MISSED':'BEATEN',CX,300,'#93abc2',48,1);
-      finishBall('•','r',[sh?'Missed it':'Left alone',say(['Just wide of the stumps.','The ball whistles past.','Lucky escape.'])]);
+      G.stats.dots++;sfx.tick();popup(f.k==='pad'?'PADDED':sh?'MISSED':'BEATEN',CX,300,'#93abc2',48,1);
+      finishBall('•','r',[f.k==='pad'?'Off the pad':sh?'Missed it':'Left alone',f.k==='pad'?say(['Going down the leg side. Not out.','Hit outside the line. Not out.']):say(['Just wide of the stumps.','The ball whistles past.','Lucky escape.'])]);
     }
     G.fx=null;G.afterDelay=.55;
   }
@@ -1025,7 +1007,7 @@ function battingTable(){
   const tb=h('tbody');
   for(const b of rows){
     const i=G.bt.indexOf(b),on=!b.out&&!G.over&&i===G.st,sr=b.balls?(b.runs*100/b.balls).toFixed(0):'–';
-    tb.append(h('tr',{class:on?'on':''},h('td',{text:G.roster[b.n-1]+(on?'*':'')+(b.out?(b.out==='c'?' (caught)':' (bowled)'):'')}),h('td',{text:b.runs+' ('+b.balls+')'}),h('td',{text:b.fours}),h('td',{text:b.sixes}),h('td',{text:sr}),h('td',{class:'stars',text:b.balls?starStr(b.q/b.balls):'–'})));
+    tb.append(h('tr',{class:on?'on':''},h('td',{text:G.roster[b.n-1]+(on?'*':'')+(b.out?(b.out==='c'?' (caught)':b.out==='lbw'?' (lbw)':' (bowled)'):'')}),h('td',{text:b.runs+' ('+b.balls+')'}),h('td',{text:b.fours}),h('td',{text:b.sixes}),h('td',{text:sr}),h('td',{class:'stars',text:b.balls?starStr(b.q/b.balls):'–'})));
   }
   return h('div',{class:'bts-wrap'},h('table',{class:'bts'},h('thead',{},head),tb));
 }
@@ -1067,7 +1049,7 @@ function update(dt){
     case'flight':{
       const d=G.del,sh=G.shot;
       if(sh&&sh.hit&&t>=sh.tL){resolveBall();if(G.fx)G.fx.t0=gt;break}
-      if(t>=d.TA+LATE){resolveBall();G.afterDelay=G.afterDelay||.55;if(G.phase==='flight'){G.phase='after';G.pt=gt}}
+      if(t>=Math.max(d.TA+LATE,d.fate&&(d.fate.out||d.fate.k==='pad')?d.fate.t+.05:0)){resolveBall();G.afterDelay=G.afterDelay||.55;if(G.phase==='flight'){G.phase='after';G.pt=gt}}
       break}
     case'after':{
       const wait=G.rp?G.rp.start+(G.rp.cut?.05:G.rp.len)+.1:G.fx?G.fx.dur+(G.fx.after||.4):(G.afterDelay||.5);
@@ -1297,17 +1279,15 @@ function fieldName(phi,rad){
 function mkReplay(kind,o){
   try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return null}catch(e){}
   const rp={type:kind};
-  if(kind==='bowled'){
-    const d=G.del;rp.view='pitch';rp.start=.95;rp.len=2.4;rp.fly=1.0;rp.cam=CAMB;
-    rp.lat0=clamp(d.lat0,-5,5)*.0072;rp.lat1=clamp(d.lat1,-12,12)*.0085;rp.ub=d.ub;rp.hend=clamp(d.hA/60*1.3,.12,.6);
+  if(kind==='bowled'||kind==='lbw'){
+    const d=G.del,f=o.fate;rp.view='pitch';rp.start=.95;rp.len=2.4;rp.fly=1.0;rp.cam=CAMB;rp.D=d;rp.lbw=kind==='lbw';rp.ft=rp.lbw?PHYS.tAtZ(d,0):f.t;rp.fp=f.t/rp.ft;rp.ub=d.ub<1?d.tb/rp.ft:1;
     rp.kmh=d.kmh;rp.label=d.type.label;
     rp.st=[-1,0,1].map(i=>({x:i*.1143,vx:(Math.random()*2-1)*1.6+i*.5,vy:2.5+Math.random()*2.5,vr:(Math.random()*2-1)*7}));
     return rp;
   }
-  rp.view='field';rp.start=G.fx.dur+.85;rp.cam=CAMA;
-  if(kind==='caught'){rp.name=o.name;rp.phi=FPOL[o.fi][0];rp.rad=FPOL[o.fi][1];rp.fly=1.1;rp.len=2.4;rp.H=15;rp.fi=o.fi}
-  else{rp.name=o.name;rp.phi=o.phi;rp.rad=kind==='six'?1.1+Math.random()*.12:1;rp.fly=kind==='six'?1.35:1;rp.len=kind==='six'?2.7:2.1;rp.H=kind==='six'?34:0}
-  const a=rp.phi*Math.PI/180;rp.xe=RR*rp.rad*Math.sin(a);rp.ze=PCZ+RR*rp.rad*Math.cos(a);rp.dist=Math.round(Math.hypot(rp.xe,rp.ze));
+  const tl=o.tl,end=kind==='six'?tl.land:tl.evP;
+  rp.view='field';rp.start=G.fx.dur+.85;rp.cam=CAMA;rp.name=o.name;rp.tl=tl;rp.tT=kind==='six'?tl.tEnd-.2:tl.tEv;rp.where=o.where||'';
+  rp.fly=clamp(rp.tT/1.8,.9,1.5);rp.len=rp.fly+1.3;rp.xe=end[0];rp.ze=end[2];rp.dist=tl.carry||Math.round(Math.hypot(rp.xe,rp.ze));
   if(kind==='six')rp.figs=Array.from({length:24},()=>[(Math.random()-.5)*22,(Math.random()-.5)*22,Math.random()*6.3]);
   return rp;
 }
@@ -1363,8 +1343,8 @@ function rpTitle(c,rp,q,t0,title,color,sub){const oy=rp.view==='field'?350:0;
   c.restore();
 }
 function drawField(c,rp,q){
-  const cam=rp.cam,T=rp.fly,pr=clamp(q/T,0,1),e=rp.type==='four'?1-Math.pow(1-pr,1.8):pr;
-  const P=u=>{const y=rp.type==='four'?1.1*(1-u)+2.4*Math.abs(Math.sin(u*Math.PI*3))*(1-u*.6):rp.type==='caught'?1.2*(1-u)+4*rp.H*u*(1-u)+1.7*u:1.2*(1-u)+4*rp.H*u*(1-u);return[rp.xe*u,y,rp.ze*u]};
+  const cam=rp.cam,T=rp.fly,pr=clamp(q/T,0,1),e=pr;
+  const P=u=>PHYS.at(rp.tl,u*rp.tT);
   const pt=u=>{const w=P(u);return cam.p(w[0],w[1],w[2])},gp=u=>{const w=P(u);return cam.p(w[0],0,w[2])};
   const n=Math.max(2,Math.round(50*e));
   c.lineCap='round';c.lineJoin='round';
@@ -1393,21 +1373,20 @@ function drawField(c,rp,q){
   }
   if(rp.type==='six')rpTitle(c,rp,q,T*.75,'SIX!','#ffc83d',rp.name+' · '+rp.dist+' m'+(AD?AD.tag('sixes'):''));
   else if(rp.type==='four')rpTitle(c,rp,q,T*.75,'FOUR!','#4cc9f0',rp.name+' · to the rope'+(AD?AD.tag('fours'):''));
-  else rpTitle(c,rp,q,T*.75,'CAUGHT!','#ff5d5d',rp.name+' · taken at '+fieldName(rp.phi,rp.rad));
+  else rpTitle(c,rp,q,T*.75,'CAUGHT!','#ff5d5d',rp.name+' · taken by '+rp.where);
 }
 function drawPitch(c,rp,q){
   const cam=rp.cam,T=rp.fly,u=clamp(q/T,0,1),ub=rp.ub;
-  const P=v=>{const z=20.12*(1-v),lat=lerp(rp.lat0,rp.lat1,v);let y;
-    if(ub>=1)y=lerp(2.1,rp.hend,v*v);else if(v<ub)y=2.1*(1-Math.pow(v/ub,2));else{const w=(v-ub)/(1-ub);y=rp.hend*w+.55*Math.sin(Math.PI*w)*(ub<.8?1:.3)}
-    return[lat,y,z]};
+  const P=v=>PHYS.pos(rp.D,v*rp.ft);
   const pt=v=>{const w=P(v);return cam.p(w[0],w[1],w[2])},gp=v=>{const w=P(v);return cam.p(w[0],0,w[2])};
   c.lineCap='round';c.lineJoin='round';
   if(ub<1&&u>=ub){const w=P(ub),m=cam.p(w[0],0,w[2]);c.strokeStyle='rgba(255,200,61,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(m.x,m.y,m.s*.07+3,m.s*.025+1.5,0,0,7);c.stroke()}
   const n=Math.max(2,Math.round(60*u));
   c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=2.5;c.beginPath();for(let i=0;i<=n;i++){const p=gp(u*i/n);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
   c.strokeStyle='rgba(255,200,61,.3)';c.lineWidth=9;c.beginPath();for(let i=0;i<=n;i++){const p=pt(u*i/n);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
-  c.strokeStyle='#fff3c4';c.lineWidth=2.8;c.beginPath();for(let i=0;i<=n;i++){const p=pt(u*i/n);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
-  const t3=Math.max(0,q-T);
+  c.strokeStyle='#fff3c4';c.lineWidth=2.8;c.beginPath();for(let i=0;i<=n;i++){const v=u*i/n;if(rp.lbw&&v>rp.fp)break;const p=pt(v);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
+  if(rp.lbw&&u>rp.fp){c.strokeStyle='#ff5d5d';c.lineWidth=2.8;c.setLineDash([6,5]);c.beginPath();for(let i=0;i<=20;i++){const p=pt(lerp(rp.fp,u,i/20));i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();c.setLineDash([])}
+  const t3=rp.lbw?0:Math.max(0,q-T);
   c.strokeStyle='#f4e4b8';
   rp.st.forEach((s,i)=>{
     let bx=s.x,by=0,r=0;if(t3>0){bx=s.x+s.vx*t3;by=Math.max(0,s.vy*t3-4.9*t3*t3);r=s.vr*t3}
@@ -1427,47 +1406,155 @@ function drawPitch(c,rp,q){
     c.strokeStyle='#ffc83d';c.lineWidth=4;if(t3<=0){c.beginPath();c.moveTo(gx-.13*k,gyy-.711*k);c.lineTo(gx+.13*k,gyy-.711*k);c.stroke()}
     if(u>=1){const h2=P(1);c.fillStyle='#e5383b';c.beginPath();c.arc(gx+h2[0]*k,gyy-h2[1]*k,10,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke()}
     c.restore()}
-  rpTitle(c,rp,q,T*.8,'BOWLED!','#ff5d5d',rp.kmh+' km/h · '+rp.label+' · hits the stumps');
+  rpTitle(c,rp,q,T*.8,rp.lbw?'LBW!':'BOWLED!','#ff5d5d',rp.kmh+' km/h · '+rp.label+(rp.lbw?' · in line, hitting the stumps':' · hits the stumps'));
 }
-/* Named cricket shots. Each delivery type has the shots a batter would really play; phi is the direction in degrees
-   (0 = straight, + = off side, - = leg side, beyond +-100 = behind the wicket). */
+/*PHYS:BEGIN*/
+/* Ball physics, shared by the game and the offline calibration. Pure: everything comes in through the arguments
+   (a random-number function among them); nothing here reads the page or the match.
+   Units: metres and seconds of game time (deliveries are slowed down for playability, gravity is real).
+   World: x across (+ = off side), y up, z along the pitch (batter's stumps 0, bowler's 20.12), field centre z = 10. */
+const PHYS=(()=>{
+const g=9.81,BR=.036,ZR=18.9,ZC=1.35,PCZ=10,DRAG=.0078,TICK=1/120;
 const SHOTS={
- fast:[['Cover drive',22,52],['Straight drive',-8,8],['Square cut',62,92],['Pull shot',-100,-68,2],['Upper cut',100,132,2],['On drive',-35,-12]],
- medium:[['Cover drive',22,52],['Straight drive',-8,8],['On drive',-35,-12],['Flick shot',-62,-38],['Square cut',62,92],['Pull shot',-100,-68,2]],
- spin:[['Sweep shot',-80,-50,7],['Reverse sweep',70,105,7],['Lofted drive',-10,12],['Slog sweep',-60,-30,7],['Late cut',85,115]],
- yorker:[['Helicopter shot',-70,-30],['Scoop shot',138,158,8],['Straight drive',-8,8],['Flick shot',-60,-35]],
- bouncer:[['Pull shot',-100,-70,2],['Hook shot',-128,-98,2],['Upper cut',100,135,2],['Ramp shot',145,162,2]],
- full:[['Straight drive',-8,8],['Cover drive',22,52],['Off drive',8,30],['Helicopter shot',-70,-30]]
-};
+ fast:[['Cover drive',22,52],['Straight drive',-8,8],['Square cut',62,92],['Pull shot',-100,-68,2,1],['Upper cut',100,132,2,1],['On drive',-35,-12]],
+ medium:[['Cover drive',22,52],['Straight drive',-8,8],['On drive',-35,-12],['Flick shot',-62,-38],['Square cut',62,92],['Pull shot',-100,-68,2,1]],
+ spin:[['Sweep shot',-80,-50,7],['Reverse sweep',70,105,7],['Lofted drive',-10,12,0,1],['Slog sweep',-60,-30,7,1],['Late cut',85,115]],
+ yorker:[['Helicopter shot',-70,-30,0,1],['Scoop shot',138,158,8,1],['Straight drive',-8,8],['Flick shot',-60,-35]],
+ bouncer:[['Pull shot',-100,-70,2,1],['Hook shot',-128,-98,2,1],['Upper cut',100,135,2,1],['Ramp shot',145,162,2,1]],
+ full:[['Straight drive',-8,8],['Cover drive',22,52],['Off drive',8,30],['Helicopter shot',-70,-30,0,1]]};
 const SECT=[['Fine leg',-160,-100,'Leg glance'],['Leg side',-100,-35,'Flick shot'],['Straight',-35,35,'Straight drive'],['Off side',35,100,'Cover drive'],['Third man',100,160,'Late cut']];
+const ang=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---- the delivery: release, pitch (bounce), arrival at the bat; then on to the stumps if missed ---- */
+function delivery(rnd,ty,pc,lag){
+  const sg=()=>rnd()<.5?-1:1,spin=!!ty.spin,TA=ty.T*(.97+rnd()*.06),TP=TA+(lag||0),ub=ty.ub,xr=spin?.3:.5,yr=spin?1.95:2.15;
+  const wide=rnd()<.06,r=rnd();let xc,line;
+  if(wide){xc=sg()*(.9+rnd()*.1);line='wide'}
+  else if(r<LINE.stumps){xc=(rnd()*2-1)*.13;line='stumps'}
+  else if(r<LINE.off){xc=.19+rnd()*.3;line='off'}
+  else{xc=-(.19+rnd()*.25);line='leg'}
+  const H={fast:.62,medium:.58,spin:.52,yorker:.1,bouncer:1.5,full:.9}[ty.id]||.6;
+  const hc=(ub<.85?H*pc.bounce:H)*(.9+rnd()*.2);
+  const turn=spin?sg()*(.16+rnd()*.14)*pc.turn:(rnd()<.45*pc.move?sg()*(.04+rnd()*.06)*pc.move:0);
+  const swing=!spin&&rnd()<.3?sg()*(.05+rnd()*.08):0,f=spin?.84:pc.id==='bouncy'?.92:.88;
+  const D={TA,TP,ub,xr,yr,xc,hc,turn,swing,wide,line,f};
+  if(ub<1){const tb=TP*ub,dt=TP-tb;D.tb=tb;D.vz1=(ZR-ZC)/(tb+f*dt);D.vz2=D.vz1*f;D.zb=ZR-D.vz1*tb;D.vy1=(g/2*tb*tb-yr)/tb;D.vy2=(hc+g/2*dt*dt)/dt;D.xb=xr+(xc-xr)*ub-turn}
+  else{D.vz1=(ZR-ZC)/TP;D.vy1=(hc-yr+g/2*TP*TP)/TP}
+  return D;
+}
+const LINE={stumps:.66,off:.92};
+function pos(D,t){
+  if(D.ub<1&&t>=D.tb){const u=t-D.tb,dt=D.TP-D.tb;return[D.xb+(D.xc-D.xb)*u/dt,Math.max(BR,BR+D.vy2*u-g/2*u*u),D.zb-D.vz2*u]}
+  const tb=D.ub<1?D.tb:D.TP,s=t/tb,xe=D.ub<1?D.xb:D.xc,y=BR+D.yr+D.vy1*t-g/2*t*t;
+  return[D.xr+(xe-D.xr)*s+D.swing*4*s*(1-s),D.ub<1?Math.max(BR,y):y,ZR-D.vz1*t];
+}
+const bounceAt=D=>D.ub<1?[D.xb,0,D.zb]:null;
+const tAtZ=(D,z)=>D.ub<1?(z<=D.zb?D.tb+(D.zb-z)/D.vz2:(ZR-z)/D.vz1):(ZR-z)/D.vz1;
+/* a ball the batter missed: does it hit the stumps, or the pad in line (LBW), or the pad outside the line? */
+function fate(D){
+  const tp=tAtZ(D,.95),p=pos(D,tp),ts=tAtZ(D,0),s=pos(D,ts),hits=Math.abs(s[0])<.152&&s[1]<.77&&!D.wide;
+  const pad=p[0]>-.36&&p[0]<-.03&&p[1]<.6;
+  if(pad){const out=hits&&!(D.ub<1&&D.xb<-.2);return{k:out?'lbw':'pad',out,t:tp,at:p}}
+  if(hits)return{k:'bowled',out:true,t:ts,at:s};
+  return{k:D.wide?'wide':'miss',out:false,t:ts,at:s};
+}
+/* ---- the shot ---- */
+function shot(rnd,tid,sec,fpol,gap,wide){
+  const L=SHOTS[tid]||SHOTS.medium;let s,a,b;
+  if(sec){const V=[];for(const x of L){V.push(x);if(Math.abs(x[1])>140)V.push([x[0],-x[2],-x[1],x[3],x[4]])}
+    const fit=V.filter(x=>Math.max(x[1],sec[1])<Math.min(x[2],sec[2]));
+    if(fit.length){s=fit[Math.floor(rnd()*fit.length)];a=Math.max(s[1],sec[1]);b=Math.min(s[2],sec[2])}else{s=[sec[3],sec[1],sec[2],0,0];a=sec[1];b=sec[2]}}
+  else{s=L[Math.floor(rnd()*L.length)];const fl=Math.abs(s[1])>140&&rnd()<.5?-1:1,lo=s[1]*fl,hi=s[2]*fl;a=Math.min(lo,hi);b=Math.max(lo,hi)}
+  // the batter looks for a gap between the fielders inside the shot's arc
+  if(wide){a-=wide;b+=wide}
+  let best=a,bs=-1;for(let i=0;i<14;i++){const c=a+(b-a)*(i+rnd())/14;let m=360;for(const f of fpol)m=Math.min(m,ang(c,f[0]));if(m>bs){bs=m;best=c}}
+  const phi=rnd()<(gap==null?.75:gap)?best:a+rnd()*(b-a);
+  return{name:s[0],phi,loft:!!s[4],crouch:s[3]===7||s[3]===8?7:0,lean:s[3]===2?-3:0};
+}
+/* Q: launch speed (m/s) and elevation (degrees) by timing; tuned so the run mix stays close to the old table */
+const Q={perfect:{v:[42,48],vl:[35,43],lo:[27,37],gr:[1,5],pL:.3,pLs:.75,sd:3,gap:1,wide:14},good:{v:[28,37],vl:[30,37],lo:[12,24],gr:[1,7],pL:.04,pLs:.2,sd:8,gap:.85},edge:{v:[9,17],thick:[7,14],thin:.45,sd:0},mis:{v:[6,13],sky:[10,17],skyP:.62,sd:28},
+ FLD:{react:[.3,.45],sp:[5.8,6.8],pick:.55,dive:1,thr:21,run1:2.75,run2:2.35,call:.3,safe:.2,keep:[.15,.25]},CATCH:{easy:.93,run:.86,dive:.4,hard:.28,mid:.1},BOUNCE:{e:.36,keep:.9}};
+/* Fielders: [x,z] in metres. Returns the whole life of the ball after the bat, settled now and replayed by the view. */
+function play(rnd,D,tc,j,dd,sp,fld,gr,o){
+  o=o||{};const R=gr.r,P0=pos(D,tc),q=Q[j]||Q.mis,rr=(a)=>a[0]+(a[1]-a[0])*rnd(),gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*rnd())};
+  let phi=sp.phi,th,v=rr(q.v)*(1+.05*(D.vz1/20-1))*(o.pw||1),edge=false;
+  if(j==='edge'){edge=true;if(rnd()<q.thin){phi=(dd>0?1:-1)*(150+rnd()*30);th=6+rnd()*14;v=(13+rnd()*8)*D.vz1/20}else{phi+=gauss()*45;th=rnd()*35;v=rr(q.thick)}}
+  else if(j==='mis'){phi+=gauss()*q.sd;if(rnd()<q.skyP){th=40+rnd()*25;v=rr(q.sky)}else th=-4+rnd()*14}
+  else{phi+=gauss()*q.sd+(j==='good'?cl(dd,-.12,.12)*-60:0);if(rnd()<(sp.loft?q.pLs:q.pL)){th=rr(q.lo);v=rr(q.vl)*(1+.05*(D.vz1/20-1))*(o.pw||1)}else th=rr(q.gr);if(Math.abs(sp.phi)>130){th=Math.max(th,18+rnd()*14);if(j!=='perfect')v*=.78}}
+  const a=phi*Math.PI/180,e=th*Math.PI/180;
+  let x=P0[0],y=Math.max(BR,P0[1]),z=P0[2],vx=v*Math.cos(e)*Math.sin(a),vy=v*Math.sin(e),vz=v*Math.cos(e)*Math.cos(a);
+  const FL=Q.FLD,C=Q.CATCH,F=fld.map((f,i)=>({x:f[0],z:f[1],react:rr(f[2]==='k'?FL.keep:FL.react),sp:rr(FL.sp),out:0,k:f[2]==='k'})),mu=.115/(gr.speed||1),path=[[0,x,y,z]];
+  const runD=(f,t)=>{const tr=t-f.react-f.out;if(tr<=0)return 0;return tr<.55?.5*12*tr*tr:1.8+f.sp*(tr-.55)};
+  let t=0,bounced=false,res=null,fi=-1,tEv=0,evP=null,dropped=false,dive=false,carry=0,lastS=0;
+  while(t<14&&!res){
+    t+=TICK;const sp2=Math.hypot(vx,vy,vz);
+    if(y>BR+1e-3||vy>0){vx-=DRAG*sp2*vx*TICK;vz-=DRAG*sp2*vz*TICK;vy-=(g+DRAG*sp2*vy)*TICK}
+    x+=vx*TICK;y+=vy*TICK;z+=vz*TICK;
+    if(y<BR){y=BR;if(vy<-1.3){vy=-vy*Q.BOUNCE.e;vx*=Q.BOUNCE.keep;vz*=Q.BOUNCE.keep;if(!bounced){bounced=true;carry=Math.hypot(x,z)}}else{vy=0;const h=Math.hypot(vx,vz),dv=mu*g*TICK;if(h<=dv){vx=0;vz=0}else{vx*=1-dv/h;vz*=1-dv/h}}}
+    if(t-lastS>=1/60){path.push([t,x,y,z]);lastS=t}
+    const rd=Math.hypot(x,z-PCZ);
+    if(rd>=R){if(!bounced&&y>BR+.3){res='six';carry=Math.hypot(x,z)}else res='four';tEv=t;evP=[x,y,z];break}
+    if(t<.12)continue;
+    // the first fielder who can get to the ball
+    for(let i=0;i<F.length;i++){const f=F[i],dist=Math.hypot(x-f.x,z-f.z),run=runD(f,t);
+      if(!bounced&&y>.15&&y<2.85){
+        const ready=t>f.react+f.out,reach=ready?run+.95:.45,dv=reach+(ready&&y<1.9&&t>f.react+.15?(f.k?1.9:1.5):0);
+        if(dist<=dv){const hard=sp2>26?C.hard:sp2>18?C.mid:0,dv2=dist>reach,p=(dv2?C.dive:dist<=reach-1.2?C.easy:C.run)-hard;
+          if(rnd()<p){res='caught';fi=i;tEv=t;evP=[x,y,z];dive=dv2;break}
+          // dropped: the ball pops off the hands
+          dropped=true;f.out+=.9;const s=Math.hypot(vx,vz)*.25;const r=(rnd()-.5)*2;vx=s*Math.sin(r)+vx*.05;vz=s*Math.cos(r)+vz*.05;vy=Math.abs(vy)*.2;break}}
+      else if(y<1.1&&dist<=(t>f.react+f.out?run+.9+(Math.hypot(vx,vz)>6?1.2:0):.4)){fi=i;tEv=t;evP=[x,BR,z];dive=dist>run+.9;res='field';break}
+    }
+  }
+  if(!res){res='field';fi=0;tEv=t;evP=[x,BR,z]}
+  const out={res,fi,tEv,evP,P0,phi,th,v,edge,dropped,dive,carry:Math.round(carry),runs:0,path};
+  if(fi>=0)out.fielder={from:[F[fi].x,F[fi].z],react:F[fi].react+F[fi].out,sp:F[fi].sp};
+  if(res==='six'){out.runs=6;// on into the crowd
+    let n=0;while(n++<240&&y>-.5){t+=TICK;const sp2=Math.hypot(vx,vy,vz);vx-=DRAG*sp2*vx*TICK;vz-=DRAG*sp2*vz*TICK;vy-=(g+DRAG*sp2*vy)*TICK;x+=vx*TICK;y+=vy*TICK;z+=vz*TICK;
+      const rd=Math.hypot(x,z-PCZ),floor=rd<R*1.08?0:(rd-R*1.08)*.5+1;if(t-lastS>=1/60){path.push([t,x,y,z]);lastS=t}if(y<floor)break}
+    out.tEnd=t+.2;out.land=[x,y,z];return out}
+  if(res==='four'){out.runs=4;out.tEnd=tEv+.15;return out}
+  if(res==='caught'){out.tEnd=tEv+.25;return out}
+  // fielded: pick up, throw to the end the batters are running to, count the runs they can complete before it arrives
+  const pick=dive?FL.dive:FL.pick,endZ=Math.abs(evP[2]-20.12)<Math.abs(evP[2])?20.12:0,tdist=Math.hypot(evP[0],evP[2]-endZ),tTh=tEv+pick,tRet=tTh+.15+tdist/FL.thr;
+  const runT=n=>n<=0?0:FL.call+FL.run1+FL.run2*(n-1);let runs=0;while(runs<4&&runT(runs+1)+FL.safe<tRet)runs++;
+  out.runs=runs;out.thr={t0:tTh,t1:tRet,from:[evP[0],1.6,evP[2]],to:[endZ?.0:0,1,endZ?20.6:-.4],end:endZ};out.tEnd=Math.max(tRet,runT(runs))+.2;
+  return out;
+}
+/* where a played ball is at time t, for drawing */
+function at(tl,t){
+  const P=tl.path;if(t<=0)return[P[0][1],P[0][2],P[0][3]];
+  if(tl.thr&&t>=tl.thr.t0){const T=tl.thr,u=cl((t-T.t0)/(T.t1-T.t0),0,1),h=Math.hypot(T.to[0]-T.from[0],T.to[2]-T.from[2]);
+    return[T.from[0]+(T.to[0]-T.from[0])*u,T.from[1]+(T.to[1]-T.from[1])*u+h*.05*4*u*(1-u),T.from[2]+(T.to[2]-T.from[2])*u]}
+  if(tl.res==='caught'&&t>=tl.tEv)return tl.evP.slice();
+  if(tl.res==='field'&&t>=tl.tEv)return[tl.evP[0],1.05,tl.evP[2]];
+  let lo=0,hi=P.length-1;if(t>=P[hi][0])return[P[hi][1],P[hi][2],P[hi][3]];
+  while(hi-lo>1){const m=(lo+hi)>>1;if(P[m][0]<=t)lo=m;else hi=m}
+  const A=P[lo],B=P[hi],u=(t-A[0])/(B[0]-A[0]||1);return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,A[3]+(B[3]-A[3])*u];
+}
+/* where a fielder is at time t: running from his spot to where he meets the ball */
+function fielderAt(tl,F0,t){
+  if(!tl.evP)return F0;const f=tl.fielder||{react:.3,sp:6.3},tr=t-f.react;if(tr<=0)return F0;
+  const d=tr<.55?6*tr*tr:1.8+f.sp*(tr-.55),dx=tl.evP[0]-F0[0],dz=tl.evP[2]-F0[1],D=Math.hypot(dx,dz)||1,k=Math.min(1,d/D);
+  return[F0[0]+dx*k,F0[1]+dz*k,k<1];
+}
+/* how far along the pitch the batters have run (in runs, 0..n) at time t */
+function runsAt(tl,t){const n=tl.runs>=4?0:tl.runs,F=Q.FLD;if(!n){const u=cl((t-F.call)/1.2,0,1);return Math.sin(u*Math.PI)*.12}
+  return t<F.call?0:t<F.call+F.run1?(t-F.call)/F.run1:Math.min(n,1+(t-F.call-F.run1)/F.run2)}
+return{SHOTS,SECT,LINE,Q,delivery,pos,bounceAt,tAtZ,fate,shot,play,at,fielderAt,runsAt,ZC,BR};
+})();
+/*PHYS:END*/
+const SHOTS=PHYS.SHOTS,SECT=PHYS.SECT;
+/* measured in the game through the real swing: the physics engine scores about 0.91x the runs of the old outcome table
+   for the same timing, so targets come down to keep chases as winnable as before */
+const ENG_TGT=.92;
 function aimSync(){const l=$('aimC');if(!l)return;const d=G&&G.dir;l.textContent=d==null?'Auto aim':SECT[d][0];l.classList.toggle('on',d!=null)}
 function aimStep(s){if(!G||G.over)return;if(G.dir==null)G.dir=s>0?3:1;else{const n=G.dir+s;G.dir=(n<0||n>=SECT.length)?null:n}aimSync()}
 {const L=$('aimL'),Cn=$('aimC'),Rr=$('aimR'),act=(el,f)=>el&&el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});
  act(L,()=>aimStep(-1));act(Rr,()=>aimStep(1));act(Cn,()=>{if(G&&!G.over){G.dir=G.dir==null?2:null;aimSync()}})}
 function angDiff(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d}
-/* Light AI assist: the batter aims at gaps in the field for runs and boundaries, and at a fielder when the shot is going to be caught. */
-function pickShot(d,runs,out){
-  const L=SHOTS[d.type.id]||SHOTS.medium,sec=G&&G.dir!=null?SECT[G.dir]:null;
-  let s,a,b;
-  if(sec){
-    const V=[];for(const x of L){V.push(x);if(Math.abs(x[1])>140)V.push([x[0],-x[2],-x[1],x[3]])}
-    const fit=V.filter(x=>Math.max(x[1],sec[1])<Math.min(x[2],sec[2]));
-    if(fit.length){s=fit[Math.floor(Math.random()*fit.length)];a=Math.max(s[1],sec[1]);b=Math.min(s[2],sec[2])}
-    else{s=[sec[3],sec[1],sec[2]];a=sec[1];b=sec[2]}
-  }else{
-    s=L[Math.floor(Math.random()*L.length)];
-    const flip=Math.abs(s[1])>140&&Math.random()<.5?-1:1,lo=s[1]*flip,hi=s[2]*flip;a=Math.min(lo,hi);b=Math.max(lo,hi);
-  }
-  let phi;
-  if(out){let best=FPOL[0],bd=1e9;const mid=(a+b)/2;for(const f of FPOL){const x=angDiff(f[0],mid);if(x<bd){bd=x;best=f}}phi=best[0]+(Math.random()*2-1)*4}
-  else{
-    const fl=FPOL.filter(f=>runs>=4?f[1]>=.75:f[1]<.75),use=fl.length?fl:FPOL;
-    let bestC=a,bs=-1;
-    for(let i=0;i<14;i++){const c=a+(b-a)*(i+Math.random())/14;let m=360;for(const f of use)m=Math.min(m,angDiff(c,f[0]));if(m>bs){bs=m;bestC=c}}
-    phi=Math.random()<.75?bestC:a+Math.random()*(b-a);
-  }
-  return{name:s[0],phi,crouch:s[3]===7||s[3]===8?7:0,lean:s[3]===2?-3:0};
-}
+/* The batter aims at gaps in the field inside the shot's arc (or the chosen aim sector). */
+function pickShot(d,j){const q=PHYS.Q[j]||{};return PHYS.shot(Math.random,d.type.id,G&&G.dir!=null?SECT[G.dir]:null,FPOL,q.gap,q.wide)}
 const nearFielder=phi=>FPOL.reduce((bi,f,i)=>angDiff(f[0],phi)<angDiff(FPOL[bi][0],phi)?i:bi,0);
 /* Umpires: the one behind the bowler's stumps signals wide, four, six and out; the square-leg umpire watches from the leg side. */
 function umpSig(k,delay){G.sig={k,t0:gt+delay};if(k!=='wide')G.cheer={t0:gt+delay,lvl:k==='six'?1:k==='four'?.75:.6,dur:k==='six'?3.2:2.4}}
@@ -1608,9 +1695,13 @@ function drawTour(c){
 const BATCAM=()=>mkCam([.7,2.55,-7.4],[.15,.9,21],820,480,262);
 let CAM=null,shotCam=null,boardTex=[];
 const BAT_X=-.42,BAT_Z=.95,CONTACT_Z=1.35,BALL_R=.036;
-/* Phase C adapter: the delivery model is still the 2D one (ballAt); this maps it into the world. */
-const LAT_M=.0127,HH_M=.028,Z_REL=18.9;
-function ball3(d,t){const b=ballAt(d,t);return[(b.x-CX)/b.s*LAT_M,Math.max(BALL_R,b.h/b.s*HH_M+BALL_R),Z_REL*(1-b.u/U_ST)]}
+/* the delivery in the world, from the physics module */
+function ball3(d,t){const p=PHYS.pos(d,t);p[1]=Math.max(BALL_R,p[1]);return p}
+/* everyone who can field the ball: the eight in the ring, the keeper, slip and the bowler (the physics order) */
+const KEEP=[.15,-11],SLIP=[1.9,-10.6],BOWL=[2.4,15.5];
+function fieldXZ(){return fielderSpots().concat([[KEEP[0],KEEP[1],'k'],[SLIP[0],SLIP[1],'k'],BOWL])}
+/* time inside the played ball's timeline (the replay of the shot runs faster than real time) */
+const fxT=fx=>clamp((gt-fx.t0)*fx.spd,0,fx.tl.tEnd);
 /* boundary boards, painted once per bake: the fan banner, then a web ad, else our own board */
 function makeBoardTex(){
   boardTex=[];const bc=['#e5383b','#ffc83d','#4cc9f0','#3ddc97','#a06cd5','#f77f00'];
@@ -1711,9 +1802,9 @@ const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
 function batterPose(){
   const b=G.bat,sh=G.shot;let a=.35,lean=0,cr=sh?((sh.sp&&sh.sp.crouch)||0)/7:.25,phi=sh&&sh.sp?sh.sp.phi:0;
   if(sh){const el=(gt-G.tRel)-b.start;
-    if(el<0)a=.35;else if(el<.05)a=lerp(.35,-2.4,el/.05);
-    else if(el<.33){const q=(el-.05)/.28,ee=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;a=lerp(-2.4,1.9,ee);lean=ee}
-    else if(el<.63){a=1.9;lean=1}else if(el<.83){const q=(el-.63)/.2;a=lerp(1.9,.35,q);lean=1-q}}
+    if(el<0)a=.35;else if(el<.03)a=lerp(.35,-2.4,el/.03);
+    else if(el<.17){const q=(el-.03)/.14,ee=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;a=lerp(-2.4,1.9,ee);lean=ee}
+    else if(el<.45){a=1.9;lean=1}else if(el<.65){const q=(el-.45)/.2;a=lerp(1.9,.35,q);lean=1-q}}
   else if(G.phase==='ready'||G.phase==='runup')a=.35+Math.abs(Math.sin(gt*2.4))*.18;
   const A=actQ(),bt=batOf();
   const o={x:BAT_X,z:BAT_Z,yaw:Math.PI/2,crouch:cr,lean:lean*.25,kit:G.me.k,trim:jerseyTrim(G.me.t),pads:1,helmet:1,feet:[[.33,.02],[-.32,-.03]],blade:bt.blade,edge:bt.edge};
@@ -1733,7 +1824,8 @@ function bowlerPose(){
     if(q>.72){const k=(q-.72)/.28,th=-2.6+k*2.7;o.run=null;o.feet=[[-.12,.55],[.14,-.5]];o.hands=[[-.25,1.35+k*.5,.35],[.2,1.45+Math.cos(th)*.62,Math.sin(th)*.62]]}}
   else if(ph==='flight'){const q=clamp(t/.9,0,1);o.z=lerp(19.6,15.8,1-Math.pow(1-q,2));o.x=.55+q*1.1;o.crouch=.25*(1-q);
     if(t<.25){const th=.1+t*7;o.hands=[[-.3,1.1,-.2],[.2,1.45+Math.cos(th)*.62,Math.sin(th)*.62]];o.feet=[[-.12,.5],[.14,-.5]]}else if(q<1)o.run=t*14}
-  else if(ph==='after'||ph==='done'){o.z=15.8;o.x=1.65;o.crouch=.2;o.yaw=G.fx?yawTo(o.x,o.z,0,0):Math.PI}
+  else if(ph==='after'||ph==='done'){o.z=15.8;o.x=1.65;o.crouch=.2;o.yaw=G.fx?yawTo(o.x,o.z,0,0):Math.PI;
+    const fx=G.fx;if(fx&&fx.tl&&fx.fi===10){const T=fxT(fx),p=PHYS.fielderAt(fx.tl,BOWL,T);o.x=p[0];o.z=p[1];if(p[2]){o.run=gt*15;o.yaw=yawTo(o.x,o.z,fx.tl.evP[0],fx.tl.evP[2])}if(fx.type==='caught'&&T>fx.tl.tEv-.35)o.hands=[[-.15,1.9,.25],[.15,1.9,.25]]}}
   if(A&&A.k==='out'){o.hands=[[-.25,2.05,.1],[.25,2.05,.1]];o.lift=Math.abs(Math.sin(A.q*7))*.25;o.run=null}
   else if(A&&(A.k==='six'||A.k==='four')){o.crouch=.5;o.hands=[[-.25,.9,.2],[.25,.9,.2]];o.run=null}
   return o;
@@ -1761,21 +1853,31 @@ function cast(cam){
   const out=[],A=actQ(),fx=G.fx,spots=fielderSpots(),ph=G.phase;
   spots.forEach(([x,z],i)=>{let o={x,z,yaw:yawTo(x,z,0,1),kit:G.op.k,trim:G.op.t,cap:1};
     if(ph==='runup'||ph==='flight'){o.crouch=.45;o.hands=[[-.22,.62,.25],[.22,.62,.25]];o.feet=[[-.25,0],[.25,0]]}
-    if(fx&&fx.fi===i&&fx.to3){const q=clamp((gt-fx.t0)/fx.dur,0,1),e=easeOut(q),t3=fx.to3;o.x=lerp(x,t3[0],e);o.z=lerp(z,t3[2],e);
-      if(q<1){o.yaw=yawTo(o.x,o.z,t3[0],t3[2]);o.run=gt*15;o.hands=null}
-      if(fx.type==='caught'&&q>.7){o.run=null;o.hands=[[-.15,2.1,.15],[.15,2.1,.15]]}}
+    if(fx&&fx.tl)fieldMove(o,i,[x,z],fx);
     if(A&&A.k==='out'){o.hands=[[-.25,2.1,0],[.25,2.1,0]];o.lift=Math.abs(Math.sin(A.q*8+i))*.3;o.run=null}
     else if(A&&(A.k==='six'||A.k==='four')){o.crouch=.4;o.hands=[[-.2,.75,.25],[.2,.75,.25]];o.run=null}
     out.push(o)});
+  [KEEP,SLIP].forEach(([x,z],k)=>{const o={x,z,yaw:0,kit:G.op.k,trim:G.op.t,cap:k,helmet:k?0:1,pads:k?0:1,crouch:.7,hands:[[-.2,.55,.3],[.2,.55,.3]],feet:[[-.3,0],[.3,0]]};
+    if(fx&&fx.tl)fieldMove(o,8+k,[x,z],fx);out.push(o)});
   out.push(bowlerPose(),umpirePose(),{x:-24,z:1,yaw:Math.PI/2,kit:'#f7f7f7',trim:'#1c1c1c',cap:1,legs:'#1c1c1c',hands:[[-.18,.95,.1],[.18,.95,.1]]});
   // the non-striker backs up, and both batters run when the ball goes into the field
   const ns={x:-1.25,z:20.4,yaw:Math.PI,kit:G.me.k,trim:jerseyTrim(G.me.t),pads:1,helmet:1,bat:{dir:[.15,-.95,.2]}};
   if(ph==='flight'){ns.z=lerp(20.4,18.6,clamp((gt-G.tRel)/.8,0,1))}
   const st=batterPose();
-  if(fx&&fx.type==='run'&&fx.runs){const q=clamp((gt-fx.t0)/(fx.dur+.5),0,1),e=q*q*(3-2*q);st.x=-.9;st.z=lerp(BAT_Z,17.5,e);st.yaw=0;st.run=gt*16;st.hands=null;st.bat={dir:[.1,-.5,.85]};
-    ns.z=lerp(18.6,2,e);ns.x=-.4;ns.yaw=Math.PI;ns.run=gt*16}
+  if(fx&&fx.tl&&fx.type==='run'){const T=fxT(fx),r=PHYS.runsAt(fx.tl,T),k=Math.floor(r),f=r-k,up=k%2===0,dz=f>.02&&f<.98;
+    if(r>.02){const zs=up?lerp(1.2,18.9,f):lerp(18.9,1.2,f);st.x=-.9;st.z=zs;st.yaw=up?0:Math.PI;st.hands=null;st.bat={dir:[.1,-.5,up?.85:-.85]};
+      ns.x=-.4;ns.z=up?lerp(18.9,1.2,f):lerp(1.2,18.9,f);ns.yaw=up?Math.PI:0;if(dz){st.run=gt*16;ns.run=gt*16}}}
   out.push(st,ns);
   const E=cam.eye;for(const o of out)o.dd=(o.x-E[0])**2+(o.z-E[2])**2;out.sort((a,b)=>b.dd-a.dd);return out;
+}
+/* a fielder chasing the ball: run to where he meets it, then gather, catch or throw */
+function fieldMove(o,i,F0,fx){
+  if(fx.fi!==i)return;const tl=fx.tl,T=fxT(fx),p=PHYS.fielderAt(tl,F0,T);o.x=p[0];o.z=p[1];
+  if(p[2]){o.yaw=yawTo(o.x,o.z,tl.evP[0],tl.evP[2]);o.run=gt*15;o.hands=null;o.crouch=0}
+  else if(T>=tl.tEv-.3){o.run=null;o.yaw=yawTo(o.x,o.z,0,1);
+    if(fx.type==='caught')o.hands=[[-.15,Math.max(.6,tl.evP[1]),.3],[.15,Math.max(.6,tl.evP[1]),.3]];
+    else if(tl.thr&&T>=tl.thr.t0-.1&&T<tl.thr.t0+.25){const end=tl.thr.end;o.yaw=yawTo(o.x,o.z,0,end);o.hands=[[-.25,1.2,.2],[.1,1.9,-.35]]}
+    else if(tl.thr&&T<tl.thr.t0){o.crouch=.6;o.hands=[[-.15,.3,.4],[.15,.3,.4]]}}
 }
 /* the ball and its shadow */
 function ballSprite(c,cam,p,trail){
@@ -1783,19 +1885,14 @@ function ballSprite(c,cam,p,trail){
   if(trail)for(let i=0;i<trail.length;i++){const q=trail[i];if(tDep(cam,q)<.6)continue;const tq=cam.p(...q);c.fillStyle=`rgba(255,${120+i*20},${120+i*20},${.08+i*.04})`;c.beginPath();c.arc(tq.x,tq.y,r*(.6+i*.1),0,7);c.fill()}
   drawBall(c,b.x,b.y,r,g.y,1);
 }
-/* the ball after a shot, on its way to a fielder, the rope or the crowd (Phase C: drawn from the outcome, not simulated) */
-function fxPos(fx,tau){
-  const P0=fx.from3,P1=fx.to3,e=fx.type==='six'?tau:easeOut(tau),x=lerp(P0[0],P1[0],e),z=lerp(P0[2],P1[2],e);let y;
-  if(fx.type==='four'||fx.type==='run')y=Math.max(BALL_R,P0[1]*(1-tau)*.6+fx.arcm*Math.abs(Math.sin(tau*Math.PI*(fx.arcm>2?2:3)))*(1-tau));
-  else y=P0[1]*(1-e)+P1[1]*e+4*fx.arcm*e*(1-e);
-  return[x,Math.max(BALL_R,y),z];
-}
 /* the camera after the shot: it rises behind the batter and turns to follow the ball */
 function followCam(){
-  const fx=G.fx,q=clamp((gt-fx.t0)/.55,0,1),k=q*q*(3-2*q),tau=clamp((gt-fx.t0)/fx.dur,0,1),b=fxPos(fx,tau);
-  fx.look=fx.look||[0,0,18];const L=fx.look;L[0]+=(b[0]-L[0])*.12;L[2]+=(b[2]-L[2])*.12;L[1]=b[1]*.3;
+  const fx=G.fx,q=clamp((gt-fx.t0)/.55,0,1),k=q*q*(3-2*q),b=PHYS.at(fx.tl,fxT(fx));
+  fx.look=fx.look||[0,0,18];const L=fx.look;L[0]+=(b[0]-L[0])*.12;L[2]+=(b[2]-L[2])*.12;L[1]=b[1]*.45;
   const B=BATCAM(),far=Math.hypot(L[0],L[2]-PCZ);
-  const eye=[lerp(B.eye[0],-L[0]*.18,k),lerp(B.eye[1],14+far*.32,k),lerp(B.eye[2],-24-far*.12,k)],tg=[lerp(.15,L[0],k),lerp(.9,L[1],k),lerp(21,L[2],k)];
+  // shots square and behind the wicket: the camera swings round the ground so the ball stays in front of it
+  const ph=fx.tl.phi||0,th=Math.PI+Math.sign(ph)*Math.max(0,Math.abs(ph)-50)*Math.PI/180,Rr=34+far*.12;
+  const eye=[lerp(B.eye[0],Math.sin(th)*Rr-L[0]*.18,k),lerp(B.eye[1],14+far*.32,k),lerp(B.eye[2],PCZ+Math.cos(th)*Rr,k)],tg=[lerp(.15,L[0],k),lerp(.9,L[1],k),lerp(21,L[2],k)];
   return mkCam(eye,tg,lerp(820,600,k),480,262);
 }
 /* the static layer from the batting camera */
@@ -1806,7 +1903,7 @@ function buildBG(){
 }
 /* Practice and Normal: a ring that closes on the point where bat meets ball, green when it is time to swing */
 function drawGuide(c,d,t){
-  const P=ball3(d,d.TA);if(tDep(CAM,P)<1)return;const hp=CAM.p(...P),hx=hp.x,hy=hp.y,dd=t-d.TA,j=judge(dd,d.k);
+  const P=ball3(d,d.TP);if(tDep(CAM,P)<1)return;const hp=CAM.p(...P),hx=hp.x,hy=hp.y,dd=t-d.TA,j=judge(dd,d.k);
   const good=j==='perfect'||j==='good',col=good?'#3ddc97':j==='edge'?'#ffc83d':(j==='mis'||j==='late')?'#ff5d5d':'#ffffff';
   const R0=34,r=R0+clamp(-dd,0,1)*150;
   c.save();c.lineJoin='round';
@@ -1830,7 +1927,7 @@ function aimWedge(c,cam){
 function render(){
   const c=cx;c.setTransform(1,0,0,1,0,0);
   if(!G){c.drawImage(bg,0,0);return}
-  const ph=G.phase,fx=G.fx,follow=fx&&fx.from3&&(ph==='after'||ph==='flight')&&gt>=fx.t0,cam=follow?followCam():CAM;
+  const ph=G.phase,fx=G.fx,follow=fx&&fx.tl&&(ph==='after'||ph==='flight')&&gt>=fx.t0,cam=follow?followCam():CAM;
   let ox=0,oy=0;if(G.shake>0){ox=(Math.random()*2-1)*G.shake*14;oy=(Math.random()*2-1)*G.shake*8}
   c.setTransform(PX,0,0,PX,ox*PX,oy*PX);
   if(follow){drawGround(c,cam);drawStadium(c,cam,null,boardTex,1);stumps3(c,cam,20.12)}
@@ -1839,19 +1936,22 @@ function render(){
   const d=G.del,t=gt-G.tRel;
   // what goes behind the batter's stumps and what in front: draw by depth with the players
   const people=cast(cam);let ballP=null,trail=null;
-  if(d&&(ph==='flight'||(ph==='after'&&!fx))&&!(G.shot&&G.shot.hit&&t>=G.shot.tL)){const tt=Math.min(t,d.TA+LATE+.7);ballP=ball3(d,tt);trail=[4,3,2,1].map(i=>ball3(d,Math.max(0,tt-i*.03)))}
-  if(fx&&fx.from3&&gt>=fx.t0&&gt-fx.t0<fx.dur+.25&&!(fx.type==='caught'&&gt-fx.t0>=fx.dur)&&!(fx.type==='six'&&gt-fx.t0>=fx.dur*.98)){const tau=clamp((gt-fx.t0)/fx.dur,0,1);ballP=fxPos(fx,tau);trail=[5,4,3,2,1].map(i=>fxPos(fx,clamp(tau-i*.02,0,1)))}
+  if(d&&(ph==='flight'||(ph==='after'&&!fx))&&!(G.shot&&G.shot.hit&&t>=G.shot.tL)){
+    // a missed ball stops at the pad or the stumps, or carries on to the keeper
+    const f=d.fate,stop=f&&(f.out||f.k==='pad')?f.t:PHYS.tAtZ(d,KEEP[1]+.6),tt=Math.min(t,stop);
+    if(t<stop+.6){ballP=ball3(d,tt);if(t<stop)trail=[4,3,2,1].map(i=>ball3(d,Math.max(0,tt-i*.03)))}}
+  if(fx&&fx.tl&&gt>=fx.t0&&gt-fx.t0<fx.dur+.25&&!(fx.type==='six'&&gt-fx.t0>=fx.dur*.98)){const T=fxT(fx);ballP=PHYS.at(fx.tl,T);ballP[1]=Math.max(BALL_R,ballP[1]);trail=[5,4,3,2,1].map(i=>PHYS.at(fx.tl,Math.max(0,T-i*.025)))}
   const E=cam.eye,dist=p=>(p[0]-E[0])**2+(p[2]-E[2])**2,stD=dist([0,0,0]),blD=ballP?dist(ballP):-1;
   let stDone=false,blDone=false;
   const drawSt=()=>{stumps3(c,cam,0,G.stumps);stDone=true},drawBl=()=>{if(ballP)ballSprite(c,cam,ballP,trail);blDone=true};
-  if(d&&d.ub<1&&ph!=='intro'&&ph!=='ready'&&ph!=='runup'&&t>=d.TA*d.ub){const m=ball3(d,d.TA*d.ub);m[1]=0;if(tDep(cam,m)>1){const p=cam.p(...m);c.fillStyle='rgba(60,40,15,.45)';c.beginPath();c.ellipse(p.x,p.y,Math.max(2,.09*p.s),Math.max(1,.035*p.s),0,0,7);c.fill()}}
+  if(d&&d.ub<1&&ph!=='intro'&&ph!=='ready'&&ph!=='runup'&&t>=d.tb){const m=PHYS.bounceAt(d);if(tDep(cam,m)>1){const p=cam.p(...m);c.fillStyle='rgba(60,40,15,.45)';c.beginPath();c.ellipse(p.x,p.y,Math.max(2,.09*p.s),Math.max(1,.035*p.s),0,0,7);c.fill()}}
   for(const o of people){if(!stDone&&stD>o.dd)drawSt();if(!blDone&&blD>o.dd)drawBl();body3(c,cam,o)}
   if(!stDone)drawSt();if(!blDone)drawBl();
   umpLabel(c,cam);
   if(d&&ph==='flight'&&G.diff&&G.diff.id!=='hard'&&!G.shot)drawGuide(c,d,t);
   c.setTransform(PX,0,0,PX,0,0);
   // popups & particles
-  for(const p of G.pop){const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
+  for(const p of G.pop){if(gt<p.t0)continue;const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
   if(ph==='flight'&&d){c.font='600 24px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='rgba(5,13,24,.7)';const tx=d.type.label+' · '+d.kmh+' km/h';const w=c.measureText(tx).width+22;let x0=(W-w)/2,y0=16;{const st=$('stage'),bgE=st.querySelector('.bug');if(bgE&&bgE.offsetParent){const sr=st.getBoundingClientRect(),br=bgE.getBoundingClientRect(),k=W/sr.width,bx=(br.right-sr.left)*k+12;if(x0<bx){const ct=$('stageCtl').getBoundingClientRect(),cx2=(ct.left-sr.left)*k-12;if(bx+w<=cx2)x0=bx;else{x0=(br.left-sr.left)*k;y0=(br.bottom-sr.top)*k+8}}}}c.beginPath();c.roundRect(x0,y0,w,34,10);c.fill();c.fillStyle='#fff';c.fillText(tx,x0+11,y0+17)}
   rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);
@@ -1859,15 +1959,15 @@ function render(){
 /* ============ venues: four grounds and four pitches (fictional names). The ground sets the boundary size, the sky,
    the stands and the lights; the pitch sets the bounce, the movement, the mix of deliveries and the target. ============ */
 const GROUNDS=[
- {id:'coral',n:'Coral Bay Stadium',sub:'68 m · night',r:68,day:0,glow:1,lights:4,sky:['#040b15','#0f2d49','#1d5266'],far:'#0c2a1b',out:'#1a6e3d',grass:['#1e8449','#23954f'],stand:['#10263b','#0d2134'],upper:'#0a1828',roof:'#060f1a',six:1,tgt:1},
- {id:'harbour',n:'Harbour Oval',sub:'75 m · day',r:75,day:1,glow:0,lights:4,sky:['#2f7fd0','#6fb2e8','#c4e4f7'],far:'#3c7a3f',out:'#2f8a44',grass:['#3a9a4c','#45a957'],stand:['#6f7d8c','#606e7d'],upper:'#566372',roof:'#d5dee6',six:.8,tgt:.96},
- {id:'river',n:'Riverside Park',sub:'61 m · night',r:61,day:0,glow:1,lights:4,sky:['#02070d','#0b2a3a','#1b4a4f'],far:'#0b2a1c',out:'#1b7343',grass:['#1d7f47','#24904f'],stand:['#12302a','#0f2924'],upper:'#0b211d',roof:'#051310',six:1.3,tgt:1.06},
- {id:'highland',n:'Highland Bowl',sub:'71 m · dusk',r:71,day:.5,glow:1,lights:4,sky:['#1d1640','#7a3b6e','#f08a4b'],far:'#2a4a2a',out:'#2a7a45',grass:['#2a7a45','#318650'],stand:['#2a2440','#241f38'],upper:'#1c1830',roof:'#120f20',six:.92,tgt:.98}];
+ {id:'coral',n:'Coral Bay Stadium',sub:'68 m · night',r:68,speed:1,day:0,glow:1,lights:4,sky:['#040b15','#0f2d49','#1d5266'],far:'#0c2a1b',out:'#1a6e3d',grass:['#1e8449','#23954f'],stand:['#10263b','#0d2134'],upper:'#0a1828',roof:'#060f1a',six:1,tgt:1},
+ {id:'harbour',n:'Harbour Oval',sub:'75 m · day',r:75,speed:.95,day:1,glow:0,lights:4,sky:['#2f7fd0','#6fb2e8','#c4e4f7'],far:'#3c7a3f',out:'#2f8a44',grass:['#3a9a4c','#45a957'],stand:['#6f7d8c','#606e7d'],upper:'#566372',roof:'#d5dee6',six:.8,tgt:1},
+ {id:'river',n:'Riverside Park',sub:'61 m · night',r:61,speed:1.08,day:0,glow:1,lights:4,sky:['#02070d','#0b2a3a','#1b4a4f'],far:'#0b2a1c',out:'#1b7343',grass:['#1d7f47','#24904f'],stand:['#12302a','#0f2924'],upper:'#0b211d',roof:'#051310',six:1.3,tgt:.98},
+ {id:'highland',n:'Highland Bowl',sub:'71 m · dusk',r:71,speed:.9,day:.5,glow:1,lights:4,sky:['#1d1640','#7a3b6e','#f08a4b'],far:'#2a4a2a',out:'#2a7a45',grass:['#2a7a45','#318650'],stand:['#2a2440','#241f38'],upper:'#1c1830',roof:'#120f20',six:.92,tgt:1}];
 const PITCHES=[
  {id:'flat',n:'Flat',sub:'Batting',col:['#c9a46a','#e2c28c'],mix:{},bounce:1,move:1,turn:1,win:1,tgt:1,play:'true bounce, the ball comes onto the bat.'},
- {id:'green',n:'Green',sub:'Seam',col:['#97a463','#b8c184'],mix:{fast:1.35,medium:1.35,spin:.5},bounce:1.08,move:1.7,turn:.7,win:.95,tgt:.93,play:'grass on top, the seamers get movement and carry.',grass:1},
- {id:'dusty',n:'Dusty',sub:'Spin',col:['#bf8a50','#dcae73'],mix:{spin:2.4,fast:.75,bouncer:.5},bounce:.85,move:.8,turn:1.7,win:.97,tgt:.95,play:'dry and cracked, the spinners turn it.',cracks:1},
- {id:'bouncy',n:'Bouncy',sub:'Pace',col:['#d4b98c','#efdcb6'],mix:{bouncer:2.2,fast:1.4,spin:.6},bounce:1.3,move:1.1,turn:.9,win:.96,tgt:.96,play:'hard and fast, expect bouncers.',shine:1}];
+ {id:'green',n:'Green',sub:'Seam',col:['#97a463','#b8c184'],mix:{fast:1.35,medium:1.35,spin:.5},bounce:1.08,move:1.7,turn:.7,win:.95,tgt:.92,play:'grass on top, the seamers get movement and carry.',grass:1},
+ {id:'dusty',n:'Dusty',sub:'Spin',col:['#bf8a50','#dcae73'],mix:{spin:2.4,fast:.75,bouncer:.5},bounce:.85,move:.8,turn:1.7,win:.97,tgt:.93,play:'dry and cracked, the spinners turn it.',cracks:1},
+ {id:'bouncy',n:'Bouncy',sub:'Pace',col:['#d4b98c','#efdcb6'],mix:{bouncer:2.2,fast:1.4,spin:.6},bounce:1.3,move:1.1,turn:.9,win:.96,tgt:.99,play:'hard and fast, expect bouncers.',shine:1}];
 const groundOf=()=>{const v=store.get('sc.ground','coral');return GROUNDS.find(g=>g.id===v)||GROUNDS[0]};
 const pitchOf=()=>{const v=store.get('sc.pitch','flat');return PITCHES.find(p=>p.id===v)||PITCHES[0]};
 const venueG=()=>G&&G.gd||groundOf(),venueP=()=>G&&G.pc||pitchOf();
@@ -1875,7 +1975,7 @@ function renderVenue(){
   const gs=$('groundSeg'),ps=$('pitchSeg');if(!gs||!ps)return;gs.textContent='';ps.textContent='';const g0=groundOf(),p0=pitchOf();
   for(const g of GROUNDS)gs.append(h('button',{'aria-pressed':String(g0.id===g.id),onclick:()=>{store.set('sc.ground',g.id);renderSummary()}},g.n,h('small',{text:g.sub})));
   for(const p of PITCHES)ps.append(h('button',{'aria-pressed':String(p0.id===p.id),onclick:()=>{store.set('sc.pitch',p.id);renderSummary()}},p.n,h('small',{text:p.sub})));
-  const big=g0.six<1?' The long boundary makes sixes harder.':g0.six>1?' The short boundary gives up more sixes.':'';
+  const big=(g0.six<1?' The long boundary makes sixes harder but leaves room for twos.':g0.six>1?' The short boundary gives up more sixes.':'')+(g0.speed>1?' A quick outfield.':g0.speed<1?' A slow, lush outfield.':'');
   $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big;
 }
 /* Marks on a pitch: grass on a green one, cracks and rough on a dusty one, a shine on a hard one.
