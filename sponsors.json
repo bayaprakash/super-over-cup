@@ -25,6 +25,10 @@
     { "name": "Your logo here", "logo": "ads/ground-your-logo.svg", "house": true }
   ],
 
+  "screen": [
+    { "name": "Your ad here", "image": "ads/screen-your-brand.svg", "house": true }
+  ],
+
   "scoreboard": [
     { "name": "Your brand here", "url": "advertise.html", "house": true }
   ],
