@@ -258,6 +258,38 @@ details.add[open] summary::before{content:"– "}
 @container (max-height:480px){.quotes q:nth-child(n+2){display:none}.card{padding:10px 12px}.card h2{font-size:30px}.card .figs{margin:6px 0}.card .figs b{font-size:22px}.card p{margin:2px 0;font-size:12.5px}.card .actions{margin-top:6px}.card .note{display:none}.bts td,.bts th{padding:3px 6px}.card.ov h2{font-size:30px}
   #result .card div.actions{grid-template-columns:repeat(3,1fr);position:sticky;bottom:-10px;background:var(--panel);padding-top:6px}#result .card div.actions .primary{grid-column:auto}#result .card div.actions .btn{padding:9px 6px;font-size:15px}}
 @container (max-height:300px){.stage .overlay{padding:8px}.card,.card.ov{padding:8px 10px;border-radius:12px}#result .card .figs{display:none}.card .figs{margin:4px 0;gap:4px}.card .figs b{font-size:16px}.card .figs small{font-size:9px}.card .figs div{padding:3px 1px}.card h2,.card.ov h2{font-size:22px;margin-top:2px!important}.card p{font-size:12px;margin:2px 0}.card .tag{font-size:11px;padding:1px 8px}.card .actions{margin-top:6px;gap:6px}.card .btn{padding:7px 10px;font-size:14px}.card .dots{margin:4px 0}.card .dot{width:20px;height:20px;font-size:13px}}
+.eco .eco-line,.panel .eco-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tier{--tc:#d08a4a;display:inline-block;border:2px solid var(--tc);color:var(--tc);border-radius:999px;padding:2px 12px;font-family:var(--font-d);font-size:20px;letter-spacing:.04em;text-transform:uppercase;background:#0006}
+.tier.big{font-size:30px;padding:4px 18px}
+.coins{font-family:var(--font-d);font-size:28px;color:var(--gold);line-height:1}.coins.big{font-size:44px}
+.tbar{position:relative;height:16px;border-radius:999px;background:var(--deep);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.tbar-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;opacity:.85}
+.tbar small{position:relative;display:block;text-align:center;font-size:11px;line-height:14px;color:var(--ink);text-shadow:0 1px 2px #000}
+.pw{text-align:right}.pw b{display:block;font-family:var(--font-d);font-size:30px;color:var(--sky);line-height:1}.pw small{font-size:11px;color:var(--mute)}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.rung{--tc:#d08a4a;border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:6px 6px;text-align:center;background:var(--deep);opacity:.7}
+.rung.on{opacity:1;box-shadow:0 0 0 2px var(--tc)}.rung b{display:block;color:var(--tc);font-size:14px}.rung small{font-size:10.5px;color:var(--mute)}
+.coupons{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.coupon{border:2px dashed var(--gold);border-radius:14px;padding:12px;background:linear-gradient(135deg,#2a1d00 0,var(--panel) 60%)}
+.coupon.lv2{border-color:#c9d3df}.coupon.lv3{border-color:#7fe0d8}.coupon.lv4{border-color:#9ad8ff;box-shadow:0 0 18px #9ad8ff44}
+.cp-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cp-head b{font-family:var(--font-d);font-size:28px;color:var(--gold)}.cp-head small{color:var(--mute)}
+.cp-lvl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:var(--gold);color:var(--gold-ink);border-radius:6px;padding:1px 6px}
+.cp-acts{display:grid;gap:6px}.cp-banner{display:flex;gap:6px}.cp-banner input{flex:1;min-width:0}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:10px}
+.shop-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--deep)}
+.shop-item .si-txt{flex:1;min-width:0}.shop-item .si-txt b{display:block}.shop-item .si-txt small{color:var(--mute);font-size:12px}
+.shop-item .btn{padding:6px 12px;font-size:15px;box-shadow:none}
+.sw{width:34px;height:34px;border-radius:8px;flex:none;border:1px solid #fff3}.sw.bat{height:12px;width:40px;border-radius:3px}.sw.pwr{display:grid;place-items:center;background:#0b2a44;font-size:18px}
+.panel h3.sub{margin:10px 0 6px;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.panel p.ok{color:#3ddc97;font-weight:600;margin:6px 0}
+.panel.soon ul{margin:6px 0;padding-left:1.2em;color:var(--mute)}
+#viewLocker .stack{max-width:900px;margin:0 auto}
+.rw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.rw-chip{border:1px solid var(--line);background:var(--deep);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.rw-chip.gold{color:var(--gold);border-color:#c99400}.rw-chip.up{--tc:#ffc83d;color:var(--tc);border-color:var(--tc)}
+.rw-coupon{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;border:2px dashed var(--gold);border-radius:12px;padding:6px 10px;background:#2a1d0088}
+.rw-coupon b{color:var(--gold)}
+@media (max-width:560px){.ladder{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.rung small{display:none}.rung b{font-size:11px}.tabs .tab{padding:7px 10px}.coins.big{font-size:36px}.pw{margin-left:0!important;text-align:left}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -267,6 +299,7 @@ details.add[open] summary::before{content:"– "}
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tabPlay" aria-selected="true">Play</button>
       <button class="tab" role="tab" id="tabBoard" aria-selected="false">Leaderboard</button>
+      <button class="tab" role="tab" id="tabLocker" aria-selected="false">Locker</button>
     </nav>
     <button class="chip-btn" id="muteBtn" aria-pressed="false">Sound on</button>
   </header>
@@ -276,6 +309,7 @@ details.add[open] summary::before{content:"– "}
     <section id="viewSetup" class="setup" aria-label="Match setup">
       <div class="stack">
         <div class="panel" id="profilePanel"></div>
+        <div class="panel eco" id="ecoStrip"></div>
         <div class="panel"><h2>Format</h2><div class="seg three" id="modeSeg"></div><p class="note" id="modeNote" style="margin:8px 0 0"></p></div>
         <div class="panel" id="tourPanel" hidden></div>
         <div class="panel">
@@ -363,6 +397,9 @@ details.add[open] summary::before{content:"– "}
       <p class="hint">Space, click or tap swings the bat. The arrow keys (or the buttons on the field) pick which side to hit it. Faster balls arrive sooner, spinners are slower. Perfect timing hits sixes. F toggles full screen, P pauses.</p>
     </section>
 
+    <!-- LOCKER -->
+    <section id="viewLocker" hidden aria-label="Locker"><div class="stack" id="lockerBody"></div></section>
+
     <!-- LEADERBOARD -->
     <section id="viewBoard" hidden aria-label="Leaderboard">
       <div class="panel">
@@ -423,7 +460,7 @@ const emptyRec=()=>({matches:0,wins:0,runs:0,sixes:0,fours:0,best:{},winsBy:{},c
 const recKey=pid=>'sc.rec.'+pid;
 let REC=emptyRec();
 const pidOf=()=>S.me?S.me.pid:'guest';
-function loadRec(){REC=Object.assign(emptyRec(),store.get(recKey(pidOf()),{}));REC.best=REC.best||{};REC.winsBy=REC.winsBy||{}}
+function loadRec(){REC=Object.assign(emptyRec(),store.get(recKey(pidOf()),{}));REC.best=REC.best||{};REC.winsBy=REC.winsBy||{};ecoLoad()}
 function saveRecLocal(){store.set(recKey(pidOf()),REC)}
 const maskEmail=e=>{const [a,d]=e.split('@');return (a[0]||'')+'•••@'+(d||'')};
 const nickOf=()=>S.me?S.me.nick:'Guest';
@@ -472,7 +509,7 @@ function renderProfile(){
     p.append(h('h2',{text:'Your records'}),
       h('div',{class:'me-line'},
         h('div',{},h('div',{class:'who',text:S.me.nick}),h('div',{class:'meta',text:maskEmail(S.me.email)+' · '+REC.matches+' matches · '+REC.wins+' wins · best '+(Math.max(0,...OVERS.map(o=>REC.best[o]||0)))})),
-        h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>{S.me=null;store.set('sc.me',null);loadRec();renderProfile()}},'Switch player')),
+        h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>{S.me=null;store.set('sc.me',null);loadRec();renderProfile();renderEcoStrip()}},'Switch player')),
       h('p',{class:'note',text:DB&&UID?'Records follow your email and sync to the shared leaderboard.':'Records are saved on this device under your email. The shared leaderboard needs a signed-in view.'}));
   }else{
     const email=h('input',{type:'email',id:'pEmail',autocomplete:'email',placeholder:'you@example.com'});
@@ -482,7 +519,7 @@ function renderProfile(){
       const e=email.value.trim().toLowerCase(),n=nick.value.trim().slice(0,16);
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e)){err.textContent='Enter a valid email address.';return}
       if(!n){err.textContent='Choose a nickname.';return}
-      S.me={email:e,nick:n,pid:await sha(e)};store.set('sc.me',S.me);loadRec();REC.nick=n;saveRecLocal();await pullRemote();renderProfile();
+      S.me={email:e,nick:n,pid:await sha(e)};store.set('sc.me',S.me);loadRec();REC.nick=n;saveRecLocal();await pullRemote();renderProfile();renderEcoStrip();
     };
     p.append(h('h2',{text:'Save your records'}),
       h('p',{class:'sub',text:'Sign in with your email to keep your scores, wins and sixes, and to appear on the leaderboard.'}),
@@ -491,6 +528,195 @@ function renderProfile(){
       h('p',{class:'note',text:'Your email stays on this device. Only your nickname and scores are shared.'}));
     [email,nick].forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));
   }
+}
+/* ============ economy: coins, rating tiers, ad-minute coupons, the shop (see docs/ECONOMY.md). Kept on this device, one wallet per player.
+   Hybrid model: entry is free, power comes only from the tier a player earns (coins buy looks, never power), a kept coupon upgrades on the next
+   World Cup win with nothing at stake, and coupons will be sold for money only to verified brands, through us. No real money moves yet: that needs
+   accounts and legal sign-off. ECO_MODEL 'B' would let coins buy bat and player power instead. ============ */
+const ECO_MODEL='H';
+const TIERS=[{n:'Bronze',min:0,c:'#d08a4a',bonus:1},{n:'Silver',min:300,c:'#c9d3df',bonus:1.1},{n:'Gold',min:900,c:'#ffc83d',bonus:1.25},{n:'Platinum',min:1800,c:'#7fe0d8',bonus:1.4},{n:'Diamond',min:3000,c:'#9ad8ff',bonus:1.6}];
+const BATS=[{id:'willow',n:'Willow',blade:'#f0d49a',edge:'#b98a4a',pw:0,cost:0},{id:'midnight',n:'Midnight',blade:'#39424f',edge:'#ffc83d',pw:.01,cost:300},{id:'ice',n:'Ice Blade',blade:'#d4f1fd',edge:'#4cc9f0',pw:.02,cost:700},{id:'power',n:'Power Bat',blade:'#ff9a4d',edge:'#e5383b',pw:.03,cost:1200},{id:'golden',n:'Golden Bat',blade:'#ffd75e',edge:'#a87900',pw:.05,cost:2500}];
+const JERSEYS=[{id:'team',n:'Team colours',trim:null,cost:0},{id:'gold',n:'Gold trim',trim:'#ffc83d',cost:250},{id:'neon',n:'Neon',trim:'#3ddc97',cost:500},{id:'royal',n:'Royal',trim:'#b388ff',cost:1000},{id:'diamond',n:'Diamond',trim:'#e8f7ff',cost:2000,tier:4}];
+const POWER_COST=[200,400,800,1600,3200],POWER_CAP=.10;
+const PLACES=[{n:'Outfield logo',w:.6},{n:'Boundary boards',w:1},{n:'Big screen',w:2},{n:'Time-out',w:3}];
+const COIN_RATE=40;/* coins per ad minute when a coupon is turned in; with accounts this follows the number of active players */
+const DAY_MS=864e5,COUPON_DAYS=30;
+const ecoNew=()=>({coins:0,rating:0,bat:'willow',jersey:'team',owned:['willow','team'],power:0,coupons:[],banner:null,day:'',dayN:0,dayDone:false,streak:0,lastDay:''});
+let ECO=ecoNew();
+const ecoKey=()=>'sc.eco.'+(typeof pidOf==='function'?pidOf():'guest');
+const dayKey=(o)=>{const d=new Date(Date.now()+(o||0)*DAY_MS);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=(v,lo,hi)=>clamp(Math.floor(+v||0),lo,hi);
+function ecoLoad(){
+  const s=store.get(ecoKey(),null),e=Object.assign(ecoNew(),s&&typeof s==='object'?s:{});
+  e.coins=num(e.coins,0,1e9);e.rating=num(e.rating,0,1e6);e.power=num(e.power,0,POWER_COST.length);e.streak=num(e.streak,0,9999);
+  e.owned=Array.isArray(e.owned)?e.owned.filter(x=>typeof x==='string'):['willow','team'];
+  if(!BATS.some(b=>b.id===e.bat)||!e.owned.includes(e.bat))e.bat='willow';
+  if(!JERSEYS.some(j=>j.id===e.jersey)||!e.owned.includes(e.jersey))e.jersey='team';
+  e.coupons=Array.isArray(e.coupons)?e.coupons.filter(c=>c&&typeof c.id==='string').map(c=>Object.assign(c,{lvl:num(c.lvl,1,4),min:num(c.min,1,9999),places:num(c.places,1,6)})):[];
+  const now=Date.now();e.coupons.forEach(c=>{if(c.state==='held'&&c.exp<now)c.state='expired'});
+  const bc=e.banner&&e.coupons.find(c=>c.id===e.banner.id&&c.state==='banner');e.banner=bc?{id:bc.id,text:String(e.banner.text||'').slice(0,16),left:num(e.banner.left,0,bc.min*60)}:null;
+  ECO=e;
+}
+function ecoSave(){store.set(ecoKey(),ECO)}
+const tierIx=r=>{let i=0;TIERS.forEach((t,j)=>{if(r>=t.min)i=j});return i};
+const tierOf=r=>TIERS[tierIx(r)];
+const batOf=()=>BATS.find(b=>b.id===ECO.bat)||BATS[0];
+const jerseyTrim=t=>(JERSEYS.find(j=>j.id===ECO.jersey)||JERSEYS[0]).trim||t;
+/* extra timing window, only on Normal and Hard (the caller checks) */
+const powerOf=()=>Math.min(POWER_CAP,ECO_MODEL==='B'?batOf().pw+ECO.power*.01:tierIx(ECO.rating)*.02);
+const couponCoins=c=>Math.round(c.min*COIN_RATE*PLACES[c.lvl-1].w*c.places);
+const fmtNum=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* a completed match on Normal or Hard: coins (more for a quicker win, boundaries, Hard), rating (Elo-like against the opponent's strength), the daily drop */
+function ecoMatch(o){
+  const T=tierOf(ECO.rating),before=tierIx(ECO.rating),q=o.maxBalls?o.ballsLeft/o.maxBalls:0;
+  let coins=Math.round((5+(o.win?20+Math.round(30*q):0)+o.fours+2*o.sixes)*(o.hard?1.5:1)*T.bonus);
+  const E=1/(1+Math.exp(-(o.me.s-o.op.s)/7)),K=(o.overs>=5?40:20)*(o.hard?1.25:1);
+  const dr=Math.round(o.win?K*(1-E)+10*q:o.tie?K*(.5-E):-K*E*.6);
+  ECO.rating=Math.max(0,ECO.rating+dr);
+  const d=dayKey();if(ECO.day!==d){ECO.day=d;ECO.dayN=0;ECO.dayDone=false}
+  ECO.dayN++;let drop=0;
+  if(ECO.dayN>=3&&!ECO.dayDone){ECO.dayDone=true;ECO.streak=ECO.lastDay===dayKey(-1)?ECO.streak+1:1;ECO.lastDay=d;drop=50+10*Math.min(ECO.streak-1,6)}
+  ECO.coins+=coins+drop;ecoSave();
+  const after=tierIx(ECO.rating);
+  return{coins,drop,dr,rating:ECO.rating,tier:TIERS[after],up:after>before?TIERS[after]:null,down:after<before?TIERS[after]:null,streak:ECO.streak};
+}
+/* the player's own net run rate across every match of a tournament, knockouts included */
+function myNRR(t){
+  const mb=t.overs*6;let rf=0,bf=0,ra=0,bb=0;
+  for(const R of t.rounds)for(const m of R){if(!m.r||(m.a!==t.me&&m.b!==t.me))continue;const r=m.r,b2=r.w2>=10?mb:r.b2;
+    if(r.f===t.me){rf+=r.r1;bf+=mb;ra+=r.r2;bb+=b2}else{rf+=r.r2;bf+=b2;ra+=r.r1;bb+=mb}}
+  return(bf?rf*6/bf:0)-(bb?ra*6/bb:0);
+}
+const saves=t=>!!(DIFFS.find(d=>d.id===t.diff)||{}).save;
+/* a tournament is over for the player (won, knocked out, finished or abandoned): pay once, and settle a coupon riding on it */
+function ecoTourEnd(t,abandoned){
+  if(!t||t.paid)return null;t.paid=true;
+  const champ=!abandoned&&t.done&&t.champ===t.me,T=tierOf(ECO.rating),out={champ,coins:0,coupon:null,staked:null};
+  const st=t.stake&&ECO.coupons.find(c=>c.id===t.stake&&c.state==='staked');
+  if(st){st.state='held';st.exp=Date.now()+COUPON_DAYS*DAY_MS}
+  if(champ&&saves(t)){
+    out.coins=Math.round((t.type==='wc'?250:150)*T.bonus);ECO.coins+=out.coins;
+    if(t.type==='wc'){
+      const nrr=myNRR(t),speed=clamp(1+nrr/4,.5,2.5),mins=Math.max(1,Math.round(10*speed*T.bonus));
+      if(st){st.lvl=Math.min(4,st.lvl+1);st.min=Math.round(st.min*1.5)+mins;st.places=Math.min(6,st.places+1);st.from='Upgraded: won the World Cup again, NRR '+(nrr>=0?'+':'')+nrr.toFixed(2);out.coupon=st;out.staked='up'}
+      else{const c={id:'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4),lvl:1,min:mins,places:1,state:'held',at:Date.now(),exp:Date.now()+COUPON_DAYS*DAY_MS,from:'World Cup win, NRR '+(nrr>=0?'+':'')+nrr.toFixed(2)};ECO.coupons.unshift(c);out.coupon=c}
+      out.nrr=nrr;
+    }
+  }else if(st&&ECO_MODEL!=='B'){st.state='kept'}/* nothing at stake: it waits for the next World Cup win */
+  else if(st){st.lvl=Math.max(1,st.lvl-1);st.places=Math.max(1,Math.min(st.places,st.lvl));st.from='Dropped a level: the World Cup was not won';out.coupon=st;out.staked='down'}
+  ECO.coupons=ECO.coupons.slice(0,40);ecoSave();return out;
+}
+/* a kept coupon rides on the next World Cup played on Normal or Hard */
+function ecoStake(t){if(t.type!=='wc'||!saves(t))return;const k=ECO.coupons.find(c=>c.state==='kept');if(k){k.state='staked';t.stake=k.id;ecoSave()}}
+/* fan banner: the player's own name on the boundary boards (and the big screen from level 3), counted down while they bat; seen on this device only */
+const BANNER_BOARDS=[1,4,2,5,0,3];
+function ecoBoard(c,i,x,y,w,hh){
+  const b=ECO.banner;if(!b)return false;const cp=ECO.coupons.find(k=>k.id===b.id);if(!cp||BANNER_BOARDS.indexOf(i)>=cp.places)return false;
+  const tc=TIERS[Math.min(4,cp.lvl)].c,g=c.createLinearGradient(x,y,x+w,y);g.addColorStop(0,'#1b0f3a');g.addColorStop(.5,'#3a1f78');g.addColorStop(1,'#1b0f3a');
+  c.save();c.fillStyle=g;c.fillRect(x,y,w,hh);c.fillStyle=tc;c.fillRect(x,y,w,2);c.fillRect(x,y+hh-2,w,2);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';let fs=22;c.font=`600 ${fs}px Teko,Impact,sans-serif`;const tx='★ '+b.text.toUpperCase()+' ★';
+  while(c.measureText(tx).width>w-10&&fs>12){fs--;c.font=`600 ${fs}px Teko,Impact,sans-serif`}c.fillText(tx,x+w/2,y+hh/2+1);c.restore();return true;
+}
+function ecoScreen(c,x,y,w,hh,t){
+  const b=ECO.banner;if(!b)return false;const cp=ECO.coupons.find(k=>k.id===b.id);if(!cp||cp.lvl<3||Math.floor(t/6)%2)return false;
+  c.fillStyle='#2a1660';c.fillRect(x,y,w,hh);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc83d';c.font=`700 ${hh*.22}px Teko,Impact,sans-serif`;c.fillText('FAN ZONE',x+w/2,y+hh*.25);
+  c.fillStyle='#fff';let fs=hh*.42;c.font=`700 ${fs}px Teko,Impact,sans-serif`;while(c.measureText(b.text).width>w*.9&&fs>8){fs--;c.font=`700 ${fs}px Teko,Impact,sans-serif`}c.fillText(b.text.toUpperCase(),x+w/2,y+hh*.65);return true;
+}
+let ecoSaveAt=0;
+function ecoTick(dt){
+  const b=ECO.banner;if(!b||!G||G.over||G.paused||!G.started||['tour','intro','break','adbreak','done'].includes(G.phase))return;
+  b.left=Math.max(0,b.left-dt);
+  if(b.left<=0){const cp=ECO.coupons.find(k=>k.id===b.id);if(cp)cp.state='used';ECO.banner=null;ecoSave();try{buildBG()}catch(e){}return}
+  if(gt-ecoSaveAt>5){ecoSaveAt=gt;ecoSave()}
+}
+/* ============ locker: wallet, tier ladder, coupons, shop ============ */
+function tierPill(t,big){return h('span',{class:'tier'+(big?' big':''),style:'--tc:'+t.c},t.n)}
+function tierBar(){
+  const i=tierIx(ECO.rating),t=TIERS[i],nx=TIERS[i+1],q=nx?(ECO.rating-t.min)/(nx.min-t.min):1;
+  return h('div',{class:'tbar'},h('div',{class:'tbar-fill',style:'width:'+Math.round(q*100)+'%;background:'+t.c}),h('small',{text:nx?fmtNum(nx.min-ECO.rating)+' rating to '+nx.n:'Top tier reached'}));
+}
+function renderEcoStrip(){
+  const p=$('ecoStrip');if(!p)return;p.textContent='';const t=tierOf(ECO.rating),held=ECO.coupons.filter(c=>['held','kept','staked','banner'].includes(c.state)).length;
+  p.append(h('div',{class:'eco-line'},tierPill(t),h('b',{class:'coins',text:fmtNum(ECO.coins)}),h('span',{class:'sub',style:'margin:0',text:'coins · rating '+fmtNum(ECO.rating)+(held?' · '+held+(held===1?' coupon':' coupons'):'')}),
+    h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>show('locker')},'Open locker')),tierBar());
+}
+function rewardBlock(rw,tr){
+  if(!rw)return null;const chips=[h('span',{class:'rw-chip gold',text:'+'+fmtNum(rw.coins)+' coins'}),h('span',{class:'rw-chip',text:'Rating '+(rw.dr>=0?'+':'')+rw.dr})];
+  if(rw.drop)chips.push(h('span',{class:'rw-chip gold',text:'Daily drop +'+rw.drop+(rw.streak>1?' · '+rw.streak+' days in a row':'')}));
+  if(rw.up)chips.push(h('span',{class:'rw-chip up',style:'--tc:'+rw.up.c,text:'Promoted to '+rw.up.n+'!'}));
+  if(rw.down)chips.push(h('span',{class:'rw-chip',text:'Down to '+rw.down.n}));
+  if(tr&&tr.coins)chips.push(h('span',{class:'rw-chip gold',text:'Title bonus +'+fmtNum(tr.coins)}));
+  const box=h('div',{class:'rw'},...chips);
+  if(tr&&tr.coupon){const c=tr.coupon;box.append(h('div',{class:'rw-coupon'},h('b',{text:tr.staked==='down'?'Coupon dropped to level '+c.lvl:tr.staked==='up'?'Coupon upgraded to level '+c.lvl+'!':'You won an ad-minute coupon!'}),
+    h('span',{text:c.min+' minutes · '+PLACES[c.lvl-1].n+' · '+c.places+(c.places===1?' place':' places')}),h('button',{class:'chip-btn',onclick:()=>show('locker')},'Open locker')))}
+  return box;
+}
+const fmtLeft=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const bannerDefault=()=>(S.me&&S.me.nick||S.mine).slice(0,16);
+const cleanBanner=v=>String(v||'').replace(/[^A-Za-z0-9 .'&!-]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+let ecoMsg='';
+function ecoAct(fn){fn();ecoSave();renderLocker();renderEcoStrip()}
+function couponCard(c){
+  const P=PLACES[c.lvl-1],days=Math.max(0,Math.ceil((c.exp-Date.now())/DAY_MS));
+  const card=h('div',{class:'coupon lv'+c.lvl},
+    h('div',{class:'cp-head'},h('span',{class:'cp-lvl',text:'Level '+c.lvl}),h('b',{text:c.min+' ad minutes'}),h('small',{text:P.n+' · '+c.places+(c.places===1?' place':' places')})),
+    h('p',{class:'note',style:'margin:4px 0',text:c.from||''}));
+  const acts=h('div',{class:'cp-acts'});
+  if(c.state==='held'){
+    card.append(h('p',{class:'sub',style:'margin:2px 0 8px',text:'Expires in '+days+(days===1?' day':' days')+' unless you keep it.'}));
+    const inp=h('input',{type:'text',maxlength:'16',value:bannerDefault(),'aria-label':'Banner text'});
+    acts.append(h('div',{class:'cp-banner'},inp,h('button',{class:'btn',onclick:()=>{const tx=cleanBanner(inp.value);if(!tx){ecoMsg='Type a name for your banner.';renderLocker();return}
+        ecoAct(()=>{if(ECO.banner){const o=ECO.coupons.find(k=>k.id===ECO.banner.id);if(o)o.state='used'}c.state='banner';ECO.banner={id:c.id,text:tx,left:c.min*60};ecoMsg='Your banner is on the boards. Its minutes count down while you bat.'});try{buildBG()}catch(e){}}},'Show my banner')));
+    acts.append(h('button',{class:'btn',disabled:ECO.coupons.some(k=>k.state==='kept'||k.state==='staked'),onclick:()=>ecoAct(()=>{c.state='kept';ecoMsg=ECO_MODEL==='B'?'Kept. It rides on your next World Cup on Normal or Hard.':'Kept. Win your next World Cup on Normal or Hard and it goes up a level.'})},ECO_MODEL==='B'?'Keep for next World Cup':'Keep to upgrade'));
+    acts.append(h('button',{class:'btn primary',onclick:()=>ecoAct(()=>{const v=couponCoins(c);ECO.coins+=v;c.state='cashed';ecoMsg='Turned in for '+fmtNum(v)+' coins.'})},'Turn in for '+fmtNum(couponCoins(c))+' coins'));
+  }else if(c.state==='kept'){
+    card.append(h('p',{class:'sub',style:'margin:2px 0 8px',text:ECO_MODEL==='B'?'Riding on your next World Cup (Normal or Hard). Win it: the coupon goes up a level with more minutes and places. Lose: it drops a level, but you keep it.':'Waiting for your next World Cup win on Normal or Hard: it then goes up a level, with more minutes and places. Nothing is lost if you do not win.'}));
+    acts.append(h('button',{class:'btn',onclick:()=>ecoAct(()=>{c.state='held';c.exp=Date.now()+COUPON_DAYS*DAY_MS;ecoMsg=''})},'Stop keeping'));
+  }else if(c.state==='staked'){
+    card.append(h('p',{class:'sub',style:'margin:2px 0',text:ECO_MODEL==='B'?'Riding on the World Cup you are playing now.':'Win the World Cup you are playing now and it goes up a level.'}));
+    if(ECO_MODEL!=='B')acts.append(h('button',{class:'btn',onclick:()=>ecoAct(()=>{c.state='held';c.exp=Date.now()+COUPON_DAYS*DAY_MS;ecoMsg=''})},'Stop keeping'));
+  }else if(c.state==='banner'&&ECO.banner){
+    card.append(h('p',{class:'sub',style:'margin:2px 0 8px',text:'"'+ECO.banner.text+'" is on the boards'+(c.lvl>=3?' and the big screen':'')+'. '+fmtLeft(ECO.banner.left)+' left, counted while you bat. Only you see it until accounts launch.'}));
+  }
+  if(acts.childNodes.length)card.append(acts);
+  return card;
+}
+function shopItem(name,sub,sw,state,onBuy){
+  return h('div',{class:'shop-item'},sw,h('div',{class:'si-txt'},h('b',{text:name}),h('small',{text:sub})),
+    state==='on'?h('span',{class:'tag',text:'Equipped'}):state==='own'?h('button',{class:'chip-btn',onclick:onBuy},'Equip'):state==='lock'?h('span',{class:'sub',style:'margin:0',text:'Diamond only'}):
+    h('button',{class:'btn'+(ECO.coins>=state?' primary':''),disabled:ECO.coins<state,onclick:onBuy},fmtNum(state)));
+}
+function renderLocker(){
+  const p=$('lockerBody');if(!p)return;p.textContent='';const ti=tierIx(ECO.rating),T=TIERS[ti],pw=powerOf();
+  p.append(h('div',{class:'panel'},h('div',{class:'eco-line'},tierPill(T,true),h('div',{},h('b',{class:'coins big',text:fmtNum(ECO.coins)}),h('small',{class:'sub',style:'display:block;margin:0',text:'coins · rating '+fmtNum(ECO.rating)})),
+      h('div',{class:'pw',style:'margin-left:auto'},h('b',{text:'+'+Math.round(pw*100)+'%'}),h('small',{text:'timing window on Normal and Hard'}))),tierBar(),
+    h('div',{class:'ladder'},...TIERS.map((t,i)=>h('div',{class:'rung'+(i===ti?' on':''),style:'--tc:'+t.c},h('b',{text:t.n}),h('small',{text:fmtNum(t.min)+'+ · coins ×'+t.bonus+(ECO_MODEL==='B'?'':' · +'+i*2+'%')}))))));
+  const d=ECO.day===dayKey()?ECO:{dayN:0,dayDone:false},next=50+10*Math.min((ECO.lastDay===dayKey(-1)?ECO.streak:0),6);
+  p.append(h('div',{class:'panel'},h('h2',{text:'Daily drop'}),
+    h('p',{class:'sub',text:d.dayDone?'Collected today. Come back tomorrow to keep your '+ECO.streak+'-day run going.':'Finish 3 matches today on Normal or Hard: '+Math.min(3,d.dayN)+' of 3 done. Drop: '+next+' coins, +10 for each day in a row.'}),
+    h('div',{class:'tbar'},h('div',{class:'tbar-fill',style:'width:'+Math.round(Math.min(3,d.dayN)/3*100)+'%;background:var(--gold)'}))));
+  const live=ECO.coupons.filter(c=>['banner','staked','kept','held'].includes(c.state));
+  const cp=h('div',{class:'panel'},h('h2',{text:'Ad-minute coupons'}),
+    h('p',{class:'sub',text:'Win a World Cup on Normal or Hard to earn one. The faster you win (the higher your net run rate), the more minutes. Higher tiers add more.'}));
+  if(ecoMsg)cp.append(h('p',{class:'ok',role:'status',text:ecoMsg}));
+  if(live.length){const g=h('div',{class:'coupons'});live.forEach(c=>g.append(couponCard(c)));cp.append(g)}
+  else cp.append(h('p',{class:'note',text:'No coupons yet.'}));
+  p.append(cp);
+  const shop=h('div',{class:'panel'},h('h2',{text:'Shop'}));
+  const bats=h('div',{class:'shop'});BATS.forEach(b=>bats.append(shopItem(b.n,b.pw?'+'+Math.round(b.pw*100)+'% timing window':'Starter bat',h('span',{class:'sw bat',style:'background:linear-gradient(90deg,'+b.blade+' 70%,'+b.edge+' 70%)'}),
+    ECO.bat===b.id?'on':ECO.owned.includes(b.id)?'own':b.cost,()=>ecoAct(()=>{if(!ECO.owned.includes(b.id)){if(ECO.coins<b.cost)return;ECO.coins-=b.cost;ECO.owned.push(b.id)}ECO.bat=b.id;ecoMsg=''}))));
+  const pl=ECO.power,pwr=h('div',{class:'shop'},shopItem('Player power · level '+pl+' of '+POWER_COST.length,pl<POWER_COST.length?'Next level: +1% timing window':'Maxed out',h('span',{class:'sw pwr',text:'⚡'}),
+    pl>=POWER_COST.length?'on':POWER_COST[pl],()=>ecoAct(()=>{const c=POWER_COST[ECO.power];if(c==null||ECO.coins<c)return;ECO.coins-=c;ECO.power++})));
+  const jer=h('div',{class:'shop'});JERSEYS.forEach(j=>jer.append(shopItem(j.n,j.trim?'Trim on your team kit':'Your team\'s own kit',h('span',{class:'sw',style:'background:linear-gradient(135deg,#1d6fe0 0 55%,'+(j.trim||'#ff9933')+' 55%)'}),
+    ECO.jersey===j.id?'on':ECO.owned.includes(j.id)?'own':j.tier&&ti<j.tier?'lock':j.cost,()=>ecoAct(()=>{if(!ECO.owned.includes(j.id)){if(ECO.coins<j.cost)return;ECO.coins-=j.cost;ECO.owned.push(j.id)}ECO.jersey=j.id}))));
+  const B=ECO_MODEL==='B';if(!B)bats.querySelectorAll('small').forEach(s=>{if(/timing|Starter/.test(s.textContent))s.textContent='Looks only'});
+  shop.append(...[h('h3',{class:'sub',text:'Bats'}),bats,B?h('h3',{class:'sub',text:'Player power'}):null,B?pwr:null,h('h3',{class:'sub',text:'Jerseys'}),jer,
+    h('p',{class:'note',text:B?'Bat and power together add at most +'+Math.round(POWER_CAP*100)+'% to the timing window, and never in Practice. Good timing still wins.':'Bats and jerseys change how you look, not how you play. Power comes only from your tier: +2% timing window for each tier above Bronze, on Normal and Hard.'})].filter(Boolean));
+  p.append(shop);
+  p.append(h('div',{class:'panel soon'},h('h2',{text:'Coming with accounts'}),
+    h('ul',{},...(ECO_MODEL==='B'?[h('li',{text:'A marketplace to sell your coupons to other players.'}),h('li',{text:'Air drops for the top of the daily leaderboard.'}),h('li',{text:'Buying coins, and cashing out coupons, once the legal checks are done and only where it is allowed.'})]:
+      [h('li',{text:'Selling your coupons for money to verified brands, through us, once the legal checks are done and only where it is allowed.'}),h('li',{text:'Air drops for the top of the daily leaderboard.'}),h('li',{text:'Buying coins for bats and jerseys. Playing stays free, and money never buys power.'})]),h('li',{text:'Your banner seen by every player, not just on this device.'})),
+    h('p',{class:'note',text:'Until then, coins and coupons have no cash value. They are saved on this device for '+(S.me?S.me.nick:'the guest player')+'.'})));
 }
 function renderPickers(){
   for(const [id,key] of [['myGrid','mine'],['oppGrid','opp']]){
@@ -528,13 +754,14 @@ let view='setup';
 function show(v){
   if(v!=='match')exitFS(true);
   view=v;
-  $('viewSetup').hidden=v!=='setup';$('viewMatch').hidden=v!=='match';$('viewBoard').hidden=v!=='board';
-  $('tabPlay').setAttribute('aria-selected',String(v!=='board'));$('tabBoard').setAttribute('aria-selected',String(v==='board'));
-  if(v==='board')renderBoard();
+  $('viewSetup').hidden=v!=='setup';$('viewMatch').hidden=v!=='match';$('viewBoard').hidden=v!=='board';$('viewLocker').hidden=v!=='locker';
+  $('tabPlay').setAttribute('aria-selected',String(v==='setup'||v==='match'));$('tabBoard').setAttribute('aria-selected',String(v==='board'));$('tabLocker').setAttribute('aria-selected',String(v==='locker'));
+  if(v==='board')renderBoard();if(v==='locker'){ecoLoad();renderLocker();try{window.scrollTo(0,0)}catch(e){}}if(v==='setup'){ecoMsg='';renderEcoStrip()}
   if(v==='match')resizeCanvas();
 }
 $('tabPlay').addEventListener('click',()=>show(G&&!G.over&&G.started?'match':(G?'match':'setup')));
 $('tabBoard').addEventListener('click',()=>show('board'));
+$('tabLocker').addEventListener('click',()=>show('locker'));
 
 /* ============ audio ============ */
 let AC=null,muted=store.get('sc.muted',false);
@@ -592,7 +819,7 @@ function buildBG(){
   // boundary boards: six across; on the web page the AD block can put a logo on each
   const BT=114,BH=28,BW=160,bc=['#e5383b','#ffc83d','#4cc9f0','#3ddc97','#a06cd5','#f77f00'];
   c.font='600 22px Teko,Impact,sans-serif';c.textBaseline='middle';c.textAlign='center';
-  for(let i=0;i<W/BW;i++){const x=i*BW;c.fillStyle='#0b1522';c.fillRect(x,BT,BW,BH);if(!(AD&&AD.board(c,i,x+1,BT+1,BW-2,BH-2))){c.fillStyle=bc[i%bc.length];c.fillRect(x+1,BT+1,BW-2,BH-2);c.fillStyle='#0b1522';c.fillText('CRICKET CUP',x+BW/2,BT+BH/2+1)}}
+  for(let i=0;i<W/BW;i++){const x=i*BW;c.fillStyle='#0b1522';c.fillRect(x,BT,BW,BH);if(!(ecoBoard(c,i,x+1,BT+1,BW-2,BH-2)||AD&&AD.board(c,i,x+1,BT+1,BW-2,BH-2))){c.fillStyle=bc[i%bc.length];c.fillRect(x+1,BT+1,BW-2,BH-2);c.fillStyle='#0b1522';c.fillText('CRICKET CUP',x+BW/2,BT+BH/2+1)}}
   c.textAlign='start';
   // grass stripes
   const n=14;for(let i=0;i<n;i++){const y0=142+(H-142)*Math.pow(i/n,1.55),y1=142+(H-142)*Math.pow((i+1)/n,1.55);c.fillStyle=i%2?'#1e8449':'#23954f';c.fillRect(0,y0,W,y1-y0+1)}
@@ -655,8 +882,8 @@ function figure(c,x,y,s,o){
   c.strokeStyle=o.kit;c.lineWidth=5;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+hands[0])/2+3,(sy+hands[1])/2+5,hands[0],hands[1]);c.stroke();
   if(o.arm2){c.beginPath();c.moveTo(sx,sy);c.lineTo(o.arm2[0],o.arm2[1]);c.stroke()}
   if(o.bat!=null){const a=o.bat,L=48,bx=hands[0],by=hands[1];c.strokeStyle='#8c5a2b';c.lineWidth=5;c.beginPath();c.moveTo(bx,by);c.lineTo(bx+Math.sin(a)*14,by+Math.cos(a)*14);c.stroke();
-    c.strokeStyle='#f0d49a';c.lineWidth=10;c.beginPath();c.moveTo(bx+Math.sin(a)*14,by+Math.cos(a)*14);c.lineTo(bx+Math.sin(a)*L,by+Math.cos(a)*L);c.stroke();
-    c.strokeStyle='#b98a4a';c.lineWidth=1.5;c.beginPath();c.moveTo(bx+Math.sin(a)*14,by+Math.cos(a)*14);c.lineTo(bx+Math.sin(a)*L,by+Math.cos(a)*L);c.stroke()}
+    c.strokeStyle=o.blade||'#f0d49a';c.lineWidth=10;c.beginPath();c.moveTo(bx+Math.sin(a)*14,by+Math.cos(a)*14);c.lineTo(bx+Math.sin(a)*L,by+Math.cos(a)*L);c.stroke();
+    c.strokeStyle=o.edge||'#b98a4a';c.lineWidth=1.5;c.beginPath();c.moveTo(bx+Math.sin(a)*14,by+Math.cos(a)*14);c.lineTo(bx+Math.sin(a)*L,by+Math.cos(a)*L);c.stroke()}
   // head
   const hx=lean*1.2;c.fillStyle='#f1c7a0';c.beginPath();c.arc(hx,headY,8.5,0,7);c.fill();
   c.fillStyle=o.helmet?o.trim:o.kit;c.beginPath();c.arc(hx,headY-1,9.3,Math.PI*1.02,Math.PI*1.98);c.closePath();c.fill();
@@ -692,7 +919,7 @@ function makeDelivery(str){
   const kmh=Math.round(lerp(t.kmh[0],t.kmh[1],Math.random()));
   return{type:t,TA:t.T*(.97+Math.random()*.06),ub:t.ub,h0:78,hA:t.hA,lat0:(Math.random()*2-1)*5,lat1,
     swing:t.spin?sgn()*(16+Math.random()*10):(Math.random()<.4?sgn()*8:0),wide,onLine:!wide&&Math.abs(lat1)<=16,kmh,
-    k:clamp(1.08-(str-70)/150,.85,1.15)*t.win*(wide?.6:1)*(G&&G.diff?G.diff.win:1)};
+    k:clamp(1.08-(str-70)/150,.85,1.15)*t.win*(wide?.6:1)*(G&&G.diff?G.diff.win:1)*(G&&G.pw||1)};
 }
 function ballAt(d,t){
   const u=t<=d.TA?t/d.TA:1+(U_ST-1)*Math.min(1,(t-d.TA)/LATE)+(t>d.TA+LATE?(t-d.TA-LATE)*.35:0);
@@ -713,7 +940,7 @@ function newMatch(){
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
-  gt=0;$('hitBtn').hidden=false;G.tour=TF;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('pauseBtn').hidden=false;
+  gt=0;$('hitBtn').hidden=false;G.tour=TF;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('pauseBtn').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;if(AD)AD.hide();
   G.phase=tourOK()?'tour':'intro';$('intro').hidden=G.phase==='tour';if(G.phase==='tour')applause(.55,.5);
   $('introTag').textContent=ov+(ov===1?' over':' overs')+' · '+dif.label;
@@ -946,12 +1173,13 @@ function finishMatch(e){
     REC.runs+=G.runs;REC.sixes+=G.stats.sixes;REC.fours+=G.stats.fours;if(isBest)REC.best[G.overs]=G.runs;
     REC.country=G.me.n;REC.nick=nickOf();saveRecLocal();
   }
+  const RW=save?ecoMatch({win,tie,ballsLeft,maxBalls:G.maxBalls,fours:G.stats.fours,sixes:G.stats.sixes,me:G.me,op:G.op,hard:G.diff.id==='hard',overs:G.overs}):null;
   const sr=G.stats.faced?(G.runs*100/G.stats.faced).toFixed(0):'0';
   const box=$('result');box.textContent='';
   const status=h('p',{class:'note',text:'Saving your record…'});
   box.append(h('div',{class:'card'},
     h('h2',{class:win?'':'lose',text:head}),
-    h('p',{style:'color:var(--ink);font-weight:600',text:line}),TR?h('p',{class:'tour-line',text:TR.text}):null,win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,
+    h('p',{style:'color:var(--ink);font-weight:600',text:line}),TR?h('p',{class:'tour-line',text:TR.text}):null,win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,rewardBlock(RW,TR&&TR.eco),
     h('p',{text:G.op.n+' scored '+G.oppRuns+'/'+G.oppWk+'. You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs.'}),
     isBest&&G.runs>0?h('p',{},h('span',{class:'tag',text:'New personal best for '+G.overs+(G.overs===1?' over':' overs')})):null,!win?quotesBlock(tie?1:2):null,
     h('div',{class:'figs'},h('div',{},h('b',{text:G.runs}),h('small',{text:'Runs'})),h('div',{},h('b',{text:G.stats.fours}),h('small',{text:'Fours'})),h('div',{},h('b',{text:G.stats.sixes}),h('small',{text:'Sixes'})),h('div',{},h('b',{text:sr}),h('small',{text:'Strike rate'}))),
@@ -1000,7 +1228,7 @@ function render(){
   }
   // bowler
   const d=G.del;
-  {const nu=.03,ns=sc(nu)*1.85;figure(c,CX-34,gy(nu),ns,{kit,trim,helmet:1,stance:7,bat:.3,hands:[12,-32]})}
+  {const nu=.03,ns=sc(nu)*1.85;figure(c,CX-34,gy(nu),ns,{kit,trim:jerseyTrim(trim),helmet:1,stance:7,bat:.3,hands:[12,-32]})}
   const bU=-.38+.38*easeOut(clamp(G.phase==='runup'?(gt-G.pt)/.78:(G.phase==='flight'?1:0),0,1));
   if(bU>=UMP_U)drawUmpire(c);
   const runPh=G.phase==='runup'?(gt-G.pt)/.78:(G.phase==='flight'?1:0);
@@ -1071,7 +1299,7 @@ function render(){
     const A=actQ();
     if(A&&G.shot&&(A.k==='six'||A.k==='four')){hands=A.k==='six'?[16,-90]:[18,-74];a=Math.PI+Math.sin(A.q*9)*(A.k==='six'?.3:.18);lf=0;cr=0}
     else if(A&&A.k==='out'){cr=7;lf=-4;a=1.25;hands=[12,-26];bx-=clamp(A.q-.6,0,2)*55}
-    figure(c,bx,NY+4,1.85,{kit,trim,helmet:1,stance:11,lean:lf,bat:a,hands,crouch:cr});
+    figure(c,bx,NY+4,1.85,{kit,trim:jerseyTrim(trim),blade:batOf().blade,edge:batOf().edge,helmet:1,stance:11,lean:lf,bat:a,hands,crouch:cr});
   }
   // popups & particles
   for(const p of G.pop){const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
@@ -1082,7 +1310,7 @@ function render(){
 }
 function frame(ts){
   const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
-  if(G&&view==='match'&&!G.paused){gt+=dt;update(dt)}
+  if(G&&view==='match'&&!G.paused){gt+=dt;update(dt);ecoTick(dt)}
   if(view==='match'&&G)render();
   raf=requestAnimationFrame(frame);
 }
@@ -1542,7 +1770,7 @@ function drawStadium(c,cam,people){
   }
   if(!drawnPeople&&people)people();
 }
-/* The big screen on the far stand, as seen by a 3D camera: a frame with the live score or a sponsor on it */
+/* The big screen on the far stand, as seen by a 3D camera: a frame with the live score or an ad on it */
 function screen3D(c,cam){
   const R=RR*1.5,a=.17,P3=(r,an,y)=>[Math.sin(an)*r,y,PCZ+Math.cos(an)*r];
   const TL=P3(R,-a,33),TR=P3(R,a,33),BL=P3(R,-a,21),BR=P3(R,a,21);
@@ -1552,10 +1780,10 @@ function screen3D(c,cam){
   const tl=cam.p(...TL),tr=cam.p(...TR),bl=cam.p(...BL),tw=330,th=120;
   c.save();c.transform((tr.x-tl.x)/tw,(tr.y-tl.y)/tw,(bl.x-tl.x)/th,(bl.y-tl.y)/th,tl.x,tl.y);paintScreen(c,0,0,tw,th,gt);c.restore();
 }
-/* What the big screen shows: the live score, and on the web page a sponsor every few seconds */
+/* What the big screen shows: the live score, the player's fan banner, and on the web page an ad every few seconds */
 function paintScreen(c,x,y,w,h,t){
   c.save();c.fillStyle='#02060c';c.fillRect(x,y,w,h);
-  if(!(AD&&AD.screen(c,x,y,w,h,t))&&G){
+  if(!(ecoScreen(c,x,y,w,h,t)||AD&&AD.screen(c,x,y,w,h,t))&&G){
     c.textBaseline='middle';c.textAlign='left';
     c.fillStyle='#ffc83d';c.font=`700 ${h*.42}px Teko,Impact,sans-serif`;const sc=G.runs+'/'+G.wk;
     c.fillStyle='#f3f7fb';c.fillText(code(G.me),x+w*.06,y+h*.33);const cw=c.measureText(code(G.me)+' ').width;
@@ -1626,7 +1854,7 @@ function newTour(type){
     const teams=FRANCH.map(f=>f.n).sort(()=>Math.random()-.5);
     t={type,me:clubOf(),groups:[FRANCH.map(f=>f.n)],rounds:rrob(teams).map(m=>m.map(([a,b])=>({a,b,st:'League'}))),phase:'league'};
   }
-  Object.assign(t,{overs:S.overs,diff:S.diff,ri:0,done:false,champ:'',out:false});putT(t);return t;
+  Object.assign(t,{overs:S.overs,diff:S.diff,ri:0,done:false,champ:'',out:false});{const old=getT();if(old)ecoTourEnd(old,true)}ecoStake(t);putT(t);return t;
 }
 /* A computer v computer match: the stronger side usually wins, with scores like the ones the game sets. */
 function simRes(a,b,ov,ko){
@@ -1701,7 +1929,8 @@ function tourResult(win,tie){
     else if(iWon)parts.push('Through to the next round!');
     const n=mineIn(t,t.rounds[t.ri]);if(n)parts.push('Next: '+n.st+' v '+(n.a===t.me?n.b:n.a)+'.');
   }
-  return{text:parts.join(' '),champ,done:t.done};
+  let eco=null;if(t.done||t.out){eco=ecoTourEnd(t,false);putT(t)}
+  return{text:parts.join(' '),champ,done:t.done,eco};
 }
 function fxRow(t,m,label){const op=m.a===t.me?m.b:m.a;return h('div',{class:'fx'},h('small',{text:label+' · '+m.st}),badge(findCountry(t.me),'sm'),h('b',{text:t.me}),h('span',{class:'vs',text:'v'}),badge(findCountry(op),'sm'),h('b',{text:op}))}
 function ptsTable(rows,cap,cut,me){
@@ -1733,7 +1962,7 @@ function renderHub(){
   if(ko.length){p.append(h('h3',{class:'sub',style:'margin:4px 0',text:'Knockouts'}));const l=h('div',{class:'res-list'});ko.forEach(m=>l.append(resLine(mine,m)));p.append(l)}
   if(recent.length){p.append(h('h3',{class:'sub',style:'margin:4px 0',text:'Your results'}));const l=h('div',{class:'res-list'});recent.forEach(m=>l.append(resLine(mine,m)));p.append(l)}
   if(tl)p.append(h('p',{class:'note',text:'Titles won: '+tl}));
-  if(!mine.done)p.append(h('button',{class:'btn',onclick:e=>{if(!abandonArm){abandonArm=1;e.target.textContent='Tap again to end this '+compName(md);setTimeout(()=>{abandonArm=0;renderHub()},3500);return}abandonArm=0;store.set('sc.tour',null);renderPickers();renderSummary()}},'End this '+compName(md)));
+  if(!mine.done)p.append(h('button',{class:'btn',onclick:e=>{if(!abandonArm){abandonArm=1;e.target.textContent='Tap again to end this '+compName(md);setTimeout(()=>{abandonArm=0;renderHub()},3500);return}abandonArm=0;ecoTourEnd(getT(),true);store.set('sc.tour',null);renderPickers();renderSummary()}},'End this '+compName(md)));
 }
 function renderMode(){
   const md=modeOf(),seg=$('modeSeg');if(!seg)return;seg.textContent='';
@@ -1942,7 +2171,7 @@ function momBlock(){
 /* ============ replay, applause, quotes (end) ============ */
 
 /* ============ boot ============ */
-renderMute();loadRec();renderProfile();renderPickers();renderSummary();
+renderMute();loadRec();renderProfile();ecoLoad();renderEcoStrip();renderPickers();renderSummary();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='match')buildBG()});
 initCaps();
 if(DEV){document.title='DEV · '+document.title;const b=document.querySelector('.brand');if(b)b.append(h('span',{class:'tag',text:'DEV build',style:'background:var(--bad);color:#fff;margin-left:6px'}))}
