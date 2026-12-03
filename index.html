@@ -439,7 +439,7 @@ function renderSummary(){
   for(const d of DIFFS)ds.append(h('button',{'aria-pressed':String(S.diff===d.id),onclick:()=>{S.diff=d.id;store.set('sc.diff',d.id);renderSummary()}},d.label,h('small',{text:d.sub})));
   const a=findCountry(S.mine),b=findCountry(S.opp);
   const ms=$('matchSum');ms.textContent='';ms.append(badge(a,'sm'),a.n,h('span',{class:'vs',text:'vs'}),b.n,badge(b,'sm'));
-  $('diffNote').textContent=S.diff==='easy'?'Practice: a ring shows when to hit, the timing window is 35% wider and the target about 12% lower.':S.diff==='hard'?'Hard: the timing window is 20% tighter and the target about 12% higher.':'Normal: the standard timing window and target.';$('targetNote').textContent='Target is set automatically from '+b.n+"'s strength."+(S.diff==='easy'?' Practice matches are not saved to your records.':'');
+  $('diffNote').textContent=S.diff==='easy'?'Practice: a ring shows when to hit, the timing window is 35% wider and the target about 12% lower.':S.diff==='hard'?'Hard: no timing ring, the timing window is 20% tighter and the target about 12% higher.':'Normal: a ring shows when to hit, with the standard timing window and target.';$('targetNote').textContent='Target is set automatically from '+b.n+"'s strength."+(S.diff==='easy'?' Practice matches are not saved to your records.':'');
 }
 $('cStr').addEventListener('input',e=>{$('cStrVal').textContent=e.target.value});
 $('addCountry').addEventListener('click',()=>{
@@ -928,7 +928,7 @@ function render(){
     // trail
     for(let i=1;i<=4;i++){const bb=ballAt(d,Math.max(0,Math.min(t,d.TA+LATE+.7)-i*.028));c.fillStyle=`rgba(255,120,120,${.16-i*.03})`;c.beginPath();c.arc(bb.x,bb.gy-bb.h,3+6*bb.s,0,7);c.fill()}
     if(!(G.shot&&G.shot.hit&&t>=G.shot.tL)&&!(G.phase==='after'&&G.fx))drawBall(c,b.x,b.gy-b.h,r,b.gy,1);
-    ballDrawn=true;if(G.diff&&G.diff.id==='easy'&&ph==='flight'&&!G.shot)drawGuide(c,d,t);
+    ballDrawn=true;if(G.diff&&G.diff.id!=='hard'&&ph==='flight'&&!G.shot)drawGuide(c,d,t);
   }
   if(G.fx&&(ph==='after'||ph==='flight')){
     const fx=G.fx,tau=clamp((gt-fx.t0)/fx.dur,0,1),e=fx.type==='four'||fx.type==='run'?easeOut(tau):(fx.type==='six'?tau:easeOut(tau));
