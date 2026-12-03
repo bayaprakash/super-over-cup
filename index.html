@@ -619,7 +619,7 @@ function newMatch(){
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
-  gt=0;
+  gt=0;$('hitBtn').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;
   $('intro').hidden=false;
   $('introTag').textContent=ov+(ov===1?' over':' overs')+' · '+dif.label;
@@ -683,7 +683,7 @@ function press(){
   const j=judge(dd,d.k);
   let res={j,dd,hit:false,runs:0,out:null,bowled:false};
   if(j==='early'||j==='late'){res.bowled=d.onLine&&(j==='late'||Math.random()<.4)}
-  else{const o=pick(TABLE[j]);res.hit=true;if(o==='W')res.out='caught';else res.runs=o;res.sp=pickShot(d)}
+  else{const o=pick(TABLE[j]);res.hit=true;if(o==='W')res.out='caught';else res.runs=o;res.sp=pickShot(d,res.runs,!!res.out)}
   const start=dd<0?Math.max(t,d.TA-CD):t;
   G.bat.start=start;G.bat.miss=!res.hit;G.bat.t0=gt;
   res.tL=clamp(start+CD,0,d.TA+LATE-.01);
@@ -693,7 +693,7 @@ function startBalls(){
   $('intro').hidden=true;G.started=true;G.phase='ready';G.pt=gt;G.first=true;ac();
 }
 function nextBall(){
-  G.del=makeDelivery(G.op.s);G.shot=null;G.fx=null;G.rp=null;G.stumps=null;G.lastBounceMark=null;G.bat={a:.35,start:-9,miss:false};G.flash='';
+  G.del=makeDelivery(G.op.s);G.shot=null;G.fx=null;G.rp=null;G.sig=null;G.stumps=null;G.lastBounceMark=null;G.bat={a:.35,start:-9,miss:false};G.flash='';
   G.phase='runup';G.pt=gt;
 }
 function finishBall(label,cls,sub){
@@ -720,7 +720,7 @@ function resolveBall(){
   const bx=ball.x,by=ball.gy-ball.h;
   G.stats.faced+=0;
   if(d.wide&&(!sh||!sh.hit)){
-    G.runs+=1;G.overRuns+=1;sfx.wide();popup('WIDE +1',CX,300,'#c4a7ff',46);
+    G.runs+=1;G.overRuns+=1;sfx.wide();popup('WIDE +1',CX,300,'#c4a7ff',46);umpSig('wide',.15);
     G.thisOver.push({t:'Wd',c:'x'});renderDots();setHUD();setComm('Wide ball','+1 extra. Bowl it again.');
     G.phase='after';G.pt=gt;G.noCount=true;G.fx=null;return;
   }
@@ -728,23 +728,23 @@ function resolveBall(){
   {const sb=G.bt[G.st],qv=(sh&&sh.hit)?({perfect:1,good:.75,edge:.45,mis:.2})[sh.j]||0:0;sb.balls++;sb.q+=qv;G.overQ+=qv}
   if(sh&&sh.hit){
     if(sh.out){ // caught
-      const fp=fieldPt(sh.sp.phi,.8),fi=fielderNear(fp.x,fp.y);const f=FIELDERS[fi];
+      const fi=nearFielder(sh.sp.phi);const f=FIELDERS[fi];
       G.fx={type:'caught',t0:gt,dur:1.15,from:{x:bx,y:ball.gy,h:ball.h},to:{x:f.x,y:f.y},arc:120,fi};
       G.wk++;batOut('c');sfx.hit(.2);setTimeout(sfx.out,900);
       popup('CAUGHT!',CX,255,'#ff5d5d',70,1.4);popup(sh.sp.name,CX,318,'#ffffff',38,1.4);G.shake=.35;
       finishBall('W','w',['Caught! '+sh.sp.name+' · '+NAMES[sh.j],say(['Skied it and the fielder holds on.','Straight to the man in the deep.','A catch under pressure.'])]);
-      G.fx.after=1.4;G.rp=mkReplay('caught',{fi,name:sh.sp.name});applause(.45,.85);
+      G.fx.after=1.4;G.rp=mkReplay('caught',{fi,name:sh.sp.name});umpSig('out',G.fx.dur*.8);applause(.45,.85);
     }else if(sh.runs>=4){
-      const six=sh.runs===6,phi=sh.sp.phi,B=fieldPt(phi,six?1.18:1.0);
+      const six=sh.runs===6,phi=sh.sp.phi,B0=fieldPt(phi,six?1.18:1.0),B={x:clamp(B0.x,50,W-50),y:clamp(B0.y,170,H-80)};
       G.fx={type:six?'six':'four',t0:gt,dur:six?1.5:1.1,from:{x:bx,y:ball.gy,h:ball.h},to:B,arc:six?300:14};
       addRuns(sh.runs);if(six){G.stats.sixes++;sfx.hit(1);sfx.six();flashes()}else{G.stats.fours++;sfx.hit(.7);sfx.four()}
       if(sh.j==='perfect')G.stats.perfect++;
       popup(six?'SIX!':'FOUR!',CX,240,six?'#ffc83d':'#4cc9f0',92,1.4);
       burst(CX,330,six?46:26,[G.me.k,G.me.t,'#ffc83d','#fff'],six?300:220);popup(sh.sp.name,CX,318,'#ffffff',38,1.4);
       finishBall(String(sh.runs),six?'s':'f',[sh.runs+' runs! '+sh.sp.name+' · '+NAMES[sh.j],six?say(['Out of the ground!','Into the stands!','Maximum!']):say(['Races away to the rope.','Cracked through the gap.','Beautifully timed.'])]);
-      G.fx.after=six?1.0:.7;G.rp=mkReplay(six?'six':'four',{phi,name:sh.sp.name});applause(six?1:.65,six?.9:.55);
+      G.fx.after=six?1.0:.7;G.rp=mkReplay(six?'six':'four',{phi,name:sh.sp.name});umpSig(six?'six':'four',G.fx.dur*.7);for(let i=0;i<18;i++){const a=Math.random()*6.283,v=60+Math.random()*140;G.parts.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t0:gt+G.fx.dur*.92,life:.7+Math.random()*.5,c:six?'#ffc83d':'#4cc9f0',s:2.5+Math.random()*2.5,fw:1,g:200})}applause(six?1:.65,six?.9:.55);
     }else{
-      const fp=fieldPt(sh.sp.phi,sh.runs?.7:.45),fi=fielderNear(fp.x,fp.y),f=FIELDERS[fi];
+      const fi=nearFielder(sh.sp.phi),f=FIELDERS[fi];
       G.fx={type:'run',t0:gt,dur:.9+sh.runs*.12,from:{x:bx,y:ball.gy,h:ball.h},to:{x:f.x,y:f.y},arc:sh.runs===0?10:40,fi};
       addRuns(sh.runs);sfx.hit(.3);if(!sh.runs)G.stats.dots++;
       if(sh.j==='perfect')G.stats.perfect++;
@@ -758,7 +758,7 @@ function resolveBall(){
     if(isBowled){
       G.wk++;batOut('b');sfx.out();G.shake=.5;popup('BOWLED!',CX,255,'#ff5d5d',76,1.5);
       G.stumps=Array.from({length:5},(_,i)=>({x:CX+(i<3?(i-1)*9:(i-3.5)*9),y:gy(U_ST),vx:(Math.random()*2-1)*140,vy:-(160+Math.random()*180),r:0,vr:(Math.random()*2-1)*9,t0:gt,bail:i>=3}));
-      burst(CX,gy(U_ST)-30,18,['#f4e4b8','#ffc83d'],200);G.rp=mkReplay('bowled',{});applause(.4,.2);
+      burst(CX,gy(U_ST)-30,18,['#f4e4b8','#ffc83d'],200);G.rp=mkReplay('bowled',{});umpSig('out',.15);applause(.4,.2);
       finishBall('W','w',['Bowled! '+(sh?NAMES[sh.j]:'No shot offered'),say(['Clean bowled. The stumps are shattered.','Through the gate and into the stumps.','Beaten all ends up.'])]);
     }else{
       G.stats.dots++;sfx.tick();popup(sh?'MISSED':'BEATEN',CX,300,'#93abc2',48,1);
@@ -835,7 +835,7 @@ function update(dt){
   }
 }
 function finishMatch(e){
-  G.over=true;G.phase='done';
+  G.over=true;G.phase='done';$('hitBtn').hidden=true;
   const win=G.runs>=G.target,tie=G.runs===G.oppRuns;
   const ballsLeft=G.maxBalls-G.balls;
   let head=win?'Congratulations!':tie?'Match tied':'You lose',line;
@@ -896,7 +896,7 @@ function render(){
     figure(c,f.x,f.y,s,o);
   }
   // bowler
-  const d=G.del;
+  const d=G.del;drawUmpire(c);
   const runPh=G.phase==='runup'?(gt-G.pt)/.78:(G.phase==='flight'?1:0);
   {
     const u=-.38+.38*easeOut(clamp(runPh,0,1)),bs=sc(u)*1.05,by=gy(u),run=G.phase==='runup'?(gt-G.pt)*20:null;
@@ -1253,11 +1253,41 @@ const SHOTS={
  bouncer:[['Pull shot',-100,-70,2],['Hook shot',-128,-98,2],['Upper cut',100,135,2],['Ramp shot',145,162,2]],
  full:[['Straight drive',-8,8],['Cover drive',22,52],['Off drive',8,30],['Helicopter shot',-70,-30]]
 };
-function pickShot(d){
+function angDiff(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d}
+/* Light AI assist: the batter aims at gaps in the field for runs and boundaries, and at a fielder when the shot is going to be caught. */
+function pickShot(d,runs,out){
   const L=SHOTS[d.type.id]||SHOTS.medium,s=L[Math.floor(Math.random()*L.length)];
-  let phi=s[1]+Math.random()*(s[2]-s[1]);
-  if(Math.abs(phi)>140)phi*=Math.random()<.5?-1:1;
+  const flip=Math.abs(s[1])>140&&Math.random()<.5?-1:1,lo=s[1]*flip,hi=s[2]*flip,a=Math.min(lo,hi),b=Math.max(lo,hi);
+  let phi;
+  if(out){let best=FPOL[0],bd=1e9;const mid=(a+b)/2;for(const f of FPOL){const x=angDiff(f[0],mid);if(x<bd){bd=x;best=f}}phi=best[0]+(Math.random()*2-1)*4}
+  else{
+    const fl=FPOL.filter(f=>runs>=4?f[1]>=.75:f[1]<.75),use=fl.length?fl:FPOL;
+    let bestC=a,bs=-1;
+    for(let i=0;i<14;i++){const c=a+(b-a)*(i+Math.random())/14;let m=360;for(const f of use)m=Math.min(m,angDiff(c,f[0]));if(m>bs){bs=m;bestC=c}}
+    phi=Math.random()<.75?bestC:a+Math.random()*(b-a);
+  }
   return{name:s[0],phi,crouch:s[3]===7||s[3]===8?7:0,lean:s[3]===2?-3:0};
+}
+const nearFielder=phi=>FPOL.reduce((bi,f,i)=>angDiff(f[0],phi)<angDiff(FPOL[bi][0],phi)?i:bi,0);
+/* Umpire: stands at square leg and signals wide, four, six and out. */
+function umpSig(k,delay){G.sig={k,t0:gt+delay}}
+function drawUmpire(c){
+  const ux=700,uy=384,us=.9;let hands=[7,-30],arm2=null,label='',col='#fff';
+  const sg=G.sig,q=sg?gt-sg.t0:-1;
+  if(sg&&q>=0&&q<1.9){
+    const k=sg.k;
+    if(k==='six'){hands=[10,-98];arm2=[-10,-98];label='SIX';col='#ffc83d'}
+    else if(k==='four'){hands=[Math.sin(q*10)*32,-58];label='FOUR';col='#4cc9f0'}
+    else if(k==='wide'){hands=[36,-56];arm2=[-36,-56];label='WIDE';col='#c4a7ff'}
+    else{hands=[9,-100];label='OUT';col='#ff5d5d'}
+  }
+  figure(c,ux,uy,us,{kit:'#f7f7f7',trim:'#1c1c1c',stance:6,hands,arm2});
+  if(label){
+    c.save();const k=clamp((gt-sg.t0)/.15,0,1);c.globalAlpha=Math.min(k,clamp((1.9-q)/.25,0,1));
+    c.font='700 34px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    const w=c.measureText(label).width+26;c.fillStyle='rgba(5,13,24,.85)';c.beginPath();c.roundRect(ux-w/2,uy-150*us-4,w,38,10);c.fill();
+    c.strokeStyle=col;c.lineWidth=2;c.stroke();c.fillStyle=col;c.fillText(label,ux,uy-150*us+15);c.restore();
+  }
 }
 /* Practice mode only: an approach ring that closes on the bat and turns green when it is time to swing. */
 function drawGuide(c,d,t){
