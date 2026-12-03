@@ -406,8 +406,8 @@ function renderProfile(){
   p.append(h('h2',{text:'Your records'}),
     REC.matches
       ?h('div',{class:'me-line'},h('div',{},h('div',{class:'who',text:REC.runs+' career runs'}),h('div',{class:'meta',text:REC.matches+(REC.matches===1?' match':' matches')+' · '+REC.wins+(REC.wins===1?' win':' wins')+' · best innings '+best})))
-      :h('p',{class:'sub',text:'Play a match to start your records. They are saved to your YouTube account.'}),
-    REC.matches?h('p',{class:'note',text:'Saved to your YouTube account. Your career runs are your YouTube score.'}):'');
+      :h('p',{class:'sub',text:'Play a match to start your records. They are saved '+(PL?'to your YouTube account.':'on this device.')}),
+    REC.matches?h('p',{class:'note',text:PL?'Saved to your YouTube account. Your career runs are your YouTube score.':'Saved on this device.'}):'');
 }
 function renderPickers(){
   for(const [id,key] of [['myGrid','mine'],['oppGrid','opp']]){
@@ -857,7 +857,7 @@ function finishMatch(e){
   try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
   setHUD();
   if(!save)status.textContent='Practice match: not saved to your records. Switch to Normal or Hard to count.';
-  else{flushSave().then(()=>{status.textContent='Saved to your YouTube account. Career runs: '+REC.runs});sendBest()}
+  else{flushSave().then(()=>{status.textContent=(PL?'Saved to your YouTube account. ':'Saved on this device. ')+'Career runs: '+REC.runs});sendBest()}
 }
 
 /* ============ drawing the frame ============ */
@@ -1010,7 +1010,7 @@ function renderBoard(){
   const cats=$('cats');cats.textContent='';
   for(const [k,l] of CATS)cats.append(h('button',{class:'cat','aria-pressed':String(cat===k),onclick:()=>{cat=k;renderBoard()}},l));
   $('oversFilter').hidden=true;
-  $('boardNote').textContent='Saved to your YouTube account. Your career runs are your YouTube score. Practice matches do not count.';
+  $('boardNote').textContent=(PL?'Saved to your YouTube account. Your career runs are your YouTube score. ':'Saved on this device. ')+'Practice matches do not count.';
   const list=$('boardList');list.textContent='';
   const row=(rk,label,sub,val,node)=>h('div',{class:'lrow'},h('div',{class:'rk',text:rk}),h('div',{class:'nm'},node||null,h('b',{text:label}),h('small',{text:sub||''})),h('div',{class:'val',text:val}));
   if(cat==='score'){
