@@ -976,12 +976,15 @@ window.addEventListener('keydown',e=>{
 });
 /* The match view fills the frame (YouTube owns real full screen). The page never requests full screen or locks the screen. */
 const vm=$('viewMatch');const wantFS=true;
-/* Fill the frame only inside YouTube Playables, where the iframe already is the whole screen. On an ordinary web page (e.g. iPhone Safari) a fixed full-page view would block scrolling. */
-function fsOK(){return PL}
+/* The match fills the screen. In YouTube Playables the frame already is the screen; on an ordinary web page (iPhone has no real full screen) the match view is pinned over the page, with an Exit button and a rotate hint. */
+function fsOK(){return true}
 function enterFS(){if(!G||view!=='match')return;vm.classList.add('pseudo','fs');syncFS()}
 function exitFS(){vm.classList.remove('fs','pseudo');syncFS()}
-function syncRot(){}
-function syncFS(){if(!$('result').hidden)placeResult()}
+let fsExitBtn=null,rotEl=null;
+if(!PL){fsExitBtn=h('button',{class:'stage-btn',type:'button',hidden:true,onclick:()=>exitFS()},'Exit full screen');rotEl=h('div',{class:'rot',hidden:true},'Rotate your phone for a bigger view');$('stage').append(fsExitBtn,rotEl)}
+function syncRot(){if(rotEl)rotEl.hidden=!(vm.classList.contains('fs')&&innerHeight>innerWidth&&innerWidth<700)}
+function syncFS(){if(fsExitBtn)fsExitBtn.hidden=!vm.classList.contains('fs');syncRot();if(!$('result').hidden)placeResult()}
+window.addEventListener('resize',syncRot);
 /* player pause (P key) */
 function pauseGame(){if(!G||G.paused||G.over||!G.started)return;G.paused=true;$('pauseOv').hidden=false}
 function resumeGame(){if(!G||!G.paused)return;G.paused=false;$('pauseOv').hidden=true;lastTs=performance.now()}
