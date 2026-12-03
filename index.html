@@ -53,6 +53,25 @@ h1,h2,h3{font-family:var(--font-d);font-weight:600;letter-spacing:.02em;margin:0
 .seg button[aria-pressed="true"] small{color:#5a4300}
 .seg.three{grid-template-columns:repeat(3,1fr)}
 .seg.three button{font-size:22px}
+#modeSeg button{font-size:19px;padding:9px 2px}
+.seg button:disabled,.c-btn:disabled{opacity:.45;cursor:default}
+.pts-wrap{overflow-x:auto;margin:8px 0 12px}
+.pts{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.pts caption{text-align:left;font-family:var(--font-d);font-size:20px;color:var(--gold);padding-bottom:2px}
+.pts th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:4px 6px;font-weight:600;text-align:right}
+.pts td{padding:5px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.pts th:nth-child(-n+2),.pts td:nth-child(-n+2){text-align:left}
+.pts td.tm{display:flex;align-items:center;gap:7px}
+.pts tr.me td{color:var(--gold);font-weight:700}
+.pts tr.cut td{border-bottom:2px dashed #ffc83d88}
+.fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0}
+.fx small{flex-basis:100%;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:600}
+.fx b{font-weight:700}
+.res-list{display:grid;gap:5px;margin:6px 0 10px;font-size:13.5px;color:var(--mute)}
+.res-list div{background:var(--deep);border-radius:10px;padding:6px 10px}
+.res-list b{color:var(--ink)}
+.res-list .won b{color:#3ddc97}.res-list .lost b{color:var(--bad)}
+.card p.tour-line{color:var(--gold);font-weight:700}
 .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;letter-spacing:.02em;background:var(--panel2);border:1px solid var(--line)}
 .btn:hover{border-color:var(--sky)}
 .btn.primary{background:linear-gradient(180deg,#ffd75e,var(--gold));color:var(--gold-ink);border:0;font-size:18px;box-shadow:0 6px 0 #b98a00,0 10px 24px #ffc83d33}
@@ -227,12 +246,14 @@ details.add[open] summary::before{content:"– "}
     <section id="viewSetup" class="setup" aria-label="Match setup">
       <div class="stack">
         <div class="panel" id="profilePanel"></div>
+        <div class="panel"><h2>Format</h2><div class="seg three" id="modeSeg"></div><p class="note" id="modeNote" style="margin:8px 0 0"></p></div>
+        <div class="panel" id="tourPanel" hidden></div>
         <div class="panel">
-          <h2>Your team</h2>
-          <p class="sub">You bat. Pick the country you play for.</p>
+          <h2 id="myTitle">Your team</h2>
+          <p class="sub" id="mySub">You bat. Pick the country you play for.</p>
           <div class="pick" id="myGrid"></div>
         </div>
-        <div class="panel">
+        <div class="panel" id="oppPanel">
           <h2>Opponent</h2>
           <p class="sub">They bowl. A stronger side sets a higher target and bowls tighter.</p>
           <div class="pick" id="oppGrid"></div>
@@ -339,20 +360,20 @@ const BASE_COUNTRIES=[
  {n:'Scotland',k:'#1d4ed8',t:'#ffffff',s:62},{n:'Nepal',k:'#c1121f',t:'#1d4ed8',s:60},
  {n:'UAE',k:'#b91c1c',t:'#f5f5f5',s:58},{n:'Canada',k:'#dc2626',t:'#ffffff',s:56}
 ];
-const OVERS=[1,5,10,20];const ROSTERS={'India':'Aryan Vashisht,Dev Kulkarni,Rohan Mhatre,Kabir Nambiar,Yash Chandela,Tanay Bhosale,Vihaan Rao,Sahil Ghorpade,Ishan Pillai,Neel Banerji,Om Tripathy','Australia':'Jack Hollister,Liam Dunmore,Cody Barrett,Mitch Harlow,Ben Corrigan,Tom Whitlock,Riley Prentice,Zac Fenwick,Noah Gallivan,Eli Strand,Sam Kingsley','England':'Harry Aldridge,Oli Thorncroft,Jamie Fairclough,Charlie Pemberton,Will Ashdown,Tom Hargreaves,George Bellamy,Alfie Cranmer,Sam Whitcombe,Ed Lockwood,Josh Penrose','South Africa':'Pieter Vorster,Johan Brandt,Thabo Mokoena,Kagiso Ndlovu,Ruan Steyl,Sipho Dlamini,Dewald Prinsloo,Aiden Marais,Zane Botha,Neo Khumalo,Wian Coetze','New Zealand':'Finn Rutherson,Tama Wiremu,Cole Brightman,Hemi Paterson,Jake Ormond,Liam Tuhiwai,Mason Keane,Rawiri Stokes,Ollie Pritchard,Josh Fenn,Kai Tamati','Pakistan':'Zayan Hashmi,Bilal Qazi,Hamza Rizvi,Arslan Tareen,Daniyal Chishti,Faizan Mir,Saad Ghauri,Usman Kakar,Taimur Lodhi,Rayyan Bugti,Awais Soomro','Afghanistan':'Zabih Safi,Hamid Kamawal,Rahim Sherzad,Farid Ahmadyar,Noor Wafa,Sami Rahmani,Jawid Kakar,Bashir Mangal,Khalid Totakhil,Omid Lodin,Wali Stori','West Indies':'Rondell Pinnock,Kareem Alleyne,Jevon Holligan,Marlon Estwick,Tyrese Bascombe,Devon Gaskin,Akeem Layne,Nicolai Forde,Jerome Skeete,Rashaun Clarke,Kadeem Hinds','Sri Lanka':'Nuwan Wickrema,Dilan Gunasena,Kavinda Senarat,Sahan Dissanaike,Pavan Ranasinha,Chamod Jayaweera,Lahiru Samaranayake,Dinuka Weerabahu,Hasitha Mendivil,Janith Ekanayaka,Isuru Panditharatne','Bangladesh':'Tanvir Chowdhuri,Rafiq Sarkari,Mehrab Talukdar,Shadman Bhuiyan,Rakib Mollah,Nayeem Sikder,Imtiaz Khandaker,Fahim Ashrafi,Parvez Mridha,Zubayer Hawlader,Arafat Biswas','Netherlands':'Daan Verhoeven,Sven Bakkerus,Joost van Leeuwen,Bram Hoekstra,Niels Vanderkamp,Ruben Oostdijk,Thijs Brouwers,Maarten Kuipers,Pim Terhorst,Lars Westeinde,Floris Mulder','Ireland':'Cian Fitzmaurice,Donal Brennock,Eoin Callaghan,Rory Mulcahey,Fintan Gormley,Padraig Dolan,Niall Keegan,Seamus Tierney,Colm Hegarty,Oisin Rafferty,Dara Costigan','Zimbabwe':'Tendai Mushonga,Takudzwa Chimbira,Farai Mutasa,Tinotenda Sibanda,Kudzai Madondo,Blessing Nyathi,Tafadzwa Chidavaenzi,Brandon Mashiri,Nyasha Gwatidzo,Wellington Marumo,Tawanda Dube','USA':'Ethan Caldwell,Mason Reddick,Tyler Ansel,Logan Pruitt,Dylan Voss,Hunter Garrity,Austin Whelan,Caleb Moreno,Jordan Tabor,Ryan Kessler,Cole Danvers','Scotland':'Callum MacAuley,Fraser Kinnaird,Ewan Strachan,Angus Rennie,Lachlan Duthie,Hamish Galbraith,Rory Cairncross,Iain Mackie,Struan Baird,Murray Lennox,Gregor Dunbar','Nepal':'Bibek Dhakal,Sandesh Gurung,Anil Thapaliya,Pratik Rokaya,Kushal Magarat,Dipesh Basnet,Lalit Rajbanshi,Sagar Pokhrel,Arjun Khadgi,Binod Sunuwar,Aakash Tamang','UAE':'Rashid Al-Mazrouei,Khalfan Al-Dhaheri,Faisal Al-Nuaimi,Omar Al-Shehhi,Hamdan Al-Ketbi,Saif Al-Marri,Majid Al-Hammadi,Sultan Al-Falasi,Ahmed Al-Suwaidi,Khalid Al-Remeithi,Yousef Al-Blooshi','Canada':'Nolan Beaumont,Gavin Marchand,Mathieu Gallant,Jaskaran Dhaliwal,Ryker Lavigne,Owen Pelletier,Harjot Brar,Dylan Ouellette,Tyson Ferland,Amrit Sidhu,Luc Bouchard'},ROSTER_DEFAULT='Alex Mercer,Sam Okoye,Jordan Pike,Taylor Brandt,Casey Lindqvist,Morgan Ellery,Riley Tanaka,Jamie Oyelaran,Quinn Abbasi,Drew Castellan,Robin Valdez';const rosterFor=n=>(ROSTERS[n]||ROSTER_DEFAULT).split(',');const shortName=s=>{const p=s.split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):s};
+const OVERS=[1,5,10,20];const ROSTERS={'India':'Aryan Vashisht,Dev Kulkarni,Rohan Mhatre,Kabir Nambiar,Yash Chandela,Tanay Bhosale,Vihaan Rao,Sahil Ghorpade,Ishan Pillai,Neel Banerji,Om Tripathy','Australia':'Jack Hollister,Liam Dunmore,Cody Barrett,Mitch Harlow,Ben Corrigan,Tom Whitlock,Riley Prentice,Zac Fenwick,Noah Gallivan,Eli Strand,Sam Kingsley','England':'Harry Aldridge,Oli Thorncroft,Jamie Fairclough,Charlie Pemberton,Will Ashdown,Tom Hargreaves,George Bellamy,Alfie Cranmer,Sam Whitcombe,Ed Lockwood,Josh Penrose','South Africa':'Pieter Vorster,Johan Brandt,Thabo Mokoena,Kagiso Ndlovu,Ruan Steyl,Sipho Dlamini,Dewald Prinsloo,Aiden Marais,Zane Botha,Neo Khumalo,Wian Coetze','New Zealand':'Finn Rutherson,Tama Wiremu,Cole Brightman,Hemi Paterson,Jake Ormond,Liam Tuhiwai,Mason Keane,Rawiri Stokes,Ollie Pritchard,Josh Fenn,Kai Tamati','Pakistan':'Zayan Hashmi,Bilal Qazi,Hamza Rizvi,Arslan Tareen,Daniyal Chishti,Faizan Mir,Saad Ghauri,Usman Kakar,Taimur Lodhi,Rayyan Bugti,Awais Soomro','Afghanistan':'Zabih Safi,Hamid Kamawal,Rahim Sherzad,Farid Ahmadyar,Noor Wafa,Sami Rahmani,Jawid Kakar,Bashir Mangal,Khalid Totakhil,Omid Lodin,Wali Stori','West Indies':'Rondell Pinnock,Kareem Alleyne,Jevon Holligan,Marlon Estwick,Tyrese Bascombe,Devon Gaskin,Akeem Layne,Nicolai Forde,Jerome Skeete,Rashaun Clarke,Kadeem Hinds','Sri Lanka':'Nuwan Wickrema,Dilan Gunasena,Kavinda Senarat,Sahan Dissanaike,Pavan Ranasinha,Chamod Jayaweera,Lahiru Samaranayake,Dinuka Weerabahu,Hasitha Mendivil,Janith Ekanayaka,Isuru Panditharatne','Bangladesh':'Tanvir Chowdhuri,Rafiq Sarkari,Mehrab Talukdar,Shadman Bhuiyan,Rakib Mollah,Nayeem Sikder,Imtiaz Khandaker,Fahim Ashrafi,Parvez Mridha,Zubayer Hawlader,Arafat Biswas','Netherlands':'Daan Verhoeven,Sven Bakkerus,Joost van Leeuwen,Bram Hoekstra,Niels Vanderkamp,Ruben Oostdijk,Thijs Brouwers,Maarten Kuipers,Pim Terhorst,Lars Westeinde,Floris Mulder','Ireland':'Cian Fitzmaurice,Donal Brennock,Eoin Callaghan,Rory Mulcahey,Fintan Gormley,Padraig Dolan,Niall Keegan,Seamus Tierney,Colm Hegarty,Oisin Rafferty,Dara Costigan','Zimbabwe':'Tendai Mushonga,Takudzwa Chimbira,Farai Mutasa,Tinotenda Sibanda,Kudzai Madondo,Blessing Nyathi,Tafadzwa Chidavaenzi,Brandon Mashiri,Nyasha Gwatidzo,Wellington Marumo,Tawanda Dube','USA':'Ethan Caldwell,Mason Reddick,Tyler Ansel,Logan Pruitt,Dylan Voss,Hunter Garrity,Austin Whelan,Caleb Moreno,Jordan Tabor,Ryan Kessler,Cole Danvers','Scotland':'Callum MacAuley,Fraser Kinnaird,Ewan Strachan,Angus Rennie,Lachlan Duthie,Hamish Galbraith,Rory Cairncross,Iain Mackie,Struan Baird,Murray Lennox,Gregor Dunbar','Nepal':'Bibek Dhakal,Sandesh Gurung,Anil Thapaliya,Pratik Rokaya,Kushal Magarat,Dipesh Basnet,Lalit Rajbanshi,Sagar Pokhrel,Arjun Khadgi,Binod Sunuwar,Aakash Tamang','UAE':'Rashid Al-Mazrouei,Khalfan Al-Dhaheri,Faisal Al-Nuaimi,Omar Al-Shehhi,Hamdan Al-Ketbi,Saif Al-Marri,Majid Al-Hammadi,Sultan Al-Falasi,Ahmed Al-Suwaidi,Khalid Al-Remeithi,Yousef Al-Blooshi','Canada':'Nolan Beaumont,Gavin Marchand,Mathieu Gallant,Jaskaran Dhaliwal,Ryker Lavigne,Owen Pelletier,Harjot Brar,Dylan Ouellette,Tyson Ferland,Amrit Sidhu,Luc Bouchard'},ROSTER_DEFAULT='Alex Mercer,Sam Okoye,Jordan Pike,Taylor Brandt,Casey Lindqvist,Morgan Ellery,Riley Tanaka,Jamie Oyelaran,Quinn Abbasi,Drew Castellan,Robin Valdez';const rosterFor=n=>(ROSTERS[n]||ROSTER_DEFAULT).split(',');const shortName=s=>{const p=s.split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):s};;const FRANCH=[{n:'Mumbai Mavericks',c:'MUM',k:'#1c4fb8',t:'#f2c230',s:86},{n:'Chennai Cheetahs',c:'CHE',k:'#f7c600',t:'#1d3c8f',s:86},{n:'Bengaluru Blasters',c:'BLR',k:'#c8102e',t:'#151515',s:84},{n:'Kolkata Comets',c:'KOL',k:'#4b2a85',t:'#e5b53a',s:84},{n:'Delhi Dragons',c:'DEL',k:'#17479e',t:'#e03a3e',s:82},{n:'Punjab Panthers',c:'PUN',k:'#d71920',t:'#d9d9d9',s:81},{n:'Jaipur Jaguars',c:'JAI',k:'#ea1a85',t:'#254aa5',s:80},{n:'Hyderabad Hawks',c:'HYD',k:'#f26522',t:'#151515',s:80}];{const F='Arjun,Kiran,Ravi,Sameer,Nikhil,Harsh,Pranav,Aditya,Manav,Varun,Ankit,Rahul,Jake,Liam,Owen,Kyle,Marco,Dwayne,Tariq,Faiz,Ruan,Glen,Shaun,Rory'.split(','),Lz='Malhotri,Deshmane,Raghavan,Joshie,Varmah,Sethie,Kapadiya,Brannigan,Holloway,Van Rooy,Fernandoe,Mathers,Kellerman,Okafor,Bhatnagre,Chawlah,Sandhoo,Iyengaar,Reddie,Gillis,Duplooy,Pryer,Nadeemi,Hossein'.split(',');FRANCH.forEach((f,i)=>{const used=new Set(),out=[];let sd=i*97+13;while(out.length<11){sd=(sd*16807)%2147483647;const a=F[sd%F.length];sd=(sd*16807)%2147483647;const b=Lz[sd%Lz.length];if(used.has(b))continue;used.add(b);out.push(a+' '+b)}ROSTERS[f.n]=out.join(',')})}
 const DIFFS=[{id:'easy',label:'Practice',sub:'Wide timing',win:1.35,tgt:.88,save:false},{id:'normal',label:'Normal',sub:'Balanced',win:1,tgt:1,save:true},{id:'hard',label:'Hard',sub:'Tight timing',win:.8,tgt:1.12,save:true}];
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#7a8da0';
 const CODES={'India':'IND','Australia':'AUS','England':'ENG','South Africa':'RSA','New Zealand':'NZL','Pakistan':'PAK','Afghanistan':'AFG','West Indies':'WI','Sri Lanka':'SL','Bangladesh':'BAN','Netherlands':'NED','Ireland':'IRE','Zimbabwe':'ZIM','USA':'USA','Scotland':'SCO','Nepal':'NEP','UAE':'UAE','Canada':'CAN'};
-const code=c=>CODES[c.n]||c.n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'TMS';
+const code=c=>c.c||CODES[c.n]||c.n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'TMS';
 function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const kid of kids.flat()){if(kid==null||kid===false)continue;e.append(kid.nodeType?kid:document.createTextNode(String(kid)))}return e}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let custom=store.get('sc.custom',[]).filter(c=>c&&typeof c.n==='string').slice(0,30);
 const allCountries=()=>BASE_COUNTRIES.concat(custom);
-const findCountry=n=>allCountries().find(c=>c.n===n)||{n:n||'Unknown',k:'#7a8da0',t:'#ffffff',s:70};
+const findCountry=n=>allCountries().find(c=>c.n===n)||FRANCH.find(c=>c.n===n)||{n:n||'Unknown',k:'#7a8da0',t:'#ffffff',s:70};
 function badge(c,cls){return h('span',{class:'badge '+(cls||''),style:`background:linear-gradient(135deg,${safeColor(c.k)} 0 50%,${safeColor(c.t)} 50% 100%)`})}
 
 const S={me:store.get('sc.me',null),mine:store.get('sc.mine','India'),opp:store.get('sc.opp','Australia'),overs:store.get('sc.overs',5),diff:store.get('sc.diff','normal')};
@@ -458,7 +479,7 @@ function renderSummary(){
   for(const d of DIFFS)ds.append(h('button',{'aria-pressed':String(S.diff===d.id),onclick:()=>{S.diff=d.id;store.set('sc.diff',d.id);renderSummary()}},d.label,h('small',{text:d.sub})));
   const a=findCountry(S.mine),b=findCountry(S.opp);
   const ms=$('matchSum');ms.textContent='';ms.append(badge(a,'sm'),a.n,h('span',{class:'vs',text:'vs'}),b.n,badge(b,'sm'));
-  $('diffNote').textContent=S.diff==='easy'?'Practice: a ring shows when to hit, the timing window is 35% wider and the target about 12% lower.':S.diff==='hard'?'Hard: no timing ring, the timing window is 20% tighter and the target about 12% higher.':'Normal: a ring shows when to hit, with the standard timing window and target.';$('targetNote').textContent='Target is set automatically from '+b.n+"'s strength."+(S.diff==='easy'?' Practice matches are not saved to your records.':'');
+  $('diffNote').textContent=S.diff==='easy'?'Practice: a ring shows when to hit, the timing window is 35% wider and the target about 12% lower.':S.diff==='hard'?'Hard: no timing ring, the timing window is 20% tighter and the target about 12% higher.':'Normal: a ring shows when to hit, with the standard timing window and target.';$('targetNote').textContent='Target is set automatically from '+b.n+"'s strength."+(S.diff==='easy'?' Practice matches are not saved to your records.':'');renderMode();
 }
 $('cStr').addEventListener('input',e=>{$('cStrVal').textContent=e.target.value});
 $('addCountry').addEventListener('click',()=>{
@@ -652,20 +673,20 @@ function ballAt(d,t){
   return{x:CX+lat*s,gy:y,h:hh*s,s,u,bounced:d.ub<1&&uu>=d.ub};
 }
 function newMatch(){
-  const me=findCountry(S.mine),op=findCountry(S.opp),ov=S.overs;
-  const dif=DIFFS.find(d=>d.id===S.diff)||DIFFS[1],o=oppScore(ov,op.s,dif.tgt);
+  const TF=tourNext(),me=findCountry(TF?TF.me:S.mine),op=findCountry(TF?TF.op:S.opp),ov=TF?TF.overs:S.overs;
+  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],o=oppScore(ov,op.s,dif.tgt);
   G={me,op,diff:dif,overs:ov,maxBalls:ov*6,runs:0,wk:0,balls:0,target:o.runs+1,oppRuns:o.runs,oppWk:o.wk,
      phase:'intro',pt:0,del:null,tRel:0,shot:null,fx:null,over:false,started:false,
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
-  gt=0;$('hitBtn').hidden=false;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;
+  gt=0;$('hitBtn').hidden=false;G.tour=TF;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;
   G.phase=tourOK()?'tour':'intro';$('intro').hidden=G.phase==='tour';if(G.phase==='tour')applause(.55,.5);
   $('introTag').textContent=ov+(ov===1?' over':' overs')+' · '+dif.label;
   $('introTitle').textContent=me.n+' to bat';
   $('introText').textContent=op.n+' scored '+o.runs+'/'+o.wk+'. You need '+G.target+' to win from '+G.maxBalls+' balls.';
-  setHUD();setComm('Get ready','Target '+G.target+' from '+G.maxBalls+' balls',true);renderDots();
+  setHUD();setComm(TF?TF.comp+' · '+TF.label:'Get ready','Target '+G.target+' from '+G.maxBalls+' balls',true);renderDots();
   $('hudBadge').replaceWith(Object.assign(badge(me,'lg'),{id:'hudBadge'}));
   $('hudTeam').textContent=me.n;
   $('bugBadge').replaceWith(Object.assign(badge(me,'sm'),{id:'bugBadge'}));
@@ -878,9 +899,9 @@ function update(dt){
 }
 function finishMatch(e){
   G.over=true;G.phase='done';$('hitBtn').hidden=true;$('aim').hidden=true;
-  const win=G.runs>=G.target,tie=G.runs===G.oppRuns;
+  const win=G.runs>=G.target,tie=G.runs===G.oppRuns,TR=G.tour?tourResult(win,tie):null;
   const ballsLeft=G.maxBalls-G.balls;
-  let head=win?'Congratulations!':tie?'Match tied':'You lose',line;
+  let head=TR&&TR.champ?'Champions!':win?'Congratulations!':tie?'Match tied':'You lose',line;
   if(win)line='You won by '+(10-G.wk)+(10-G.wk===1?' wicket':' wickets')+(ballsLeft?' with '+ballsLeft+' balls left':'');
   else if(tie)line='Scores level. Nobody wins this one.';
   else line='Lost by '+(G.oppRuns-G.runs)+(G.oppRuns-G.runs===1?' run':' runs')+(G.wk>=10?' (all out)':'');
@@ -896,19 +917,19 @@ function finishMatch(e){
   const status=h('p',{class:'note',text:'Saving your record…'});
   box.append(h('div',{class:'card'},
     h('h2',{class:win?'':'lose',text:head}),
-    h('p',{style:'color:var(--ink);font-weight:600',text:line}),win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,
+    h('p',{style:'color:var(--ink);font-weight:600',text:line}),TR?h('p',{class:'tour-line',text:TR.text}):null,win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,
     h('p',{text:G.op.n+' scored '+G.oppRuns+'/'+G.oppWk+'. You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs.'}),
     isBest&&G.runs>0?h('p',{},h('span',{class:'tag',text:'New personal best for '+G.overs+(G.overs===1?' over':' overs')})):null,!win?quotesBlock(tie?1:2):null,
     h('div',{class:'figs'},h('div',{},h('b',{text:G.runs}),h('small',{text:'Runs'})),h('div',{},h('b',{text:G.stats.fours}),h('small',{text:'Fours'})),h('div',{},h('b',{text:G.stats.sixes}),h('small',{text:'Sixes'})),h('div',{},h('b',{text:sr}),h('small',{text:'Strike rate'}))),
     battingTable(),
     h('div',{class:'actions'},
-      h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},'Play again'),
-      h('button',{class:'btn',onclick:()=>{G=null;show('setup');renderProfile()}},'Change teams'),
+      h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},TR?(TR.done?'New '+G.tour.comp:'Next match'):'Play again'),
+      h('button',{class:'btn',onclick:()=>{G=null;show('setup');renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
       h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard')),
     status));
   $('overSum').hidden=true;placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
   try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
-  setHUD();if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup('CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
+  setHUD();if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup(TR&&TR.champ?'CHAMPIONS!':'CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
   if(!save)status.textContent='Practice match: not saved to your records. Switch to Normal or Hard to count.';
   else{
     pushRemote().then(()=>{status.textContent=!S.me?'Playing as guest. Sign in with your email to keep records and join the leaderboard.':sharedSave==='shared'?'Saved to the shared leaderboard.':'Saved on this device. The shared leaderboard is not available for this view.'});
@@ -1502,16 +1523,168 @@ function drawTour(c){
   c.globalAlpha=al;c.textBaseline='middle';
   c.fillStyle='rgba(5,13,24,.82)';c.beginPath();c.roundRect(20,18,262,42,10);c.fill();
   c.fillStyle='#e5383b';c.beginPath();c.roundRect(27,25,64,28,7);c.fill();
-  c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('LIVE',40,40);c.fillText('SUPER OVER CUP',102,40);
+  c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('LIVE',40,40);c.fillText(G.tour?G.tour.comp.toUpperCase():'SUPER OVER CUP',102,40);
   const plate=(t0,t1,title,sub,col)=>{const k=Math.min(clamp((q-t0)/.35,0,1),clamp((t1-q)/.35,0,1));if(k<=0)return;
     c.save();c.globalAlpha=al*k;const y=H-132+(1-k)*24;
     c.fillStyle='rgba(5,13,24,.88)';c.beginPath();c.roundRect(60,y,W-120,88,14);c.fill();c.fillStyle=col;c.fillRect(60,y+10,10,68);
     c.textAlign='left';c.font='700 50px Teko,Impact,sans-serif';c.fillStyle='#fff';c.fillText(title,92,y+32);
     c.font='600 24px Barlow,system-ui,sans-serif';c.fillStyle='#b9cbe0';c.fillText(sub,94,y+66);c.restore()};
-  plate(.5,3.5,G.me.n.toUpperCase()+'  v  '+G.op.n.toUpperCase(),'A packed stadium under the lights · '+G.overs+(G.overs===1?' over':' overs')+' chase',G.me.t||'#ffc83d');
+  plate(.5,3.5,G.me.n.toUpperCase()+'  v  '+G.op.n.toUpperCase(),G.tour?G.tour.comp+' · '+G.tour.label+' · '+G.overs+(G.overs===1?' over':' overs'):'A packed stadium under the lights · '+G.overs+(G.overs===1?' over':' overs')+' chase',G.me.t||'#ffc83d');
   plate(3.8,TOUR_LEN-.45,'TARGET '+G.target,'Need '+G.target+' from '+G.maxBalls+' balls · '+G.op.n+' made '+G.oppRuns+'/'+G.oppWk,'#ffc83d');
   if(q<TOUR_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.8)';c.fillText('Tap to skip',W-26,H-22)}
   c.restore();
+}
+/* ============ tournaments: World Cup (8 nations, two groups, semi-finals, final) and T20 League (8 city sides, playoffs) ============ */
+const MODES=[['single','Single','1 match'],['wc','World Cup','8 nations'],['lg','T20 League','8 cities']];
+const modeOf=()=>{const m=store.get('sc.mode','single');return MODES.some(x=>x[0]===m)?m:'single'};
+const clubOf=()=>{const c=store.get('sc.club',FRANCH[0].n);return FRANCH.some(f=>f.n===c)?c:FRANCH[0].n};
+const compName=t=>t==='wc'?'World Cup':'T20 League';
+function getT(){const t=store.get('sc.tour',null);return t&&typeof t==='object'&&Array.isArray(t.rounds)&&(t.type==='wc'||t.type==='lg')&&typeof t.me==='string'?t:null}
+function putT(t){store.set('sc.tour',t)}
+function rrob(teams){const n=teams.length,a=teams.slice(),out=[];for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++)m.push([a[i],a[n-1-i]]);out.push(m);a.splice(1,0,a.pop())}return out}
+function newTour(type){
+  let t;
+  if(type==='wc'){
+    const me=S.mine,others=allCountries().filter(c=>c.n!==me).sort((a,b)=>b.s-a.s).slice(0,7).map(c=>c.n);
+    const sd=[me,...others].map(n=>findCountry(n)).sort((a,b)=>b.s-a.s).map(c=>c.n),A=[sd[0],sd[3],sd[4],sd[7]],B=[sd[1],sd[2],sd[5],sd[6]],ra=rrob(A),rb=rrob(B);
+    t={type,me,groups:[A,B],rounds:ra.map((m,i)=>m.map(([a,b])=>({a,b,st:'Group A'})).concat(rb[i].map(([a,b])=>({a,b,st:'Group B'})))),phase:'group'};
+  }else{
+    const teams=FRANCH.map(f=>f.n).sort(()=>Math.random()-.5);
+    t={type,me:clubOf(),groups:[FRANCH.map(f=>f.n)],rounds:rrob(teams).map(m=>m.map(([a,b])=>({a,b,st:'League'}))),phase:'league'};
+  }
+  Object.assign(t,{overs:S.overs,diff:S.diff,ri:0,done:false,champ:'',out:false});putT(t);return t;
+}
+/* A computer v computer match: the stronger side usually wins, with scores like the ones the game sets. */
+function simRes(a,b,ov,ko){
+  const A=findCountry(a),B=findCountry(b),mb=ov*6,pA=1/(1+Math.exp(-(A.s-B.s)/7)),aFirst=Math.random()<.5,f=aFirst?A:B,s2=aFirst?B:A,i1=oppScore(ov,f.s,1);
+  const tie=Math.random()<.025,secondWins=!tie&&((Math.random()<pA)===(s2===A));let r2,b2,w2;
+  if(tie){r2=i1.runs;b2=mb;w2=Math.floor(Math.random()*8)}
+  else if(secondWins){r2=i1.runs+1+Math.floor(Math.random()*5);b2=clamp(mb-Math.floor(Math.random()*mb*.4),Math.ceil(mb*.5),mb);w2=Math.floor(Math.random()*8)}
+  else{w2=Math.random()<.3?10:2+Math.floor(Math.random()*7);r2=Math.max(1,i1.runs-1-Math.floor(Math.random()*Math.max(4,i1.runs*.35)));b2=w2>=10?mb-Math.floor(Math.random()*mb*.25):mb}
+  const r={f:f.n,r1:i1.runs,w1:i1.wk,r2,w2,b2,w:tie?'':secondWins?s2.n:f.n};
+  if(tie&&ko){r.w=Math.random()<pA?a:b;r.so=1}
+  return r;
+}
+function table(t,teams){
+  const row={},mb=t.overs*6;teams.forEach(n=>row[n]={n,p:0,w:0,l:0,t:0,pts:0,rf:0,bf:0,ra:0,bb:0});
+  for(const R of t.rounds)for(const m of R){
+    if(!m.r||m.ko||!row[m.a]||!row[m.b])continue;
+    const r=m.r,f=r.f,o=f===m.a?m.b:m.a,b2=r.w2>=10?mb:r.b2,add=(n,rf,bf,ra,bb)=>{const x=row[n];x.p++;x.rf+=rf;x.bf+=bf;x.ra+=ra;x.bb+=bb};
+    add(f,r.r1,mb,r.r2,b2);add(o,r.r2,b2,r.r1,mb);
+    if(!r.w){row[m.a].t++;row[m.b].t++;row[m.a].pts++;row[m.b].pts++}else{row[r.w].w++;row[r.w].pts+=2;row[r.w===m.a?m.b:m.a].l++}
+  }
+  const out=Object.values(row);out.forEach(x=>x.nrr=(x.bf?x.rf*6/x.bf:0)-(x.bb?x.ra*6/x.bb:0));
+  return out.sort((a,b)=>b.pts-a.pts||b.nrr-a.nrr||b.w-a.w||(a.n<b.n?-1:1));
+}
+const mineIn=(t,R)=>R&&R.find(m=>!m.r&&(m.a===t.me||m.b===t.me));
+function nextStage(t){
+  const R=t.rounds[t.rounds.length-1],W=m=>m.r.w,L=m=>m.r.w===m.a?m.b:m.a;
+  if(t.type==='wc'){
+    if(t.phase==='group'){const A=table(t,t.groups[0]),B=table(t,t.groups[1]);t.phase='semi';
+      t.rounds.push([{a:A[0].n,b:B[1].n,st:'Semi-final 1',ko:1},{a:B[0].n,b:A[1].n,st:'Semi-final 2',ko:1}]);
+      if(![A[0],A[1],B[0],B[1]].some(x=>x.n===t.me))t.out=true}
+    else if(t.phase==='semi'){t.phase='final';t.rounds.push([{a:W(R[0]),b:W(R[1]),st:'Final',ko:1}])}
+    else finishT(t);
+  }else{
+    if(t.phase==='league'){const T=table(t,t.groups[0]).slice(0,4).map(x=>x.n);t.phase='po1';
+      t.rounds.push([{a:T[0],b:T[1],st:'Qualifier 1',ko:1},{a:T[2],b:T[3],st:'Eliminator',ko:1}]);if(!T.includes(t.me))t.out=true}
+    else if(t.phase==='po1'){t.phase='po2';t.q1=W(R[0]);t.rounds.push([{a:L(R[0]),b:W(R[1]),st:'Qualifier 2',ko:1}])}
+    else if(t.phase==='po2'){t.phase='final';t.rounds.push([{a:t.q1,b:W(R[0]),st:'Final',ko:1}])}
+    else finishT(t);
+  }
+}
+function finishT(t){t.done=true;t.champ=t.rounds[t.rounds.length-1][0].r.w;if(t.champ===t.me){const k=store.get('sc.titles',{})||{};k[t.type]=(+k[t.type]||0)+1;store.set('sc.titles',k)}}
+/* Simulate every match that does not involve the player, until the player has a match to play or the tournament is over. */
+function advance(t){
+  for(let g=0;g<40&&!t.done;g++){
+    const R=t.rounds[t.ri];
+    if(R){if(mineIn(t,R))return;for(const m of R)if(!m.r)m.r=simRes(m.a,m.b,t.overs,!!m.ko);t.ri++;continue}
+    nextStage(t);
+  }
+}
+function tourNext(){
+  const md=modeOf();if(md==='single')return null;
+  let t=getT();if(!t||t.type!==md||t.done)t=newTour(md);
+  advance(t);putT(t);
+  const m=mineIn(t,t.rounds[t.ri]);if(!m)return null;
+  return{me:t.me,op:m.a===t.me?m.b:m.a,overs:t.overs,diff:t.diff,label:m.st,ko:!!m.ko,comp:compName(t.type),type:t.type};
+}
+const ordinal=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]||'th');
+function margin(m,mb){const r=m.r;if(!r.w)return 'tied';if(r.so)return 'won the super over';return r.w===r.f?'won by '+(r.r1-r.r2)+(r.r1-r.r2===1?' run':' runs'):'won by '+(10-r.w2)+(10-r.w2===1?' wicket':' wickets')}
+function tourResult(win,tie){
+  const t=getT();if(!t||t.done)return null;const m=mineIn(t,t.rounds[t.ri]);if(!m)return null;
+  const op=m.a===t.me?m.b:m.a,r={f:op,r1:G.oppRuns,w1:G.oppWk,r2:G.runs,w2:G.wk,b2:G.balls,w:win?t.me:tie?'':op};
+  let so='';if(tie&&m.ko){const w=Math.random()<.5;r.w=w?t.me:op;r.so=1;so=w?'won':'lost'}
+  m.r=r;const iWon=r.w===t.me;if(m.ko&&!iWon&&m.st!=='Qualifier 1')t.out=true;
+  advance(t);putT(t);
+  const parts=[];if(so)parts.push('Tied, so a super over decided it: you '+(so==='won'?'won it!':'lost it.'));
+  const champ=t.done&&t.champ===t.me;
+  if(champ)parts.push(t.me+' win the '+compName(t.type)+'!');
+  else if(t.out||t.done)parts.push('You are out of the '+compName(t.type)+'.'+(t.done?' Champions: '+t.champ+'.':''));
+  else{
+    if(!m.ko){const g=t.groups.find(x=>x.includes(t.me)),T=table(t,g),pos=T.findIndex(x=>x.n===t.me)+1;parts.push(ordinal(pos)+(t.type==='wc'?' in '+m.st:' in the table')+' with '+T[pos-1].pts+(T[pos-1].pts===1?' point.':' points.'))}
+    else if(m.st==='Qualifier 1'&&!iWon)parts.push('One more chance in Qualifier 2.');
+    else if(iWon)parts.push('Through to the next round!');
+    const n=mineIn(t,t.rounds[t.ri]);if(n)parts.push('Next: '+n.st+' v '+(n.a===t.me?n.b:n.a)+'.');
+  }
+  return{text:parts.join(' '),champ,done:t.done};
+}
+function fxRow(t,m,label){const op=m.a===t.me?m.b:m.a;return h('div',{class:'fx'},h('small',{text:label+' · '+m.st}),badge(findCountry(t.me),'sm'),h('b',{text:t.me}),h('span',{class:'vs',text:'v'}),badge(findCountry(op),'sm'),h('b',{text:op}))}
+function ptsTable(rows,cap,cut,me){
+  const tb=h('tbody');rows.forEach((x,i)=>tb.append(h('tr',{class:(x.n===me?'me ':'')+(i===cut-1?'cut':'')},h('td',{text:i+1}),h('td',{class:'tm'},badge(findCountry(x.n),'sm'),h('span',{text:findCountry(x.n).c||code(findCountry(x.n))})),
+    h('td',{text:x.p}),h('td',{text:x.w}),h('td',{text:x.l}),h('td',{text:x.t}),h('td',{text:x.pts}),h('td',{text:(x.nrr>=0?'+':'')+x.nrr.toFixed(2)}))));
+  return h('div',{class:'pts-wrap'},h('table',{class:'pts'},h('caption',{text:cap}),h('thead',{},h('tr',{},...['#','Team','P','W','L','T','Pts','NRR'].map(x=>h('th',{text:x})))),tb));
+}
+function resLine(t,m){const mb=t.overs*6,r=m.r,fn=findCountry(r.f),sn=findCountry(r.f===m.a?m.b:m.a),tag=x=>code(x);
+  const mine=m.a===t.me||m.b===t.me,cls=mine?(r.w===t.me?'won':r.w?'lost':''):'';
+  return h('div',{class:cls},h('small',{text:m.st+': '}),h('b',{text:tag(fn)+' '+r.r1+'/'+Math.min(10,r.w1)}),' v ',h('b',{text:tag(sn)+' '+r.r2+'/'+r.w2+' ('+oversText(r.w2>=10?Math.min(r.b2,mb):r.b2)+')'}),' · '+(r.w?code(findCountry(r.w))+' '+margin(m,mb):'tied'))}
+let abandonArm=0;
+function renderHub(){
+  const p=$('tourPanel'),md=modeOf();if(!p)return;p.textContent='';p.hidden=md==='single';if(md==='single')return;
+  const t=getT(),mine=t&&t.type===md?t:null,tl=(store.get('sc.titles',{})||{})[md]||0;
+  p.append(h('h2',{text:compName(md)}));
+  if(!mine||(mine.done&&false)){
+    p.append(h('p',{class:'sub',text:md==='wc'?'8 nations in two groups of four. Play everyone in your group; the top two reach the semi-finals, then the final.':'8 city sides each play the others once. The top four reach the playoffs: Qualifier 1, the Eliminator, Qualifier 2 and the Final.'}));
+    if(t&&!t.done)p.append(h('p',{class:'note',text:'Starting this will end your unfinished '+compName(t.type)+'.'}));
+    if(tl)p.append(h('p',{class:'note',text:'Titles won: '+tl}));
+    return;
+  }
+  const dl=(DIFFS.find(d=>d.id===mine.diff)||DIFFS[1]).label,stage=mine.done?(mine.champ===mine.me?'Champions!':'Finished'):(mine.rounds[mine.ri]&&mine.rounds[mine.ri][0].st.replace(/ \d$/,'').replace('Group A','Group stage').replace('Group B','Group stage'))||'';
+  p.append(h('p',{class:'sub',text:'Playing as '+mine.me+' · '+stage+' · '+mine.overs+(mine.overs===1?' over':' overs')+' · '+dl}));
+  if(mine.done)p.append(h('div',{class:'fx'},h('small',{text:'Champions'}),badge(findCountry(mine.champ),'sm'),h('b',{text:mine.champ}),h('span',{class:'vs',text:mine.champ===mine.me?'That is you!':''})));
+  else{const n=mineIn(mine,mine.rounds[mine.ri]);if(n)p.append(fxRow(mine,n,'Next match'))}
+  if(mine.type==='wc')mine.groups.forEach((g,i)=>p.append(ptsTable(table(mine,g),'Group '+'AB'[i],2,mine.me)));
+  else p.append(ptsTable(table(mine,mine.groups[0]),'Points table',4,mine.me));
+  const played=mine.rounds.flat().filter(m=>m.r),ko=played.filter(m=>m.ko),recent=played.filter(m=>!m.ko&&(m.a===mine.me||m.b===mine.me)).slice(-4);
+  if(ko.length){p.append(h('h3',{class:'sub',style:'margin:4px 0',text:'Knockouts'}));const l=h('div',{class:'res-list'});ko.forEach(m=>l.append(resLine(mine,m)));p.append(l)}
+  if(recent.length){p.append(h('h3',{class:'sub',style:'margin:4px 0',text:'Your results'}));const l=h('div',{class:'res-list'});recent.forEach(m=>l.append(resLine(mine,m)));p.append(l)}
+  if(tl)p.append(h('p',{class:'note',text:'Titles won: '+tl}));
+  if(!mine.done)p.append(h('button',{class:'btn',onclick:e=>{if(!abandonArm){abandonArm=1;e.target.textContent='Tap again to end this '+compName(md);setTimeout(()=>{abandonArm=0;renderHub()},3500);return}abandonArm=0;store.set('sc.tour',null);renderPickers();renderSummary()}},'End this '+compName(md)));
+}
+function renderMode(){
+  const md=modeOf(),seg=$('modeSeg');if(!seg)return;seg.textContent='';
+  for(const [id,l,sm] of MODES)seg.append(h('button',{'aria-pressed':String(md===id),onclick:()=>{store.set('sc.mode',id);renderPickers();renderSummary()}},l,h('small',{text:sm})));
+  const t=getT(),act=t&&t.type===md&&!t.done;
+  $('modeNote').textContent=md==='single'?'One match against the opponent you pick.':md==='wc'?'Group stage, semi-finals and a final. You chase in every match.':'League stage, then playoffs like the big T20 leagues. You chase in every match.';
+  $('oppPanel').hidden=md!=='single';
+  $('myTitle').textContent=md==='lg'?'Your city side':'Your team';
+  $('mySub').textContent=md==='lg'?'Pick the city side you play for.':md==='wc'?'Pick the country you play for at the World Cup.':'You bat. Pick the country you play for.';
+  const g=$('myGrid');
+  if(md==='lg'){g.textContent='';const cl=act?t.me:clubOf();
+    for(const c of FRANCH)g.append(h('button',{class:'c-btn','aria-pressed':String(cl===c.n),disabled:!!act,onclick:()=>{store.set('sc.club',c.n);renderSummary()}},badge(c),h('span',{class:'c-txt'},h('b',{text:c.n}),h('small',{text:'Strength '+c.s}))))}
+  else if(act)g.querySelectorAll('button').forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed',String(b.textContent.startsWith(t.me+'Strength')))});
+  for(const id of ['oversSeg','diffSeg'])$(id).querySelectorAll('button').forEach(b=>b.disabled=!!act);
+  const ms=$('matchSum'),btn=$('startBtn');
+  if(md==='single'){btn.textContent='Start match'}
+  else{
+    ms.textContent='';const n=act&&mineIn(t,t.rounds[t.ri]),me=findCountry(act?t.me:md==='lg'?clubOf():S.mine);
+    if(n){const op=findCountry(n.a===t.me?n.b:n.a);ms.append(badge(me,'sm'),me.n,h('span',{class:'vs',text:'v'}),op.n,badge(op,'sm'))}
+    else ms.append(badge(me,'sm'),me.n,h('span',{class:'vs',text:'·'}),compName(md));
+    btn.textContent=act?'Play next match':'Start '+compName(md);
+    $('diffNote').textContent=act?'Overs and difficulty stay the same until this tournament ends.':$('diffNote').textContent;
+    $('targetNote').textContent='Each target is set from the opponent\'s strength.'+((act?t.diff:S.diff)==='easy'?' Practice matches are not saved to your records.':'');
+  }
+  renderHub();
 }
 /* Winning celebration: fireworks with launch whooshes, booms and crackles. */
 function fireworks(){
