@@ -1,0 +1,61 @@
+# Publishes the site: the main branch at the site root (the live game) and the
+# develop branch under /dev/ (the test copy). Every run rebuilds both from these
+# fixed branch names, so a push to develop can never change the live game.
+name: Publish site
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Get the live game (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Get the test copy (develop)
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: devsrc
+
+      - name: Put the test copy under /dev/ and keep it out of search results
+        run: |
+          rm -rf site/.git site/.github devsrc/.git devsrc/.github
+          mkdir -p site/dev
+          cp -R devsrc/. site/dev/
+          python3 - <<'PY'
+          import glob
+          tag = '<meta name="robots" content="noindex,nofollow">'
+          for f in glob.glob('site/dev/*.html'):
+              s = open(f, encoding='utf-8').read()
+              if 'name="robots"' not in s:
+                  s = s.replace('<head>', '<head>' + tag, 1) if '<head>' in s else s.replace('<title>', tag + '<title>', 1)
+              open(f, 'w', encoding='utf-8').write(s)
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
