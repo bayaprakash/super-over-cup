@@ -1029,6 +1029,11 @@ function renderBoard(){
 }
 
 /* ============ boot ============ */
+/* The YouTube SDK sets touch-action:none, overscroll-behavior:none and user-select:none on <body> at DOMContentLoaded
+   in every environment. Inside Playables that is wanted; on an ordinary web page it makes the page impossible to scroll
+   on a phone. This listener is added after the SDK's own, so it runs after it. */
+function freeBody(){if(PL)return;const st=document.body.style;['touch-action','overscroll-behavior','user-select','-webkit-user-select'].forEach(k=>st.removeProperty(k))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',freeBody);else freeBody();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='match')buildBG()});
 (async()=>{
   const bootEl=$('boot');
