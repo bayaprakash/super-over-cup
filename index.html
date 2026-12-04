@@ -1,4 +1,4 @@
-<title>Stick Cricket Cup</title><meta charset="utf-8">
+<title>Super Over Cup</title><meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -292,25 +292,124 @@ details.add[open] summary::before{content:"– "}
 .rw-coupon b{color:var(--gold)}
 @media (max-width:560px){.ladder{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.rung small{display:none}.rung b{font-size:11px}.tabs .tab{padding:7px 10px}.coins.big{font-size:36px}.pw{margin-left:0!important;text-align:left}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ============ game shell: the page is the game. Screens sit over a floodlit stadium; the match fills the window. ============ */
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#02070d}
+.app{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+#menuBg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;z-index:-2;filter:brightness(.6) saturate(1.1);animation:bgdrift 50s ease-in-out infinite alternate}
+.app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 90% at 50% 10%,transparent 35%,#02070dd9 100%),linear-gradient(180deg,#02070d80,transparent 25%,transparent 65%,#02070df0)}
+@keyframes bgdrift{from{transform:scale(1) translate(-1.5%,0)}to{transform:scale(1.06) translate(1.5%,-1%)}}
+.top{flex:none;margin:0;flex-wrap:nowrap;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:linear-gradient(180deg,#02070df2,#02070d99);border-bottom:1px solid #ffffff17}
+.top .tabs{display:none}
+.brand{min-width:0}.brand h1{font-size:30px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back-btn,.gear{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff40;background:#0b2033cc;color:var(--ink);display:grid;place-items:center;padding:0}
+.back-btn svg,.gear svg{width:22px;height:22px}.back-btn:hover,.gear:hover{border-color:var(--gold);color:var(--gold)}
+.coin-pill{flex:none;display:flex;align-items:center;gap:7px;border:1px solid #c99400;background:#2a1d00cc;color:var(--gold);border-radius:999px;padding:4px 12px 4px 6px;font-family:var(--font-d);font-size:24px;line-height:1}
+.coin-pill::before{content:"";width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 45%,#b98a00);box-shadow:0 0 0 2px #7a5a00 inset}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));animation:scrIn .26s ease-out}
+.screen.narrow{max-width:760px;display:grid;gap:14px;align-content:start}
+#viewLocker .stack{max-width:none}
+@keyframes scrIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(180deg,#0f2a42f2,#081a2bf2);border:1px solid #2b5a80;box-shadow:0 12px 30px #0009}
+.panel h2{position:relative;padding-left:14px}.panel h2::before{content:"";position:absolute;left:0;top:8%;bottom:14%;width:5px;border-radius:3px;background:var(--gold)}
+/* main menu */
+.home{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:24px;align-items:start}
+.hero .logo{display:flex;align-items:center;gap:16px}
+.hero .logo .ball-mark{width:72px;height:72px}.hero .logo .ball-mark::after{left:8px;right:8px;border-top-width:3px}
+.hero .logo b{display:block;font-family:var(--font-d);font-weight:700;font-size:clamp(46px,7vw,86px);line-height:.82;text-transform:uppercase;letter-spacing:.02em;font-style:italic;text-shadow:0 4px 0 #0008,0 10px 30px #000a}
+.hero .logo b.cup{color:var(--gold)}
+.tagline{color:#cfe0f0;font-size:17px;margin:12px 0 0;font-weight:500;text-shadow:0 2px 8px #000}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.tile{position:relative;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid #2b5a80;border-radius:14px;padding:13px 16px;background:linear-gradient(100deg,#133a5cf0,#0a1f33f0);color:var(--ink);overflow:hidden;transition:transform .12s,border-color .12s,box-shadow .12s;min-width:0}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 60%,#ffffff10 75%,transparent 90%);pointer-events:none}
+.tile:hover,.tile:focus-visible{transform:translateX(5px);border-color:var(--gold);box-shadow:-5px 0 0 var(--gold)}
+.tile .ti{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#ffffff14;flex:none}
+.tile .ti svg{width:26px;height:26px}
+.tile .tt{min-width:0}.tile b{display:block;font-family:var(--font-d);font-size:30px;font-weight:600;line-height:1;text-transform:uppercase;letter-spacing:.03em}
+.tile small{display:block;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .go{margin-left:auto;font-family:var(--font-d);font-size:34px;line-height:1;opacity:.75;flex:none}
+.tile.play{grid-column:1/-1;padding:18px 20px;background:linear-gradient(100deg,#ffdd6e,#ffb400);color:var(--gold-ink);border:0;box-shadow:0 7px 0 #a97c00,0 14px 30px #ffc83d40}
+.tile.play b{font-size:52px;font-weight:700}.tile.play small{color:#5a4300;font-weight:600;font-size:15px}.tile.play .ti{background:#00000018;width:58px;height:58px}.tile.play .ti svg{width:34px;height:34px}
+.tile.play:hover,.tile.play:focus-visible{box-shadow:0 7px 0 #a97c00,0 14px 30px #ffc83d60}
+.tile.on{border-color:var(--gold)}.tile .live{display:inline-block;margin-left:8px;background:var(--bad);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;vertical-align:middle;font-family:var(--font-b)}
+.home-side{display:grid;gap:14px}
+/* setup steps */
+.setup{display:block}
+.steps{display:flex;gap:8px;margin-bottom:14px}
+.stp{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #2b5a80;background:#0a1f33e6;border-radius:12px;padding:8px 6px;font-family:var(--font-d);font-size:26px;line-height:1;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.stp b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff1a;font-size:20px;flex:none}
+.stp[aria-current="step"]{background:linear-gradient(180deg,#ffd75e,var(--gold));color:var(--gold-ink);border-color:var(--gold)}.stp[aria-current="step"] b{background:#0000001f}
+.stp.done{color:var(--ink);border-color:#3d79a8}
+.pane{display:grid;gap:14px;animation:scrIn .22s ease-out}
+.venue-pane{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.venue-view{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2b5a80;aspect-ratio:16/9;background:#06101a;box-shadow:0 12px 30px #0009}
+.venue-view canvas{display:block;width:100%;height:100%}
+.venue-cap{position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(180deg,transparent,#02070de6)}
+.venue-cap b{display:block;font-family:var(--font-d);font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;font-weight:700}
+.venue-cap span{display:inline-block;margin:6px 6px 0 0;background:#0b2033d9;border:1px solid #2b5a80;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;color:#cfe0f0}
+.seg.venue button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;text-align:left}
+.seg.venue button canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px}
+.seg.venue button span{padding:0 4px;display:block;line-height:1}
+.match-pane{max-width:620px;margin:0 auto;width:100%}
+.step-nav{position:sticky;bottom:0;z-index:3;display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 0 calc(4px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#02070de6 35%)}
+.step-nav .btn{min-width:150px;font-family:var(--font-d);font-size:26px;line-height:1;text-transform:uppercase;letter-spacing:.04em;padding:12px 20px}
+.step-nav .btn.primary{font-size:28px}
+#startBtn{font-family:var(--font-d);font-size:32px;text-transform:uppercase;letter-spacing:.05em;padding:14px 18px}
+/* settings */
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#06131fcc;border:1px solid #23496b;border-radius:12px;padding:10px 12px}
+.opt b{display:block;font-weight:700}.opt small{display:block;color:var(--mute);font-size:13px}
+.opt .seg{grid-template-columns:repeat(var(--n,2),auto);gap:4px}.opt .seg button{font-size:20px;padding:6px 14px}
+.keys{display:grid;gap:8px}.keys div{display:flex;align-items:center;gap:8px}.keys span{color:var(--mute)}
+kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3d79a8;border-bottom-width:3px;border-radius:8px;padding:3px 9px;background:#0b2033;min-width:34px;text-align:center}
+@media (max-width:900px){.home{grid-template-columns:minmax(0,1fr)}.venue-pane{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.menu{grid-template-columns:minmax(0,1fr)}.tile b{font-size:26px}.tile.play b{font-size:42px}.brand h1{font-size:24px}.step-nav .btn{min-width:0;flex:1}.stp{font-size:20px;gap:6px}.stp b{width:24px;height:24px;font-size:16px}.coin-pill{font-size:20px}}
+@media (max-height:500px){.top{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}.back-btn,.gear{width:36px;height:36px}.brand h1{font-size:24px}.screen{padding-top:12px}.hero .logo b{font-size:46px}.hero .logo .ball-mark{width:48px;height:48px}.tagline{display:none}.menu{margin-top:12px}.tile{padding:9px 14px}.tile.play{padding:12px 16px}.tile.play b{font-size:38px}}
+/* the match always fills the window; the page's own layout below is only a fallback */
+#viewMatch.fs{z-index:200}
+#muteBtn{flex:none;width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center;border-color:#ffffff40;background:#0b2033cc;color:var(--ink)}#muteBtn svg{width:22px;height:22px}#muteBtn[aria-pressed="true"]{color:var(--mute)}
+.app[data-view="home"] .top .brand{visibility:hidden}
+.adv-foot{text-align:center;margin:2px 0 0;font-size:13px}.adv-foot a{color:var(--mute)}
+@media (max-width:560px){.brand h1{display:none}}
+@media (max-width:700px){.venue-pane{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:701px) and (max-width:900px){.venue-pane{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media (max-height:500px){#muteBtn{width:36px;height:36px}.steps{margin-bottom:8px}.stp{font-size:20px;padding:5px}.stp b{width:22px;height:22px;font-size:15px}.step-nav{padding:6px 0 2px;margin-top:8px}.step-nav .btn,.step-nav .btn.primary{font-size:20px;padding:7px 16px;min-width:110px}
+  .hero{display:flex;align-items:center;gap:14px}.hero .logo b{font-size:40px}.home{gap:14px}.home-side .panel{padding:12px}}
 </style>
 
-<div class="app">
+<div class="app" id="app">
+  <canvas id="menuBg" width="1280" height="720" aria-hidden="true"></canvas>
   <header class="top">
-    <div class="brand"><span class="ball-mark" aria-hidden="true"></span><h1>Stick Cricket Cup</h1></div>
+    <button class="back-btn" id="backBtn" type="button" aria-label="Back" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="brand"><span class="ball-mark" aria-hidden="true"></span><h1>Super Over Cup</h1></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tabPlay" aria-selected="true">Play</button>
       <button class="tab" role="tab" id="tabBoard" aria-selected="false">Leaderboard</button>
       <button class="tab" role="tab" id="tabLocker" aria-selected="false">Locker</button>
     </nav>
+    <button class="coin-pill" id="coinPill" type="button" aria-label="Coins: open the locker"></button>
     <button class="chip-btn" id="muteBtn" aria-pressed="false">Sound on</button>
+    <button class="gear" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6-1.9-.4a6.6 6.6 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.4 1.9h-2.3l-.4-1.9a6.6 6.6 0 0 1-1.5-.6l-1.6 1.1-1.6-1.6 1.1-1.6a6.6 6.6 0 0 1-.6-1.5l-1.9-.4v-2.3l1.9-.4c.1-.5.3-1 .6-1.5L5.6 7.5l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.4-1.9h2.3l.4 1.9c.5.1 1 .3 1.5.6l1.6-1.1 1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.4v2.3Z" fill="currentColor"/></svg></button>
   </header>
 
   <main>
-    <!-- SETUP -->
-    <section id="viewSetup" class="setup" aria-label="Match setup">
-      <div class="stack">
+    <!-- MAIN MENU -->
+    <section id="viewHome" class="screen home" aria-label="Main menu">
+      <div class="home-main">
+        <div class="hero"><div class="logo"><span class="ball-mark" aria-hidden="true"></span><div><b>Super Over</b><b class="cup">Cup</b></div></div><p class="tagline" id="homeLine">Floodlit cricket. Time it, hit it, win it.</p></div>
+        <div class="menu" id="homeMenu"></div>
+      </div>
+      <aside class="home-side">
         <div class="panel" id="profilePanel"></div>
         <div class="panel eco" id="ecoStrip"></div>
+      </aside>
+    </section>
+
+    <!-- SETUP: three steps -->
+    <section id="viewSetup" class="screen setup" aria-label="Match setup" hidden>
+      <div class="steps" id="steps"></div>
+      <div class="pane" id="pane1">
         <div class="panel"><h2>Format</h2><div class="seg three" id="modeSeg"></div><p class="note" id="modeNote" style="margin:8px 0 0"></p></div>
         <div class="panel" id="tourPanel" hidden></div>
         <div class="panel">
@@ -322,23 +421,6 @@ details.add[open] summary::before{content:"– "}
           <h2>Opponent</h2>
           <p class="sub">They bowl. A stronger side sets a higher target and bowls tighter.</p>
           <div class="pick" id="oppGrid"></div>
-        </div>
-      </div>
-      <aside class="stack" style="position:sticky;top:12px">
-        <div class="panel">
-          <h2>Match</h2>
-          <p class="sub">Overs per innings</p>
-          <div class="seg" id="oversSeg"></div>
-          <p class="sub" style="margin:14px 0 8px">Difficulty</p>
-          <div class="seg three" id="diffSeg"></div><p class="note" id="diffNote" style="margin:8px 0 0"></p>
-          <p class="sub" style="margin:14px 0 8px">Stadium</p>
-          <div class="seg venue" id="groundSeg"></div>
-          <p class="sub" style="margin:14px 0 8px">Pitch</p>
-          <div class="seg pitch" id="pitchSeg"></div><p class="note" id="pitchNote" style="margin:8px 0 0"></p>
-          <div class="match-sum" id="matchSum"></div>
-          <p class="note" id="targetNote" style="text-align:center;margin:-6px 0 12px"></p>
-          <button class="btn primary wide" id="startBtn">Start match</button>
-          <p class="note">You chase a target the computer sets for you. 10 wickets. Time your shot as the ball reaches the bat.</p>
         </div>
         <div class="panel">
           <details class="add" id="addDetails">
@@ -353,7 +435,44 @@ details.add[open] summary::before{content:"– "}
             <p class="err" id="addErr" role="status"></p>
           </details>
         </div>
-      </aside>
+      </div>
+      <div class="pane venue-pane" id="pane2" hidden>
+        <div class="venue-view"><canvas id="venuePrev" width="960" height="540" aria-hidden="true"></canvas><div class="venue-cap" id="venueCap"></div></div>
+        <div class="panel">
+          <h2>Stadium</h2>
+          <div class="seg venue" id="groundSeg"></div>
+          <h2 style="margin-top:16px">Pitch</h2>
+          <div class="seg pitch" id="pitchSeg"></div><p class="note" id="pitchNote" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+      <div class="pane match-pane" id="pane3" hidden>
+        <div class="panel">
+          <h2>Match</h2>
+          <p class="sub">Overs per innings</p>
+          <div class="seg" id="oversSeg"></div>
+          <p class="sub" style="margin:14px 0 8px">Difficulty</p>
+          <div class="seg three" id="diffSeg"></div><p class="note" id="diffNote" style="margin:8px 0 0"></p>
+          <div class="match-sum" id="matchSum"></div>
+          <p class="note" id="targetNote" style="text-align:center;margin:-6px 0 12px"></p>
+          <button class="btn primary wide" id="startBtn">Start match</button>
+          <p class="note">You chase a target the computer sets for you. 10 wickets. Time your shot as the ball reaches the bat.</p>
+        </div>
+      </div>
+      <div class="step-nav"><button class="btn" id="stepBack" type="button">Menu</button><button class="btn primary" id="stepNext" type="button">Next</button></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="viewSettings" class="screen narrow" aria-label="Settings" hidden>
+      <div class="panel"><h2>Settings</h2><div class="opts" id="setOpts"></div></div>
+      <div class="panel"><h2>Controls</h2>
+        <div class="keys">
+          <div><kbd>Space</kbd><kbd>Tap</kbd><span>Swing the bat</span></div>
+          <div><kbd>&larr;</kbd><kbd>&rarr;</kbd><span>Pick where to hit it</span></div>
+          <div><kbd>P</kbd><span>Pause</span></div>
+          <div><kbd>F</kbd><span>Full screen</span></div>
+          <div><kbd>Esc</kbd><span>Back</span></div>
+        </div>
+      </div>
     </section>
 
     <!-- MATCH -->
@@ -403,10 +522,10 @@ details.add[open] summary::before{content:"– "}
     </section>
 
     <!-- LOCKER -->
-    <section id="viewLocker" hidden aria-label="Locker"><div class="stack" id="lockerBody"></div></section>
+    <section id="viewLocker" class="screen" hidden aria-label="Locker"><div class="stack" id="lockerBody"></div></section>
 
     <!-- LEADERBOARD -->
-    <section id="viewBoard" hidden aria-label="Leaderboard">
+    <section id="viewBoard" class="screen narrow" hidden aria-label="Leaderboard">
       <div class="panel">
         <h2>Leaderboard</h2>
         <p class="sub" id="boardNote">Loading…</p>
@@ -641,9 +760,10 @@ function tierBar(){
   return h('div',{class:'tbar'},h('div',{class:'tbar-fill',style:'width:'+Math.round(q*100)+'%;background:'+t.c}),h('small',{text:nx?fmtNum(nx.min-ECO.rating)+' rating to '+nx.n:'Top tier reached'}));
 }
 function renderEcoStrip(){
+  {const cp=$('coinPill');if(cp)cp.textContent=fmtNum(ECO.coins)}
   const p=$('ecoStrip');if(!p)return;p.textContent='';const t=tierOf(ECO.rating),held=ECO.coupons.filter(c=>['held','kept','staked','banner'].includes(c.state)).length;
   p.append(h('div',{class:'eco-line'},tierPill(t),h('b',{class:'coins',text:fmtNum(ECO.coins)}),h('span',{class:'sub',style:'margin:0',text:'coins · rating '+fmtNum(ECO.rating)+(held?' · '+held+(held===1?' coupon':' coupons'):'')}),
-    h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>show('locker')},'Open locker')),tierBar());
+    h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>show('locker')},'Open locker')),tierBar());if(view==='home')renderHome();
 }
 function rewardBlock(rw,tr){
   if(!rw)return null;const chips=[h('span',{class:'rw-chip gold',text:'+'+fmtNum(rw.coins)+' coins'}),h('span',{class:'rw-chip',text:'Rating '+(rw.dr>=0?'+':'')+rw.dr})];
@@ -755,16 +875,23 @@ $('addCountry').addEventListener('click',()=>{
 });
 
 /* ============ views ============ */
-let view='setup';
+let view='home';
 function show(v){
   if(v!=='match')exitFS(true);
   view=v;
-  $('viewSetup').hidden=v!=='setup';$('viewMatch').hidden=v!=='match';$('viewBoard').hidden=v!=='board';$('viewLocker').hidden=v!=='locker';
+  $('app').dataset.view=v;
+  for(const [id,k] of [['viewHome','home'],['viewSetup','setup'],['viewMatch','match'],['viewBoard','board'],['viewLocker','locker'],['viewSettings','settings'],['viewPlayer','player']]){const el=$(id);if(el)el.hidden=v!==k}
+  $('backBtn').hidden=v==='home'||v==='match';if(v==='home')renderHome();if(v==='settings')renderSettings();if(v==='player'&&typeof renderPlayer==='function')renderPlayer();
+  $('menuBg').style.animationPlayState=v==='match'?'paused':'';
+  if(v==='match')$('viewMatch').classList.add('fs');else try{document.querySelector('main').scrollTop=0}catch(e){}
   $('tabPlay').setAttribute('aria-selected',String(v==='setup'||v==='match'));$('tabBoard').setAttribute('aria-selected',String(v==='board'));$('tabLocker').setAttribute('aria-selected',String(v==='locker'));
   if(v==='board')renderBoard();if(v==='locker'){ecoLoad();renderLocker();try{window.scrollTo(0,0)}catch(e){}}if(v==='setup'){ecoMsg='';renderEcoStrip()}
   if(v==='match')resizeCanvas();
 }
 $('tabPlay').addEventListener('click',()=>show(G&&!G.over&&G.started?'match':(G?'match':'setup')));
+$('backBtn').addEventListener('click',goBack);$('setBtn').addEventListener('click',()=>show('settings'));$('coinPill').addEventListener('click',()=>show('locker'));
+function goBack(){if(view==='setup'&&step>1)setStep(step-1);else show('home')}
+window.addEventListener('keydown',e=>{if(e.key!=='Escape'||view==='match'||view==='home')return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;e.preventDefault();goBack()});
 $('tabBoard').addEventListener('click',()=>show('board'));
 $('tabLocker').addEventListener('click',()=>show('locker'));
 
@@ -783,7 +910,7 @@ const sfx={
   tick(){tone(900,.04,'sine',.05)},
   wide(){tone(300,.15,'triangle',.07,60)}
 };
-function renderMute(){const b=$('muteBtn');b.textContent=muted?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(muted))}
+function renderMute(){const b=$('muteBtn');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'+(muted?'<path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')+'</svg>';b.setAttribute('aria-label',muted?'Sound off':'Sound on');b.title=muted?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(muted))}
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('sc.muted',muted);renderMute()});
 
 /* ============ canvas / drawing ============ */
@@ -1099,7 +1226,7 @@ function finishMatch(e){
     battingTable(),
     h('div',{class:'actions'},
       h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},TR?(TR.done?'New '+G.tour.comp:'Next match'):'Play again'),
-      h('button',{class:'btn',onclick:()=>{G=null;show('setup');renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
+      h('button',{class:'btn',onclick:()=>{G=null;show('setup');setStep(1);renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
       h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard')),
     status));
   $('overSum').hidden=true;if(AD)AD.result(box);placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
@@ -1140,19 +1267,22 @@ window.addEventListener('keydown',e=>{
   if(tag==='BUTTON'&&tg.id!=='hitBtn')return;
   if(e.code==='Space'||e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press()}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();aimStep(e.key==='ArrowLeft'?-1:1)}
-  else if(e.key==='f'||e.key==='F'){e.preventDefault();if(vm.classList.contains('fs'))exitFS();else enterFS()}
+  else if(e.key==='f'||e.key==='F'){e.preventDefault();if(realFS())exitFS();else{wantFS=true;enterFS()}}
   else if(e.key==='p'||e.key==='P'){if(G&&G.started&&!G.over){if(G.paused)resumeGame();else pauseGame()}}
 });
 /* full screen, pause */
 const vm=$('viewMatch');let wantFS=true;function fsOK(){return !!((vm.requestFullscreen||vm.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))}
+
+
+
+/* The match always fills the window (class fs). Where the browser has real full screen, the button and F ask for it too. */
+function realFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 async function enterFS(){
-  if(!G||view!=='match'||vm.classList.contains('fs'))return;
-  wantFS=true;
-  const req=vm.requestFullscreen||vm.webkitRequestFullscreen,can=document.fullscreenEnabled||document.webkitFullscreenEnabled;
-  let ok=false;
-  if(req&&can){try{const p=req.call(vm);if(p&&p.then)await p;ok=true}catch(e){}}
-  if(!ok)vm.classList.add('pseudo');
-  vm.classList.add('fs');
+  if(!G||view!=='match')return;
+  vm.classList.add('fs');syncFS();
+  if(!wantFS||!fsOK()||realFS())return;
+  const req=vm.requestFullscreen||vm.webkitRequestFullscreen;
+  try{const p=req.call(vm);if(p&&p.then)await p}catch(e){}
   syncFS();
   try{if(screen.orientation&&screen.orientation.lock)await Promise.race([screen.orientation.lock('landscape'),new Promise(r=>setTimeout(r,800))])}catch(e){}
   syncFS();
@@ -1161,25 +1291,22 @@ function exitFS(prog){
   if(!prog)wantFS=false;
   if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
   else if(document.webkitFullscreenElement){try{document.webkitExitFullscreen()}catch(e){}}
-  vm.classList.remove('fs','pseudo');
+  if(prog)vm.classList.remove('fs','pseudo');
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   syncFS();
 }
 function syncRot(){$('rot').hidden=!(vm.classList.contains('fs')&&innerHeight>innerWidth&&innerWidth<700)}
-function syncFS(){{const b=$('fsBtn'),on=vm.classList.contains('fs');b.className='ctl';b.innerHTML=fsIcon(on);b.setAttribute('aria-label',on?'Exit full screen':'Full screen');b.title=on?'Exit full screen':'Full screen'}syncRot();if(!$('result').hidden)placeResult()}
-document.addEventListener('fullscreenchange',()=>{
-  if(document.fullscreenElement)vm.classList.add('fs');
-  else{if(vm.classList.contains('fs')&&!vm.classList.contains('pseudo'))wantFS=false;vm.classList.remove('fs','pseudo')}
-  syncFS();
-});
-$('fsBtn').addEventListener('click',()=>{if(vm.classList.contains('fs'))exitFS();else enterFS()});
+function syncFS(){{const b=$('fsBtn'),on=realFS();b.className='ctl';b.hidden=!fsOK();b.innerHTML=fsIcon(on);b.setAttribute('aria-label',on?'Exit full screen':'Full screen');b.title=on?'Exit full screen':'Full screen'}syncRot();if(!$('result').hidden)placeResult()}
+document.addEventListener('fullscreenchange',syncFS);
+document.addEventListener('webkitfullscreenchange',syncFS);
+$('fsBtn').addEventListener('click',()=>{if(realFS())exitFS();else{wantFS=true;enterFS()}});
 function pauseGame(){if(!G||G.paused||G.over||!G.started)return;G.paused=true;$('pauseOv').hidden=false}
 function resumeGame(){if(!G||!G.paused)return;G.paused=false;$('pauseOv').hidden=true;lastTs=performance.now();if(G.started&&!G.over)countdown(G.hold?G.hold.then:null)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='match')pauseGame()});
 $('resumeBtn').addEventListener('click',resumeGame);
 $('overSum').addEventListener('click',e=>{if(e.target===$('overSum')&&G&&G.phase==='break'&&gt-G.pt>.5)endBreak()});
 window.addEventListener('resize',syncRot);
-$('startBtn').addEventListener('click',()=>{ac();newMatch();if(wantFS&&fsOK())enterFS()});
+$('startBtn').addEventListener('click',()=>{ac();newMatch();enterFS()});
 
 /* ============ leaderboard ============ */
 let cat=store.get('sc.cat','score'),ovf=S.overs;
@@ -1283,6 +1410,7 @@ function fieldName(phi,rad){
   if(phi<45)return 'mid-off';if(phi<75)return deep+'cover';if(phi<100)return 'point';return 'third man';
 }
 function mkReplay(kind,o){
+  if(!store.get('sc.replays',true))return null;
   try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return null}catch(e){}
   const rp={type:kind};
   if(kind==='bowled'||kind==='lbw'){
@@ -1604,7 +1732,7 @@ function drawStadium(c,cam,people,tex,lod){
   for(let i=0;i<VG.lights;i++){const a=(i+.5)*6.2832/VG.lights,x=Math.sin(a)*RR*1.78,z=PCZ+Math.cos(a)*RR*1.78;items.push({k:'l',x,z,d:Math.hypot(x-E[0],30-E[1],z-E[2])+1})}
   {const sx=Math.sin(SCR_A)*RR*1.5,sz=PCZ+Math.cos(SCR_A)*RR*1.5;items.push({k:'scr',d:Math.hypot(sx-E[0],20-E[1],sz-E[2])-6})}
   items.sort((a,b)=>b.d-a.d);
-  const ch=G.cheer,cq=ch?(gt-ch.t0)/ch.dur:9,lv=cq>=0&&cq<1?ch.lvl*(1-cq):0;
+  const ch=G&&G.cheer,cq=ch?(gt-ch.t0)/ch.dur:9,lv=cq>=0&&cq<1?ch.lvl*(1-cq):0;
   const P3=(r,a,y)=>[Math.sin(a)*r,y,PCZ+Math.cos(a)*r];
   let drawnPeople=false;
   for(const it of items){
@@ -1938,7 +2066,7 @@ function render(){
   const ph=G.phase,fx=G.fx,follow=fx&&fx.tl&&(ph==='after'||ph==='flight')&&gt>=fx.t0,cam=follow?followCam():CAM;
   // back from the follow camera to the batting view: keep the last wide frame and fade it out instead of a hard cut
   if(G.camMode&&!follow){XF.width=cv.width;XF.height=cv.height;XF.getContext('2d').drawImage(cv,0,0);G.xf=gt}G.camMode=follow?1:0;
-  let ox=0,oy=0;if(G.shake>0){ox=(Math.random()*2-1)*G.shake*14;oy=(Math.random()*2-1)*G.shake*8}
+  let ox=0,oy=0;if(G.shake>0&&store.get('sc.shake',true)){ox=(Math.random()*2-1)*G.shake*14;oy=(Math.random()*2-1)*G.shake*8}
   c.setTransform(PX,0,0,PX,ox*PX,oy*PX);
   if(follow){drawGround(c,cam);drawStadium(c,cam,null,boardTex,1);stumps3(c,cam,20.12)}
   else{c.setTransform(1,0,0,1,ox*PX,oy*PX);c.drawImage(bg,0,0);c.setTransform(PX,0,0,PX,ox*PX,oy*PX);screen3D(c,cam)}
@@ -1981,13 +2109,15 @@ const PITCHES=[
  {id:'bouncy',n:'Bouncy',sub:'Pace',col:['#d4b98c','#efdcb6'],mix:{bouncer:2.2,fast:1.4,spin:.6},bounce:1.3,move:1.1,turn:.9,win:.96,tgt:.99,play:'hard and fast, expect bouncers.',shine:1}];
 const groundOf=()=>{const v=store.get('sc.ground','coral');return GROUNDS.find(g=>g.id===v)||GROUNDS[0]};
 const pitchOf=()=>{const v=store.get('sc.pitch','flat');return PITCHES.find(p=>p.id===v)||PITCHES[0]};
-const venueG=()=>G&&G.gd||groundOf(),venueP=()=>G&&G.pc||pitchOf();
+let VOV=null;const venueG=()=>VOV&&VOV.g||G&&G.gd||groundOf(),venueP=()=>VOV&&VOV.p||G&&G.pc||pitchOf();
 function renderVenue(){
   const gs=$('groundSeg'),ps=$('pitchSeg');if(!gs||!ps)return;gs.textContent='';ps.textContent='';const g0=groundOf(),p0=pitchOf();
-  for(const g of GROUNDS)gs.append(h('button',{'aria-pressed':String(g0.id===g.id),onclick:()=>{store.set('sc.ground',g.id);renderSummary()}},g.n,h('small',{text:g.sub})));
+  for(const g of GROUNDS)gs.append(h('button',{'aria-pressed':String(g0.id===g.id),onclick:()=>{store.set('sc.ground',g.id);renderSummary()}},thumbOf(g),h('span',{},g.n,h('small',{text:g.sub}))));
   for(const p of PITCHES)ps.append(h('button',{'aria-pressed':String(p0.id===p.id),onclick:()=>{store.set('sc.pitch',p.id);renderSummary()}},p.n,h('small',{text:p.sub})));
   const big=(g0.six<1?' The long boundary makes sixes harder but leaves room for twos.':g0.six>1?' The short boundary gives up more sixes.':'')+(g0.speed>1?' A quick outfield.':g0.speed<1?' A slow, lush outfield.':'');
   $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big;
+  const cap=$('venueCap');if(cap){cap.textContent='';cap.append(h('b',{text:g0.n}),h('span',{text:g0.r+' m boundary'}),h('span',{text:g0.day>=1?'Day':g0.day>0?'Dusk':'Night'}),h('span',{text:p0.n+' pitch · '+p0.sub}))}
+  if(view==='setup'&&step===2)drawVenuePrev();drawBackdrop();
 }
 /* Marks on a pitch: grass on a green one, cracks and rough on a dusty one, a shine on a hard one.
    at(u,x) maps a point on the strip (u 0 = batter's end to 1 = bowler's end, x -.5..+.5 across) to the screen. */
@@ -2165,7 +2295,7 @@ function openPause(title,text){
 }
 function leaveMatch(){
   if(G)G.paused=false;$('pauseOv').hidden=true;$('result').hidden=true;$('overSum').hidden=true;$('stage').classList.remove('rp');if(AD)AD.hide();
-  G=null;show('setup');renderPickers();renderSummary();try{window.scrollTo(0,0)}catch(e){}
+  G=null;renderPickers();renderSummary();show('home');
 }
 {const ctl=$('stageCtl'),fb=$('fsBtn');if(ctl&&fb)ctl.prepend(fb);
  const stop=e=>{e.preventDefault();e.stopPropagation()};
@@ -2279,7 +2409,7 @@ const AD=(()=>{
   function result(box){const s=one('match',resN++),card=box.querySelector('.card');if(!s||!card)return;
     const im=safeImg(s.logo)?h('img',{src:safeImg(s.logo),alt:txt(s.name)}):null,nm=h('b',{text:txt(s.name)});if(im){nm.hidden=true;im.onerror=()=>{im.remove();nm.hidden=false}}
     card.append(h('div',{class:'adr'},h('small',{text:s.house?'This spot is for sale':'Match presented by'}),link(s,[im,nm].filter(Boolean))))}
-  {const m=document.querySelector('main');if(m)m.after(h('p',{class:'adv-foot'},h('a',{href:'advertise.html'},'Advertise with us')))}
+  {const m=document.querySelector('.home-side');if(m)m.append(h('p',{class:'adv-foot'},h('a',{href:'advertise.html'},'Advertise with us')))}
   let rot=0;
   function apply(j){
     if(!j||typeof j!=='object')return;cfg=j;
@@ -2325,10 +2455,80 @@ function momBlock(){
   return h('div',{class:'mom'},h('small',{text:'Man of the Match'}),h('b',{text:G.roster[b.n-1]}),
     h('span',{text:b.runs+' off '+b.balls+' · '+b.fours+(b.fours===1?' four':' fours')+' · '+b.sixes+(b.sixes===1?' six':' sixes')}));
 }
+/* ============ game screens: the main menu, match setup in three steps, settings, and the stadium behind them ============ */
+/* a still of a ground from high in the stands, drawn by the 3D engine with no match on */
+function venueShot(c2,g,p,ang,F){
+  const keep=RR,c=c2.getContext('2d');if(!boardTex.length)try{makeBoardTex()}catch(e){}VOV={g,p};RR=g.r;
+  try{c.setTransform(c2.width/W,0,0,c2.height/H,0,0);const a=ang||0,cam=mkCam([Math.sin(a)*RR*1.02,RR*.42,PCZ-Math.cos(a)*RR*1.02],[0,0,PCZ+2],F||640,480,250);
+    drawGround(c,cam);drawStadium(c,cam,null,boardTex.length?boardTex:null);stumps3(c,cam,0);stumps3(c,cam,20.12)}
+  finally{VOV=null;RR=keep;c.setTransform(1,0,0,1,0,0)}
+}
+const THUMBS={};
+function thumbOf(g){
+  let t=THUMBS[g.id];if(!t){t=document.createElement('canvas');t.width=320;t.height=180;t.setAttribute('aria-hidden','true');THUMBS[g.id]=t;try{venueShot(t,g,pitchOf(),.35,560)}catch(e){}}
+  return t;
+}
+let bdKey='';
+function drawBackdrop(){
+  const g=groundOf(),p=pitchOf(),k=g.id+'|'+p.id;if(k===bdKey)return;bdKey=k;
+  try{venueShot($('menuBg'),g,p,-.5,600)}catch(e){}
+}
+function drawVenuePrev(){try{const c2=$('venuePrev'),g=groundOf(),keep=RR;RR=g.r;
+  // closer in for the preview: from the sight-screen end, high enough to see the pitch and both ends of the ground
+  const sh=(cam)=>{const c=c2.getContext('2d');VOV={g,p:pitchOf()};try{c.setTransform(c2.width/W,0,0,c2.height/H,0,0);drawGround(c,cam);drawStadium(c,cam,null,boardTex.length?boardTex:null);stumps3(c,cam,0);stumps3(c,cam,20.12)}finally{VOV=null;c.setTransform(1,0,0,1,0,0)}};
+  sh(mkCam([RR*.28,RR*.3,PCZ-RR*.78],[0,0,PCZ+3],760,480,236));RR=keep}catch(e){}}
+let step=1;
+function setStep(n){
+  step=clamp(n,1,3);for(let i=1;i<=3;i++)$('pane'+i).hidden=i!==step;
+  const st=$('steps');st.textContent='';
+  ['Teams','Venue','Match'].forEach((l,i)=>st.append(h('button',{class:'stp'+(i+1<step?' done':''),type:'button','aria-current':i+1===step?'step':null,onclick:()=>setStep(i+1)},h('b',{text:String(i+1)}),l)));
+  $('stepBack').textContent=step===1?'Menu':'Back';$('stepNext').hidden=step===3;
+  if(step===2)drawVenuePrev();try{document.querySelector('main').scrollTop=0}catch(e){}
+}
+$('stepBack').addEventListener('click',()=>{if(step===1)show('home');else setStep(step-1)});
+$('stepNext').addEventListener('click',()=>setStep(step+1));
+const ICON={
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+  cup:'<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.6V17h3v3H8v-3h3v-2.4A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V6h3zm0 5V8H6a2 2 0 0 0 1 1.7zm10 0v1.7A2 2 0 0 0 18 8z" fill="currentColor"/></svg>',
+  league:'<svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" fill="currentColor"/></svg>',
+  player:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>',
+  locker:'<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zm2 2v14h4V5zm6 0v14h4V5zM9.5 11h1v2h-1zm4 0h1v2h-1z" fill="currentColor"/></svg>',
+  board:'<svg viewBox="0 0 24 24"><path d="M9 3h6v18H9zM3 10h5v11H3zm13 4h5v7h-5z" fill="currentColor"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6-1.9-.4a6.6 6.6 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.4 1.9h-2.3l-.4-1.9a6.6 6.6 0 0 1-1.5-.6l-1.6 1.1-1.6-1.6 1.1-1.6a6.6 6.6 0 0 1-.6-1.5l-1.9-.4v-2.3l1.9-.4c.1-.5.3-1 .6-1.5L5.6 7.5l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.4-1.9h2.3l.4 1.9c.5.1 1 .3 1.5.6l1.6-1.1 1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.4v2.3Z" fill="currentColor"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>'};
+function tile(cls,icon,title,sub,fn,extra){const ti=h('span',{class:'ti','aria-hidden':'true'});ti.innerHTML=ICON[icon];
+  return h('button',{class:'tile '+cls,type:'button',onclick:fn},ti,h('span',{class:'tt'},h('b',{},title,extra||null),h('small',{text:sub})),h('span',{class:'go','aria-hidden':'true',text:'›'}))}
+function openMode(md){store.set('sc.mode',md);renderPickers();renderSummary();show('setup');setStep(1)}
+function tourLine(md,blurb){const t=getT();if(!t||t.type!==md||t.done)return[blurb,null];const r=t.rounds[t.ri],n=r&&mineIn(t,r);
+  return['Continue as '+t.me+(n?' · next: '+(n.a===t.me?n.b:n.a):''),h('span',{class:'live',text:'ON'})]}
+function renderHome(){
+  const m=$('homeMenu');if(!m)return;m.textContent='';drawBackdrop();
+  const g=groundOf(),wc=tourLine('wc','8 nations · groups, semis, final'),lg=tourLine('lg','8 city sides · league and playoffs');
+  m.append(
+    tile('play','play','Play match',S.mine+' v '+S.opp+' · '+g.n,()=>openMode('single')),
+    tile('','bolt','Quick play','Start now: '+S.overs+(S.overs===1?' over':' overs')+', same teams',()=>{store.set('sc.mode','single');ac();newMatch();enterFS()}),
+    tile(wc[1]?'on':'','cup','World Cup',wc[0],()=>openMode('wc'),wc[1]),
+    tile(lg[1]?'on':'','league','T20 League',lg[0],()=>openMode('lg'),lg[1]),
+    ...(typeof renderPlayer==='function'?[tile('','player','My player',playerLine(),()=>show('player'))]:[]),
+    tile('','locker','Locker',fmtNum(ECO.coins)+' coins · '+tierOf(ECO.rating).n,()=>show('locker')),
+    tile('','board','Leaderboard','Top scores, wins and sixes',()=>show('board')),
+    tile('','gear','Settings','Replays, camera shake, controls',()=>show('settings')));
+}
+/* settings: each one a pair of buttons, saved on this device */
+const SETTINGS=[
+  ['sc.replays','Replays','Ball-tracker replays of sixes, fours, catches and wickets',[[true,'On'],[false,'Off']],true],
+  ['sc.shake','Camera shake','The screen shakes on sixes and wickets',[[true,'On'],[false,'Off']],true]];
+function renderSettings(){
+  const o=$('setOpts');if(!o)return;o.textContent='';
+  for(const [k,l,sub,vals,dflt] of SETTINGS){const cur=store.get(k,dflt),seg=h('div',{class:'seg',style:'--n:'+vals.length});
+    for(const [v,lab] of vals)seg.append(h('button',{type:'button','aria-pressed':String(cur===v),onclick:()=>{store.set(k,v);renderSettings();if(k==='sc.cam'&&typeof setCamMode==='function')setCamMode()}},lab));
+    o.append(h('div',{class:'opt'},h('div',{},h('b',{text:l}),h('small',{text:sub})),seg))}
+}
+
 /* ============ replay, applause, quotes (end) ============ */
 
 /* ============ boot ============ */
-renderMute();loadRec();renderProfile();ecoLoad();renderEcoStrip();renderPickers();renderSummary();
+renderMute();loadRec();renderProfile();ecoLoad();renderEcoStrip();renderPickers();renderSummary();setStep(1);show('home');
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='match')buildBG()});
 initCaps();
 if(DEV){document.title='DEV · '+document.title;const b=document.querySelector('.brand');if(b)b.append(h('span',{class:'tag',text:'DEV build',style:'background:var(--bad);color:#fff;margin-left:6px'}))}
