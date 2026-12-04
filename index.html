@@ -792,10 +792,14 @@ const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas');
 let PX=1;
 function resizeCanvas(){
   const r=$('stage').getBoundingClientRect();if(!r.width)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);PX=r.width*dpr/W;
-  cv.width=Math.round(W*PX);cv.height=Math.round(H*PX);bg.width=cv.width;bg.height=cv.height;buildBG();
+  const dpr=Math.min(2,window.devicePixelRatio||1),px=r.width*dpr/W,w=Math.round(W*px),hh=Math.round(H*px);
+  // setting the canvas size wipes it: skip when nothing changed, and draw again at once so the next paint is never blank
+  if(w===cv.width&&hh===cv.height&&bg.width===w)return;PX=px;
+  cv.width=w;cv.height=hh;bg.width=w;bg.height=hh;buildBG();
+  if(G&&view==='match'){render();if(G.hold)drawCount(cx)}
 }
-new ResizeObserver(es=>{if(view!=='match')return;$('viewMatch').classList.toggle('wide',es[0].contentRect.width>=700);resizeCanvas();syncRot()}).observe($('stage'));
+new ResizeObserver(es=>{if(view!=='match')return;const w=es[0].contentRect.width,vm0=$('viewMatch'),on=vm0.classList.contains('wide');
+  if(on?w<680:w>=720)vm0.classList.toggle('wide',!on);resizeCanvas();syncRot()}).observe($('stage'));
 function rngf(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
 /* ============ match ============ */
 let G=null,gt=0,lastTs=0,raf=0;
@@ -1041,6 +1045,8 @@ function update(dt){
   G.parts=G.parts.filter(p=>gt-p.t0<p.life);
   for(const p of G.parts){if(p.fl)continue;if(gt<p.t0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g===undefined?520:p.g)*dt}
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
+  // the follow camera's aim point eases towards the ball here, at the same rate at any frame rate
+  if(G.fx&&G.fx.tl){const fx=G.fx,b=PHYS.at(fx.tl,fxT(fx)),L=fx.look||(fx.look=[0,0,18]),k=1-Math.exp(-7.7*dt);L[0]+=(b[0]-L[0])*k;L[2]+=(b[2]-L[2])*k;L[1]=b[1]*.45}
   switch(G.phase){
     case'intro':break;
     case'tour':if(gt-G.pt>TOUR_LEN)endTour();break;
@@ -1604,13 +1610,16 @@ function drawStadium(c,cam,people,tex,lod){
   for(const it of items){
     if(!drawnPeople&&people&&it.d<cd){people();drawnPeople=true}
     if(it.k==='l'){const b=[it.x,0,it.z],t=[it.x,58,it.z];if(tDep(cam,b)<2||tDep(cam,t)<2)continue;const pb=cam.p(...b),pt=cam.p(...t);
-      c.strokeStyle='#0b1a2a';c.lineWidth=Math.max(2,pb.s*.9);c.beginPath();c.moveTo(pb.x,pb.y);c.lineTo(pt.x,pt.y);c.stroke();
+      c.strokeStyle='#0b1a2a';c.lineWidth=clamp(pb.s*.9,2,30);c.beginPath();c.moveTo(pb.x,pb.y);c.lineTo(pt.x,pt.y);c.stroke();
       const s=Math.min(pt.s,4);c.fillStyle='#e9f3ff';c.fillRect(pt.x-4*s,pt.y-3*s,8*s,5*s);
       if(VG.glow){c.save();c.globalCompositeOperation='lighter';const gr=Math.min(200,40*s+30),rg=c.createRadialGradient(pt.x,pt.y,1,pt.x,pt.y,gr);rg.addColorStop(0,'rgba(255,248,220,.7)');rg.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=rg;c.fillRect(pt.x-gr,pt.y-gr,gr*2,gr*2);c.restore()}continue}
     if(it.k==='scr'){screen3D(c,cam);continue}
     const {a0,a1,i}=it;
-    if(tex&&tex.length){const TL=P3(RR*1.03,a0,1.1),TR=P3(RR*1.03,a1,1.1),BL=P3(RR*1.03,a0,0);if(tDep(cam,TL)>1&&tDep(cam,TR)>1&&tDep(cam,BL)>1){const a=cam.p(...TL),b=cam.p(...TR),d=cam.p(...BL),im=tex[Math.floor(i/4)%tex.length],sw=im.width/4;c.save();c.transform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);c.drawImage(im,(i%4)*sw,0,sw,im.height,0,0,1.01,1);c.restore()}}
-    else{c.fillStyle=bc[i%bc.length];if(tPoly(c,cam,[P3(RR*1.03,a0,0),P3(RR*1.03,a1,0),P3(RR*1.03,a1,1.1),P3(RR*1.03,a0,1.1)]))c.fill()}
+    // a board close to the camera is a plain coloured panel, clipped properly: the picture is drawn with a flat
+    // (affine) stretch, which smears it across the screen when one end of the board is much nearer than the other
+    {const TL=P3(RR*1.03,a0,1.1),TR=P3(RR*1.03,a1,1.1),BL=P3(RR*1.03,a0,0),BR=P3(RR*1.03,a1,0),dn=Math.min(tDep(cam,TL),tDep(cam,TR),tDep(cam,BL),tDep(cam,BR)),dx=Math.max(tDep(cam,TL),tDep(cam,TR));
+    if(tex&&tex.length&&dn>8&&dx<dn*1.6){const a=cam.p(...TL),b=cam.p(...TR),d=cam.p(...BL),im=tex[Math.floor(i/4)%tex.length],sw=im.width/4;c.save();c.transform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);c.drawImage(im,(i%4)*sw,0,sw,im.height,0,0,1.01,1);c.restore()}
+    else{c.fillStyle=bc[i%bc.length];if(tPoly(c,cam,[BL,BR,TR,TL]))c.fill()}}
     c.fillStyle=VG.stand[i%2];if(tPoly(c,cam,[P3(R0,a0,1),P3(R0,a1,1),P3(R1,a1,18),P3(R1,a0,18)]))c.fill();
     c.strokeStyle='rgba(160,200,240,.13)';c.lineWidth=1;for(let k=1;k<7;k++){const f=k/7;tLine(c,cam,[P3(lerp(R0,R1,f),a0,lerp(1,18,f)),P3(lerp(R0,R1,f),a1,lerp(1,18,f))])}
     c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;tLine(c,cam,[P3(R0,a0,2),P3(R0,a1,2)]);
@@ -1693,7 +1702,7 @@ function drawTour(c){
    once into `bg` from the batting camera; players, ball and stumps are drawn live every frame. After a shot the camera
    lifts and follows the ball, drawing the whole ground live. ============ */
 const BATCAM=()=>mkCam([.7,2.55,-7.4],[.15,.9,21],820,480,262);
-let CAM=null,shotCam=null,boardTex=[];
+let CAM=null,shotCam=null,boardTex=[];const XF=document.createElement('canvas');
 const BAT_X=-.42,BAT_Z=.95,CONTACT_Z=1.35,BALL_R=.036;
 /* the delivery in the world, from the physics module */
 function ball3(d,t){const p=PHYS.pos(d,t);p[1]=Math.max(BALL_R,p[1]);return p}
@@ -1887,8 +1896,7 @@ function ballSprite(c,cam,p,trail){
 }
 /* the camera after the shot: it rises behind the batter and turns to follow the ball */
 function followCam(){
-  const fx=G.fx,q=clamp((gt-fx.t0)/.55,0,1),k=q*q*(3-2*q),b=PHYS.at(fx.tl,fxT(fx));
-  fx.look=fx.look||[0,0,18];const L=fx.look;L[0]+=(b[0]-L[0])*.12;L[2]+=(b[2]-L[2])*.12;L[1]=b[1]*.45;
+  const fx=G.fx,q=clamp((gt-fx.t0)/.55,0,1),k=q*q*(3-2*q),L=fx.look||[0,0,18];
   const B=BATCAM(),far=Math.hypot(L[0],L[2]-PCZ);
   // shots square and behind the wicket: the camera swings round the ground so the ball stays in front of it
   const ph=fx.tl.phi||0,th=Math.PI+Math.sign(ph)*Math.max(0,Math.abs(ph)-50)*Math.PI/180,Rr=34+far*.12;
@@ -1928,6 +1936,8 @@ function render(){
   const c=cx;c.setTransform(1,0,0,1,0,0);
   if(!G){c.drawImage(bg,0,0);return}
   const ph=G.phase,fx=G.fx,follow=fx&&fx.tl&&(ph==='after'||ph==='flight')&&gt>=fx.t0,cam=follow?followCam():CAM;
+  // back from the follow camera to the batting view: keep the last wide frame and fade it out instead of a hard cut
+  if(G.camMode&&!follow){XF.width=cv.width;XF.height=cv.height;XF.getContext('2d').drawImage(cv,0,0);G.xf=gt}G.camMode=follow?1:0;
   let ox=0,oy=0;if(G.shake>0){ox=(Math.random()*2-1)*G.shake*14;oy=(Math.random()*2-1)*G.shake*8}
   c.setTransform(PX,0,0,PX,ox*PX,oy*PX);
   if(follow){drawGround(c,cam);drawStadium(c,cam,null,boardTex,1);stumps3(c,cam,20.12)}
@@ -1950,6 +1960,7 @@ function render(){
   umpLabel(c,cam);
   if(d&&ph==='flight'&&G.diff&&G.diff.id!=='hard'&&!G.shot)drawGuide(c,d,t);
   c.setTransform(PX,0,0,PX,0,0);
+  if(G.xf!=null){const a=1-(gt-G.xf)/.4;if(a>0&&XF.width===cv.width){c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=a*a;c.drawImage(XF,0,0);c.restore()}else G.xf=null}
   // popups & particles
   for(const p of G.pop){if(gt<p.t0)continue;const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
