@@ -1029,7 +1029,7 @@ function userBats(M){return M.stage==='main1'?M.order==='bat':M.stage==='main2'?
 function newMatch(opt){
   opt=opt||{};
   const TF=opt.TF!==undefined?opt.TF:tourNext(),me=findCountry(TF?TF.me:S.mine),op=findCountry(TF?TF.op:S.opp),ov0=TF?TF.overs:S.overs;
-  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||groundOf(),pc=opt.pc||pitchOf();RR=gd.r;
+  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||TF&&TF.gd||groundOf(),pc=opt.pc||TF&&TF.pc||pitchOf();RR=gd.r;
   let M=opt.M||null;const toss=!M&&fmtOf()==='full';
   if(!M)M=toss?{stage:'toss'}:{order:'chase',stage:'main2',so:[]};
   const so=M.stage==='so1'||M.stage==='so2',ov=so?1:ov0,bat=M.stage==='toss'||userBats(M);
@@ -2958,7 +2958,8 @@ function renderVenue(){
   for(const p of PITCHES)ps.append(h('button',{'aria-pressed':String(p0.id===p.id),onclick:()=>{store.set('sc.pitch',p.id);renderSummary()}},p.n,h('small',{text:p.sub})));
   const big=(g0.six<1?' The long boundary makes sixes harder but leaves room for twos.':g0.six>1?' The short boundary gives up more sixes.':'')+(g0.speed>1?' A quick outfield.':g0.speed<1?' A slow, lush outfield.':'');
   const hp=g0.home&&PITCHES.find(x=>x.id===g0.home),home=hp?(hp.id===p0.id?' The home pitch at '+g0.n+'.':' '+g0.n+' usually prepares '+hp.n.toLowerCase()+'.'):'';
-  $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big+home;
+  const lg=store.get('sc.mode','single')==='lg'?' In the T20 League every match is played at the home side\'s city on its home pitch; this choice is for other matches.':'';
+  $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big+home+lg;
   const cap=$('venueCap');if(cap){cap.textContent='';cap.append(h('b',{text:g0.n}),h('span',{text:g0.r+' m boundary'}),h('span',{text:g0.day>=1?'Day':g0.day>0?'Dusk':'Night'}),h('span',{text:p0.n+' pitch · '+p0.sub}))}
   if(view==='setup'&&step===2)drawVenuePrev();drawBackdrop();
 }
@@ -3040,12 +3041,17 @@ function advance(t){
     nextStage(t);
   }
 }
+/* T20 League venues: league rounds alternate home and away (the round robin lists the same side first every time);
+   in the playoffs the higher seed, listed first, hosts. The match is at the home side's city on its home pitch. */
+function homeOf(t,m){if(!t||t.type!=='lg'||!m)return null;if(m.st!=='League')return m.a;const ri=t.rounds.findIndex(R=>R.includes(m)),i=ri<0?0:t.rounds[ri].indexOf(m);return(ri+i)%2?m.b:m.a}
+function venueOf(t,m){const hn=homeOf(t,m),f=hn&&FRANCH.find(x=>x.n===hn),g=f&&GROUNDS.find(x=>x.id===f.g);return g?{g,p:PITCHES.find(x=>x.id===g.home)||PITCHES[0],home:hn}:null}
 function tourNext(){
   const md=modeOf();if(md==='single')return null;
   let t=getT();if(!t||t.type!==md||t.done)t=newTour(md);
   advance(t);putT(t);
   const m=mineIn(t,t.rounds[t.ri]);if(!m)return null;
-  return{me:t.me,op:m.a===t.me?m.b:m.a,overs:t.overs,diff:t.diff,label:m.st,ko:!!m.ko,comp:compName(t.type),type:t.type};
+  const v=venueOf(t,m);
+  return{me:t.me,op:m.a===t.me?m.b:m.a,overs:t.overs,diff:t.diff,label:m.st,ko:!!m.ko,comp:compName(t.type),type:t.type,...(v?{gd:v.g,pc:v.p,home:v.home}:{})};
 }
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]||'th');
 function margin(m,mb){const r=m.r;if(!r.w)return 'tied';if(r.so)return 'won the super over';return r.w===r.f?'won by '+(r.r1-r.r2)+(r.r1-r.r2===1?' run':' runs'):'won by '+(10-r.w2)+(10-r.w2===1?' wicket':' wickets')}
@@ -3068,7 +3074,7 @@ function tourResult(win,tie){
   let eco=null;if(t.done||t.out){eco=ecoTourEnd(t,false);putT(t)}
   return{text:parts.join(' '),champ,done:t.done,eco};
 }
-function fxRow(t,m,label){const op=m.a===t.me?m.b:m.a;return h('div',{class:'fx'},h('small',{text:label+' · '+m.st}),badge(findCountry(t.me),'sm'),h('b',{text:t.me}),h('span',{class:'vs',text:'v'}),badge(findCountry(op),'sm'),h('b',{text:op}))}
+function fxRow(t,m,label){const op=m.a===t.me?m.b:m.a,v=venueOf(t,m);return h('div',{class:'fx'},h('small',{text:label+' · '+m.st+(v?' · '+v.g.n:'')}),badge(findCountry(t.me),'sm'),h('b',{text:t.me}),h('span',{class:'vs',text:'v'}),badge(findCountry(op),'sm'),h('b',{text:op}))}
 function ptsTable(rows,cap,cut,me){
   const tb=h('tbody');rows.forEach((x,i)=>tb.append(h('tr',{class:(x.n===me?'me ':'')+(i===cut-1?'cut':'')},h('td',{text:i+1}),h('td',{class:'tm'},badge(findCountry(x.n),'sm'),h('span',{text:findCountry(x.n).c||code(findCountry(x.n))})),
     h('td',{text:x.p}),h('td',{text:x.w}),h('td',{text:x.l}),h('td',{text:x.t}),h('td',{text:x.pts}),h('td',{text:(x.nrr>=0?'+':'')+x.nrr.toFixed(2)}))));
@@ -3468,7 +3474,8 @@ function tile(cls,icon,title,sub,fn,extra){const ti=h('span',{class:'ti','aria-h
   return h('button',{class:'tile '+cls,type:'button',onclick:fn},ti,h('span',{class:'tt'},h('b',{},title,extra||null),h('small',{text:sub})),h('span',{class:'go','aria-hidden':'true',text:'›'}))}
 function openMode(md){store.set('sc.mode',md);renderPickers();renderSummary();show('setup');setStep(1)}
 function tourLine(md,blurb){const t=getT();if(!t||t.type!==md||t.done)return[blurb,null];const r=t.rounds[t.ri],n=r&&mineIn(t,r);
-  return['Continue as '+t.me+(n?' · next: '+(n.a===t.me?n.b:n.a):''),h('span',{class:'live',text:'ON'})]}
+  const v=n&&venueOf(t,n);
+  return['Continue as '+t.me+(n?' · next: '+(n.a===t.me?n.b:n.a)+(v?' in '+v.g.n:''):''),h('span',{class:'live',text:'ON'})]}
 function renderHome(){
   const m=$('homeMenu');if(!m)return;m.textContent='';drawBackdrop();
   const g=groundOf(),wc=tourLine('wc','8 nations · groups, semis, final'),lg=tourLine('lg','8 city sides · league and playoffs');
