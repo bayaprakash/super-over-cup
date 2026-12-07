@@ -363,6 +363,7 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overf
 .venue-cap b{display:block;font-family:var(--font-d);font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;font-weight:700}
 .venue-cap span{display:inline-block;margin:6px 6px 0 0;background:#0b2033d9;border:1px solid #2b5a80;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;color:#cfe0f0}
 .seg.venue button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;text-align:left}
+.seg.host{grid-template-columns:repeat(2,1fr)}.seg.host button{font-size:18px;padding:8px 6px}
 .seg.venue{display:block}.seg.venue details{border-top:1px solid var(--line);padding:4px 0}.seg.venue details:first-child{border-top:0}
 .seg.venue summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:8px 2px;font-family:var(--font-d);font-size:19px;letter-spacing:.04em;text-transform:uppercase}
 .seg.venue summary::-webkit-details-marker{display:none}.seg.venue summary::before{content:'+';width:14px;color:var(--gold)}.seg.venue details[open]>summary::before{content:'–'}
@@ -2964,6 +2965,12 @@ const PITCHES=[
  // the two Indian soils: red holds together, with bounce and carry, and turns with extra bounce; black is slow and low and grips
  {id:'red',n:'Red soil',sub:'Bounce',col:['#b5683f','#cf8a5e'],mix:{fast:1.2,bouncer:1.5,spin:1.2},bounce:1.18,move:1.15,turn:1.25,win:.96,tgt:.97,play:'hard, with bounce and carry for the quicks, and extra bounce for the spinners.',shine:1},
  {id:'black',n:'Black soil',sub:'Slow turn',col:['#5e4b3b','#7b6450'],mix:{spin:2,medium:1.2,fast:.8,bouncer:.5},bounce:.82,move:.85,turn:1.45,win:.95,tgt:.93,play:'slow and low, the ball grips and turns more as the game goes on.',cracks:1}];
+/* World Cup hosts: group games and semi-finals move round the host's cities round by round (city = round + 2 x slot in
+   the round), the final is at its biggest stage.
+   'own' keeps every match at the stadium the player picked. */
+const HOSTS=[{id:'in',n:'India',g:['chennai','bengaluru','kolkata','delhi','mohali','jaipur','hyderabad'],f:'mumbai'},{id:'aus',n:'Australia & New Zealand',g:['sydney','perth','adelaide','auckland'],f:'melbourne'},
+ {id:'eng',n:'England, Africa & Caribbean',g:['capetown','johannesburg','bridgetown'],f:'london'},{id:'asia',n:'Asia',g:['colombo','lahore'],f:'dubai'},{id:'own',n:'Your stadium',g:[],f:''}];
+const hostOf=id=>HOSTS.find(x=>x.id===id)||null;
 const OPENREG=new Set();const REGIONS=[['Our grounds','our'],['India','in'],['Australia & New Zealand','aus'],['England, Africa & Caribbean','eng'],['Asia','asia']];
 const groundOf=()=>{const v=store.get('sc.ground','coral');return GROUNDS.find(g=>g.id===v)||GROUNDS[0]};
 const pitchOf=()=>{const v=store.get('sc.pitch','flat');return PITCHES.find(p=>p.id===v)||PITCHES[0]};
@@ -2981,7 +2988,8 @@ function renderVenue(){
   for(const p of PITCHES)ps.append(h('button',{'aria-pressed':String(p0.id===p.id),onclick:()=>{store.set('sc.pitch',p.id);renderSummary()}},p.n,h('small',{text:p.sub})));
   const big=(g0.six<1?' The long boundary makes sixes harder but leaves room for twos.':g0.six>1?' The short boundary gives up more sixes.':'')+(g0.speed>1?' A quick outfield.':g0.speed<1?' A slow, lush outfield.':'');
   const hp=g0.home&&PITCHES.find(x=>x.id===g0.home),home=hp?(hp.id===p0.id?' The home pitch at '+g0.n+'.':' '+g0.n+' usually prepares '+hp.n.toLowerCase()+'.'):'';
-  const lg=store.get('sc.mode','single')==='lg'?' In the T20 League every match is played at the home side\'s city on its home pitch; this choice is for other matches.':'';
+  const md0=store.get('sc.mode','single'),tw=getT(),wh=md0==='wc'&&hostOf(tw&&tw.type==='wc'&&!tw.done?tw.host:store.get('sc.wcHost','in'));
+  const lg=md0==='lg'?' In the T20 League every match is played at the home side\'s city on its home pitch; this choice is for other matches.':wh&&wh.f?' At this World Cup the matches move round '+wh.n+' on each city\'s home pitch; this choice is for other matches.':'';
   $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big+home+lg;
   const cap=$('venueCap');if(cap){cap.textContent='';cap.append(h('b',{text:g0.n}),h('span',{text:g0.r+' m boundary'}),h('span',{text:g0.day>=1?'Day':g0.day>0?'Dusk':'Night'}),h('span',{text:p0.n+' pitch · '+p0.sub}))}
   if(view==='setup'&&step===2)drawVenuePrev();drawBackdrop();
@@ -3009,7 +3017,7 @@ function newTour(type){
   if(type==='wc'){
     const me=S.mine,others=allCountries().filter(c=>c.n!==me).sort((a,b)=>b.s-a.s).slice(0,7).map(c=>c.n);
     const sd=[me,...others].map(n=>findCountry(n)).sort((a,b)=>b.s-a.s).map(c=>c.n),A=[sd[0],sd[3],sd[4],sd[7]],B=[sd[1],sd[2],sd[5],sd[6]],ra=rrob(A),rb=rrob(B);
-    t={type,me,groups:[A,B],rounds:ra.map((m,i)=>m.map(([a,b])=>({a,b,st:'Group A'})).concat(rb[i].map(([a,b])=>({a,b,st:'Group B'})))),phase:'group'};
+    t={type,me,groups:[A,B],rounds:ra.map((m,i)=>m.map(([a,b])=>({a,b,st:'Group A'})).concat(rb[i].map(([a,b])=>({a,b,st:'Group B'})))),phase:'group',host:(hostOf(store.get('sc.wcHost','in'))||HOSTS[0]).id};
   }else{
     const teams=FRANCH.map(f=>f.n).sort(()=>Math.random()-.5);
     t={type,me:clubOf(),groups:[FRANCH.map(f=>f.n)],rounds:rrob(teams).map(m=>m.map(([a,b])=>({a,b,st:'League'}))),phase:'league'};
@@ -3071,7 +3079,10 @@ function homeOf(t,m){if(!t||t.type!=='lg'||!m)return null;if(m.st!=='League')ret
   for(let ri=0;ri<t.rounds.length;ri++){const R=t.rounds[ri];for(let i=0;i<R.length;i++){const x=R[i];if(x.st!=='League')continue;
     const ca=c[x.a]||0,cb=c[x.b]||0,hm=ca<cb?x.a:cb<ca?x.b:(ri+i)%2?x.b:x.a;if(x===m)return hm;c[hm]=(c[hm]||0)+1}}
   return m.a}
-function venueOf(t,m){const hn=homeOf(t,m),f=hn&&FRANCH.find(x=>x.n===hn),g=f&&GROUNDS.find(x=>x.id===f.g);return g?{g,p:PITCHES.find(x=>x.id===g.home)||PITCHES[0],home:hn}:null}
+function wcVenue(t,m){const H=t&&t.type==='wc'&&hostOf(t.host);if(!H||!H.f||!m)return null;
+  let id=H.f;if(m.st!=='Final'){const ri=t.rounds.findIndex(R=>R.includes(m)),i=ri<0?0:t.rounds[ri].indexOf(m);id=H.g[(Math.max(0,ri)+2*i)%H.g.length]}
+  const g=GROUNDS.find(x=>x.id===id);return g?{g,p:PITCHES.find(x=>x.id===g.home)||PITCHES[0]}:null}
+function venueOf(t,m){if(t&&t.type==='wc')return wcVenue(t,m);const hn=homeOf(t,m),f=hn&&FRANCH.find(x=>x.n===hn),g=f&&GROUNDS.find(x=>x.id===f.g);return g?{g,p:PITCHES.find(x=>x.id===g.home)||PITCHES[0],home:hn}:null}
 function tourNext(){
   const md=modeOf();if(md==='single')return null;
   let t=getT();if(!t||t.type!==md||t.done)t=newTour(md);
@@ -3117,12 +3128,16 @@ function renderHub(){
   p.append(h('h2',{text:compName(md)}));
   if(!mine||(mine.done&&false)){
     p.append(h('p',{class:'sub',text:md==='wc'?'8 nations in two groups of four. Play everyone in your group; the top two reach the semi-finals, then the final.':'8 city sides each play the others once. The top four reach the playoffs: Qualifier 1, the Eliminator, Qualifier 2 and the Final.'}));
+    if(md==='wc'){const hs=hostOf(store.get('sc.wcHost','in'))||HOSTS[0],seg=h('div',{class:'seg host'});
+      for(const x of HOSTS)seg.append(h('button',{'aria-pressed':String(hs.id===x.id),onclick:()=>{store.set('sc.wcHost',x.id);renderSummary()}},x.n,h('small',{text:x.f?(x.g.length+1)+' cities · final in '+GROUNDS.find(g=>g.id===x.f).n:'every match there'})));
+      p.append(h('h3',{class:'sub',style:'margin:4px 0',text:'Host'}),seg)}
     if(t&&!t.done)p.append(h('p',{class:'note',text:'Starting this will end your unfinished '+compName(t.type)+'.'}));
     if(tl)p.append(h('p',{class:'note',text:'Titles won: '+tl}));
     return;
   }
   const dl=(DIFFS.find(d=>d.id===mine.diff)||DIFFS[1]).label,stage=mine.done?(mine.champ===mine.me?'Champions!':'Finished'):(mine.rounds[mine.ri]&&mine.rounds[mine.ri][0].st.replace(/ \d$/,'').replace('Group A','Group stage').replace('Group B','Group stage'))||'';
-  p.append(h('p',{class:'sub',text:'Playing as '+mine.me+' · '+stage+' · '+mine.overs+(mine.overs===1?' over':' overs')+' · '+dl}));
+  const hst=mine.type==='wc'&&hostOf(mine.host);
+  p.append(h('p',{class:'sub',text:'Playing as '+mine.me+' · '+stage+' · '+mine.overs+(mine.overs===1?' over':' overs')+' · '+dl+(hst&&hst.f?' · hosted in '+hst.n:'')}));
   if(mine.done)p.append(h('div',{class:'fx'},h('small',{text:'Champions'}),badge(findCountry(mine.champ),'sm'),h('b',{text:mine.champ}),h('span',{class:'vs',text:mine.champ===mine.me?'That is you!':''})));
   else{const n=mineIn(mine,mine.rounds[mine.ri]);if(n)p.append(fxRow(mine,n,'Next match'))}
   if(mine.type==='wc')mine.groups.forEach((g,i)=>p.append(ptsTable(table(mine,g),'Group '+'AB'[i],2,mine.me)));
