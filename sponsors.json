@@ -8,10 +8,11 @@
   "rates": "",
 
   "break": {
-    "_help": "A sponsored time-out after every N overs (not after the last over). seconds = length of a paid break; houseSeconds = length of our own filler; skipAfter = show a Skip button after this many seconds (0 = no skip).",
-    "everyOvers": 5,
-    "seconds": 60,
-    "houseSeconds": 8,
+    "_help": "Breaks with a full-screen sponsor slot. One strategic time-out halfway through each innings (after over 3 of 5, 5 of 10, 10 of 20; none in 1-over games or super overs), or every N overs if everyOvers is above 0. seconds = a paid time-out, houseSeconds = our own filler, inningsSeconds = the break between the innings (0 = none). skipAfter = show a Skip button after this many seconds (0 = no skip).",
+    "everyOvers": 0,
+    "seconds": 10,
+    "houseSeconds": 10,
+    "inningsSeconds": 15,
     "skipAfter": 0
   },
 
@@ -37,7 +38,7 @@
   ],
 
   "breaks": [
-    { "name": "Your ad here", "tagline": "Sponsor the strategic time-out", "image": "ads/break-your-brand.svg", "url": "advertise.html", "house": true }
+    { "name": "Your ad here", "tagline": "Sponsor the match breaks", "image": "ads/break-your-brand.svg", "url": "advertise.html", "house": true }
   ],
 
   "match": [
