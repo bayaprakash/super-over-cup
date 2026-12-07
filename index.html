@@ -555,6 +555,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
         <div class="overlay" id="overSum" hidden></div>
         <div class="overlay" id="pauseOv" hidden><div class="card"><h2 id="pauseTitle">Paused</h2><p>The game pauses when you switch away from it.</p><div class="actions"><button class="btn primary" id="resumeBtn" type="button">Resume</button><button class="btn" id="restartBtn" type="button">Restart match</button><button class="btn" id="quitBtn" type="button">Exit match</button></div></div></div>
         <div class="overlay" id="toss" hidden></div>
+        <div class="overlay" id="drsAsk" hidden></div>
         <div class="overlay" id="intro" hidden>
           <div class="card">
             <p class="tag" id="introTag">5 overs</p>
@@ -800,7 +801,7 @@ function ecoScreen(c,x,y,w,hh,t){
 }
 let ecoSaveAt=0;
 function ecoTick(dt){
-  const b=ECO.banner;if(!b||!G||G.over||G.paused||!G.started||['tour','intro','break','adbreak','done','toss','super'].includes(G.phase))return;
+  const b=ECO.banner;if(!b||!G||G.over||G.paused||!G.started||['tour','intro','break','adbreak','done','toss','super','review','drs'].includes(G.phase))return;
   b.left=Math.max(0,b.left-dt);
   if(b.left<=0){const cp=ECO.coupons.find(k=>k.id===b.id);if(cp)cp.state='used';ECO.banner=null;ecoSave();try{buildBG()}catch(e){}return}
   if(gt-ecoSaveAt>5){ecoSaveAt=gt;ecoSave()}
@@ -1037,7 +1038,7 @@ function newMatch(opt){
   if(M.stage==='main2'||M.stage==='so2')tgt=(M.stage==='main2'&&M.order==='bat'?M.main.runs:o.runs)+1;
   G={me,op,diff:dif,overs:ov,maxBalls:ov*6,wkMax:so?2:10,runs:0,wk:0,balls:0,target:tgt,oppRuns:o.runs,oppWk:o.wk,M,
      phase:'intro',pt:0,del:null,tRel:0,shot:null,fx:null,over:false,started:false,
-     stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},ext:{wd:0,nb:0},freeHit:false,bouncers:0,thisOver:[],pop:[],parts:[],shake:0,stumps:null,
+     stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},ext:{wd:0,nb:0},freeHit:false,bouncers:0,rev:{bat:so?DRS.SO:DRS.REV,field:so?DRS.SO:DRS.REV},appeal:null,thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n).map((n,i)=>i===0&&myName()?myName():n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
   gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
@@ -1189,7 +1190,8 @@ function press(){
   if(G.paused){resumeGame();return}
   if(G.hold)return;
   if(G.phase==='tour'){endTour();return}
-  if(G.phase==='toss'||G.phase==='super')return;
+  if(G.phase==='toss'||G.phase==='super'||G.phase==='review')return;
+  if(G.phase==='drs'){const q=gt-G.drs.t0;if(q<DRS_V)G.drs.t0=gt-DRS_V;return}
   if(G.phase==='intro'){startBalls();return}
   if(G.over)return;if(G.phase==='after'&&G.rp&&!G.rp.cut&&gt-G.pt>G.rp.start+.35){G.rp.cut=1;return}
   if(G.phase==='break'){if(gt-G.pt>.5)endBreak();return}
@@ -1392,8 +1394,11 @@ function resolveBall(){
     if(tl.res==='caught'&&safe){
       sfx.hit(.2);popup('CAUGHT…',CX,255,'#93abc2',60,1.1,ev);popup('NOT OUT · '+(nb?'NO BALL':'FREE HIT'),CX,318,'#ffc83d',44,1.6,ev+.5);
       finishBall('•','r',['Caught, but not out',nb?'It was a no ball: a batter cannot be caught off one.':'Free hit: a batter cannot be caught off one.']);G.fx.after=1;
+    }else if(tl.res==='caught'&&(tl.fi===8||tl.fi===9)&&sh.j==='edge'&&Math.random()<DRS.MISS_EDGE){
+      sfx.hit(.2);popup('NOT OUT',CX,255,'#3ddc97',64,1.4,ev+.3);popup('Appeal for caught behind',CX,318,'#ffffff',34,1.4,ev+.3);G.stats.dots++;
+      finishBall('•','r',['Appeal for caught behind','Not out, says the umpire. Was there an edge?']);G.fx.after=.9;G.appeal={kind:'ct',edge:true,on:false};
     }else if(tl.res==='caught'){
-      G.wk++;batOut('c');sfx.hit(.2);setTimeout(sfx.out,ev*1000);
+      G.wk++;batOut('c');if((tl.fi===8||tl.fi===9)&&sh.j==='edge')G.appeal={kind:'ct',edge:true,on:true};sfx.hit(.2);setTimeout(sfx.out,ev*1000);
       popup('CAUGHT!',CX,255,'#ff5d5d',70,1.4,ev);popup(name,CX,318,'#ffffff',38,1.4,ev);
       finishBall('W','w',['Caught! '+name+' · '+NAMES[sh.j],tl.fi===8?'Edged, and the keeper takes it.':tl.fi===9?'Edged to slip, and taken.':tl.fi===10?'Caught and bowled!':tl.dive?'A diving catch by '+who+'!':'Taken by '+who+'.']);
       G.fx.after=1.1;G.rp=mkReplay('caught',{tl,name,where:who});umpSig('out',ev+.25);applause(.45,ev+.1);
@@ -1423,6 +1428,13 @@ function resolveBall(){
       G.stumps=[-.114,0,.114].map(x=>({x,vx:0,vz:0,vr:0,sx:0,t0})).concat([-.06,.06].map(x=>({bail:1,x,y:.72,vx:(Math.random()*2-1)*1.5,vy:2+Math.random()*1.5,vz:1+Math.random()*1.5,r:0,vr:(Math.random()*2-1)*14,t0})));
       popup('STUMPED!',CX,255,'#ff5d5d',76,1.5,.3);umpSig('out',.6);applause(.4,.5);
       finishBall('W','w',['Stumped! '+why,say(['Down the track and beaten. The keeper does the rest.','Out of the crease, and the bails are off.','Lightning work from the keeper.'])]);
+    }else if((f.k==='lbw'||f.k==='pad')&&(d.dz||0)<=.5&&!d.wide){
+      const T=track(d,f),on=Math.random()<umpLBW(T),why=sh?(sh.late?'Too late':NAMES[sh.j]):'No shot offered';
+      if(on){G.wk++;batOut('lbw');sfx.out();G.shake=.15;popup('LBW!',CX,255,'#ff5d5d',76,1.5);umpSig('out',.55);applause(.4,.2);
+        finishBall('W','w',['LBW! '+why,say(['Trapped in front.','Up goes the finger.','The umpire gives it.'])])}
+      else{G.stats.dots++;sfx.tick();popup(T.nout&&!T.near?'PADDED':'NOT OUT',CX,300,T.nout&&!T.near?'#93abc2':'#3ddc97',48,1.1);
+        finishBall('•','r',T.nout&&!T.near?['Off the pad',T.pitch==='leg'?'Pitched outside leg. Not out.':T.wk==='miss'?'Going past the stumps. Not out.':'Hit outside the line. Not out.']:['Big appeal for LBW','Not out, says the umpire.'])}
+      if(on||!T.nout||T.near)G.appeal={kind:'lbw',T,on};
     }else if(f.out){
       const lbw=f.k==='lbw',why=sh?(sh.late?'Too late':NAMES[sh.j]):'No shot offered';G.wk++;batOut(lbw?'lbw':'b');sfx.out();G.shake=lbw?.15:.5;
       popup(lbw?'LBW!':'BOWLED!',CX,255,'#ff5d5d',76,1.5);
@@ -1430,6 +1442,9 @@ function resolveBall(){
         const sp=CAM.p(0,.5,0);burst(sp.x,sp.y,18,['#f4e4b8','#ffc83d'],200)}
       G.rp=mkReplay(lbw?'lbw':'bowled',{fate:f});umpSig('out',lbw?.55:.15);applause(.4,.2);
       finishBall('W','w',[(lbw?'LBW! ':'Bowled! ')+why,lbw?say(['Trapped in front.','Plumb, in line and hitting.','Up goes the finger.']):say(['Clean bowled. The stumps are shattered.','Through the gate and into the stumps.','Beaten all ends up.'])]);
+    }else if(sh&&!sh.hit&&!sh.late&&f.k==='miss'&&Math.random()<DRS.FALSE_CT){
+      G.wk++;batOut('c');sfx.out();popup('CAUGHT BEHIND!',CX,255,'#ff5d5d',66,1.5);umpSig('out',.5);applause(.35,.2);
+      finishBall('W','w',['Given out, caught behind','The umpire heard a noise as it passed the bat.']);G.appeal={kind:'ct',edge:false,on:true};
     }else{
       G.stats.dots++;sfx.tick();popup(f.k==='pad'?'PADDED':f.missedSt?'MISSED STUMPING':sh?'MISSED':'BEATEN',CX,300,'#93abc2',f.missedSt?40:48,1);
       finishBall('•','r',[f.k==='pad'?'Off the pad':f.missedSt?'Missed stumping!':sh?'Missed it':'Left alone',f.missedSt?'Out of the crease, but the keeper fumbles it.':f.k==='pad'?say(['Going down the leg side. Not out.','Hit outside the line. Not out.']):say(['Just wide of the stumps.','The ball whistles past.','Lucky escape.'])]);
@@ -1442,7 +1457,10 @@ function resolveBall(){
 }
 /* batter stats, over summary and ratings */
 function addRuns(r){G.runs+=r;G.overRuns+=r;const b=G.bt[G.st];b.runs+=r;if(r===4)b.fours++;if(r===6)b.sixes++;if(r%2===1){const t=G.st;G.st=G.ns;G.ns=t}}
-function batOut(kind){const b=G.bt[G.st];b.out=kind;if(G.nextBat<11){G.st=G.nextBat++;G.walk={i:G.st}}}
+function batOut(kind){const b=G.bt[G.st];G.undo={st:G.st,ns:G.ns,nextBat:G.nextBat};b.out=kind;if(G.nextBat<11){G.st=G.nextBat++;G.walk={i:G.st}}}
+/* a review overturned an out: the batter comes back and the W in the over becomes a dot */
+function unOut(){const u=G.undo;if(!u)return;G.wk--;G.st=u.st;G.ns=u.ns;G.nextBat=u.nextBat;G.bt[G.st].out=null;G.walk=null;G.undo=null;const it=G.thisOver[G.thisOver.length-1];if(it&&it.c==='w'){it.t='•';it.c='r'}G.stats.dots++;renderDots();setHUD()}
+function reOut(kind){G.wk++;batOut(kind);G.walk=null;const it=G.thisOver[G.thisOver.length-1];if(it){it.t='W';it.c='w'}renderDots();setHUD()}
 const starStr=q=>{const n=clamp(Math.round(q*5),0,5);return '★'.repeat(n)+'☆'.repeat(5-n)};
 function battingTable(){
   const rows=G.bt.filter((b,i)=>b.balls>0||b.out||(!G.over&&(i===G.st||i===G.ns)));
@@ -1492,6 +1510,8 @@ function update(dt){
     case'intro':break;
     case'toss':if(G.toss&&!G.toss.done&&gt-G.toss.t0>TOSS_LEN+.5){G.toss.done=1;tossDone()}break;
     case'super':break;
+    case'review':reviewTick();break;
+    case'drs':if(gt-G.drs.t0>DRS_LEN)drsApply();break;
     case'tour':if(gt-G.pt>TOUR_LEN)endTour();break;
     case'ready':if(G.walk&&G.walk.t0==null){if(G.over||G.bt[G.walk.i].out)G.walk=null;else G.walk.t0=gt}
       if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)){G.first=false;G.walk=null;nextBall()}break;
@@ -1504,6 +1524,7 @@ function update(dt){
     case'after':{
       const wait=(G.rp?G.rp.start+(G.rp.cut?.05:G.rp.len)+.1:G.fx?G.fx.dur+(G.fx.after||.4):(G.afterDelay||.5))+(G.nbShow?1.2:0);
       if(gt-G.pt>wait){
+        if(G.appeal&&!G.appeal.done){appealStart();break}
         G.afterDelay=0;G.noCount=false;
         const e=endCheck();
         if(e){inningsEnd(e);break}
@@ -1778,7 +1799,7 @@ function replayBG(rp){
   }
   return cvs;
 }
-function rpSync(){const on=!!(G&&(G.phase==='tour'||(G.rp&&G.phase==='after'&&!G.rp.cut&&gt-G.pt>G.rp.start&&gt-G.pt<G.rp.start+G.rp.len)));const st=$('stage');if(st.classList.contains('rp')!==on)st.classList.toggle('rp',on)}
+function rpSync(){const on=!!(G&&(G.phase==='tour'||G.phase==='drs'||(G.rp&&G.phase==='after'&&!G.rp.cut&&gt-G.pt>G.rp.start&&gt-G.pt<G.rp.start+G.rp.len)));const st=$('stage');if(st.classList.contains('rp')!==on)st.classList.toggle('rp',on)}
 function drawReplay(c){
   const rp=G.rp;if(!rp||rp.cut)return;
   const q=gt-G.pt-rp.start;if(q<0||q>rp.len)return;
@@ -2162,6 +2183,116 @@ function drawTour(c){
   if(chasing())plate(3.8,TOUR_LEN-.45,'TARGET '+G.target,'Need '+G.target+' from '+G.maxBalls+' balls · '+G.op.n+' made '+G.oppRuns+'/'+G.oppWk,'#ffc83d');
   else plate(3.8,TOUR_LEN-.45,G.inn===1?G.op.n.toUpperCase()+' BOWL FIRST':G.me.n.toUpperCase()+' BAT FIRST',(G.M&&G.M.tossTxt?G.M.tossTxt:'Set a target')+' · '+plural(G.overs,'over'),'#ffc83d');
   if(q<TOUR_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.8)';c.fillText('Tap to skip',W-26,H-22)}
+  c.restore();
+}
+/* ============ DRS: the on-field umpire, reviews, and the third umpire's ball tracking and edge detection ============
+   ICC men's T20I playing conditions, Appendix D: 2 unsuccessful reviews per side per innings (1 in a super over);
+   an LBW review lost only on umpire's call is kept; 15 seconds to ask. Zones: the stumps are 22.86 cm wide and
+   71.12 cm tall plus the bails; umpire's call when the ball's centre is outside the zone but part of the ball is in it. */
+const DRS={REV:2,SO:1,T:15,ZW:.1143,ZH:.724,MISS_EDGE:.15,FALSE_CT:.05},DRS_LEN=8.4,DRS_V=6.0;
+/* ball tracking looks down the pitch from just behind the bowler's stumps */
+const CAMT=mkCam([.5,2.4,25],[0,.35,0],2100,480,300);
+/* where the ball pitched, hit the pad and would have gone on to: the truth the third umpire sees */
+function track(d,f){
+  const p=f.at||PHYS.pos(d,f.t),ts=PHYS.tAtZ(d,0),s=PHYS.pos(d,ts),r=PHYS.BR,ZW=DRS.ZW,ZH=DRS.ZH;
+  const xb=d.ub<1?d.xb:p[0],pitch=xb<-ZW?'leg':xb>ZW?'off':'in';
+  const ax=Math.abs(p[0]),impact=ax<=ZW?'in':ax<=ZW+r?'uc':'out';
+  const sx=Math.abs(s[0]),sy=s[1],wk=sx<=ZW&&sy<=ZH?'hit':sx<=ZW+r&&sy<=ZH+r?'uc':'miss';
+  const out=pitch!=='leg'&&impact==='in'&&wk==='hit',nout=pitch==='leg'||impact==='out'||wk==='miss';
+  const near=nout&&((pitch==='leg'&&xb>-ZW-.06)||(wk==='miss'&&sx<ZW+r+.06&&sy<ZH+r+.08)||(impact==='out'&&ax<ZW+r+.05));
+  return{pitch,impact,wk,out,nout,near,xb,p,s,ts,tp:f.t};
+}
+/* how likely the on-field umpire is to give it out */
+function umpLBW(T){return T.out?.88:T.nout?(T.near?.2:.03):.5}
+/* after the ball: does anyone review? The player is asked; the computer decides from what it saw */
+function appealStart(){
+  const A=G.appeal,batting=G.inn!==1,mine=batting?A.on:!A.on,side=A.on?'bat':'field',left=G.rev[side];
+  A.done=1;A.side=side;
+  // truth: 1 out, 0 not out, null too close to call (stays with the umpire)
+  const tr=A.kind==='ct'?(A.edge?1:0):A.T.out?1:A.T.nout?0:null;A.truth=tr;
+  if(left<=0){if(mine)setComm(A.on?'No reviews left':'No reviews left',A.on?'The decision stands.':'Not out stands.');return}
+  if(mine){askReview();return}
+  const p=A.on?(tr===0?.8:tr===null?.45:.12):(tr===1?.78:tr===null?.35:.05);
+  if(Math.random()<p){popup((A.on?code(G.me):code(G.op))+' REVIEW!',CX,220,'#ffc83d',56,1.4);setComm((A.on?G.me.n:G.op.n)+' ask for a review','The third umpire takes a look.');drsStart()}
+}
+function askReview(){
+  const A=G.appeal,box=$('drsAsk'),left=G.rev[A.side];box.textContent='';
+  const what=A.kind==='lbw'?'LBW':'caught behind';
+  const cnt=h('b',{class:'adb-count'}),bar=h('i');
+  box.append(h('div',{class:'card toss drs-card'},h('p',{class:'tag',text:'DRS · '+plural(left,'review')+' left'}),
+    h('h2',{text:A.on?'Given out, '+what:'Not out, '+what}),
+    h('p',{text:A.on?'Do you want the third umpire to check it? A wrong review costs one of your reviews.':'Your bowler is sure. Send it upstairs? A wrong review costs one of your reviews.'}),
+    h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>{box.hidden=true;drsStart()}},'Review'),h('button',{class:'btn',type:'button',onclick:()=>reviewSkip()},A.on&&G.inn!==1?'Walk off':'Accept')),
+    h('div',{class:'adb-foot'},h('span',{},'Time to decide',cnt)),h('div',{class:'adb-bar'},bar)));
+  G.ask={t0:gt,cnt,bar,last:-1};G.phase='review';G.pt=gt;setComm('Review?','You have '+DRS.T+' seconds');box.hidden=false;placeOverlays();
+}
+function reviewTick(){const k=G.ask;if(!k)return;const el=gt-k.t0,left=Math.max(0,Math.ceil(DRS.T-el));if(left!==k.last){k.last=left;k.cnt.textContent=' 0:'+String(left).padStart(2,'0')}k.bar.style.width=Math.min(100,el/DRS.T*100)+'%';if(el>=DRS.T)reviewSkip()}
+function reviewSkip(){$('drsAsk').hidden=true;G.ask=null;G.phase='after';G.pt=gt;G.rp=null;G.fx=null;G.afterDelay=.2}
+function drsStart(){
+  const A=G.appeal,out=A.truth==null?A.on:!!A.truth;G.ask=null;$('drsAsk').hidden=true;
+  A.res=out;A.ok=out!==A.on;A.ucKept=!A.ok&&A.kind==='lbw'&&A.truth==null;
+  if(!A.ok&&!A.ucKept)G.rev[A.side]--;
+  G.drs={t0:gt,A,bg:null};G.phase='drs';G.pt=gt;G.rp=null;G.fx=null;setComm('Third umpire','Decision review');sfx.tick();
+}
+function drsApply(){
+  const A=G.drs.A;G.drs=null;
+  if(A.ok){if(A.res)reOut(A.kind==='lbw'?'lbw':'c');else unOut();
+    setComm(A.res?'Out! The decision is overturned':'Not out! The decision is overturned',A.res?(A.kind==='lbw'?'Hitting the stumps.':'There was an edge.'):(A.kind==='lbw'?(A.T.pitch==='leg'?'Pitched outside leg.':A.T.wk==='miss'?'Missing the stumps.':'Impact outside the line.'):'No edge.'))}
+  else setComm('The decision stands',A.ucKept?'Umpire\'s call: the review is kept.':plural(G.rev[A.side],'review')+' left for '+(A.side==='bat'?code(G.me):code(G.op))+'.');
+  popup(A.res?'OUT':'NOT OUT',CX,250,A.res?'#ff5d5d':'#3ddc97',80,1.3);if(A.res&&A.ok)umpSig('out',.1);
+  G.phase='after';G.pt=gt;G.afterDelay=1.2;
+}
+/* the third umpire's screen */
+function drawDRS(c){
+  const D=G.drs;if(!D)return;const A=D.A,q=gt-D.t0,d=G.del;
+  if(!D.bg||D.bg.width!==cv.width)D.bg=replayBG({view:'pitch',cam:A.kind==='lbw'?CAMT:CAMB});
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(D.bg,0,0);c.setTransform(PX,0,0,PX,0,0);
+  c.fillStyle='rgba(5,13,24,.82)';c.fillRect(0,0,W,58);
+  c.font='700 30px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#ffc83d';c.fillText('DECISION REVIEW',24,30);
+  c.font='600 17px Barlow,system-ui,sans-serif';c.fillStyle='#b9cbe0';c.fillText((A.kind==='lbw'?'LBW':'Caught behind')+' · on-field: '+(A.on?'OUT':'NOT OUT'),230,31);
+  const step=(t,txt,ok,y)=>{if(q<t)return;c.font='600 18px Barlow,system-ui,sans-serif';c.fillStyle=ok?'#3ddc97':'#ff9f43';c.textAlign='left';c.fillText((q<t+.6?'…  ':'✓  ')+txt,24,y)};
+  step(.2,'No ball check: legal delivery',1,84);
+  if(A.kind==='lbw'){
+    // ball tracking: release to the pad (solid), then the projection on to the stumps (dashed)
+    const cam=CAMT,T=A.T,ft=T.ts,fp=T.tp/ft,u=clamp((q-1)/2.2,0,1),P=v=>PHYS.pos(d,v*ft),pt=v=>{const w=P(v);return cam.p(w[0],w[1],w[2])};
+    const ZW=DRS.ZW,lane=[cam.p(-ZW,0,0),cam.p(ZW,0,0),cam.p(ZW,0,20.12),cam.p(-ZW,0,20.12)];c.fillStyle='rgba(76,201,240,.16)';rpPoly(c,lane);c.fill();
+    c.strokeStyle='rgba(76,201,240,.55)';c.lineWidth=1.5;rpLine(c,lane[0],lane[3]);rpLine(c,lane[1],lane[2]);
+    c.strokeStyle='#f4e4b8';c.lineWidth=3;for(const x of [-ZW,0,ZW])rpLine(c,cam.p(x,0,0),cam.p(x,.711,0));c.strokeStyle='#ffc83d';rpLine(c,cam.p(-ZW,.711,0),cam.p(ZW,.711,0));
+    c.lineCap='round';const n=60;c.strokeStyle='#fff3c4';c.lineWidth=3;c.beginPath();for(let i=0;i<=n;i++){const v=Math.min(u,fp)*i/n,p=pt(v);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
+    const col=k=>k==='in'||k==='hit'||k==='off'?'#3ddc97':k==='uc'?'#ffc83d':'#ff5d5d';
+    if(d.ub<1&&u>=d.tb/ft){const m=cam.p(d.xb,0,d.zb);c.fillStyle=col(T.pitch);c.beginPath();c.ellipse(m.x,m.y,m.s*.08+4,m.s*.03+2,0,0,7);c.fill()}
+    if(u>fp){c.strokeStyle=col(T.wk);c.setLineDash([7,5]);c.beginPath();for(let i=0;i<=24;i++){const p=pt(lerp(fp,u,i/24));i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();c.setLineDash([]);
+      const ip=pt(fp);c.fillStyle=col(T.impact);c.beginPath();c.arc(ip.x,ip.y,Math.max(5,ip.s*.05),0,7);c.fill()}
+    {const b=pt(u);drawBall(c,b.x,b.y,Math.max(4,b.s*.05),cam.p(P(u)[0],0,P(u)[2]).y,1)}
+    // front-on: the wicket zone and where the ball would have passed
+    if(u>=1){const x0=W-236,y0=76,w=212,hh=212,k=230,gx=x0+w/2,gy=y0+hh-22;c.fillStyle='rgba(5,13,24,.86)';c.beginPath();c.roundRect(x0,y0,w,hh,14);c.fill();
+      c.font='700 20px Teko,Impact,sans-serif';c.textAlign='center';c.fillStyle='#93abc2';c.fillText('WICKET ZONE',gx,y0+16);
+      c.fillStyle='rgba(76,201,240,.18)';c.fillRect(gx-ZW*k,gy-DRS.ZH*k,ZW*2*k,DRS.ZH*k);c.strokeStyle='#f4e4b8';c.lineWidth=6;for(const x of [-ZW+.017,0,ZW-.017]){c.beginPath();c.moveTo(gx+x*k,gy);c.lineTo(gx+x*k,gy-.711*k);c.stroke()}
+      c.strokeStyle='#ffc83d';c.lineWidth=4;c.beginPath();c.moveTo(gx-ZW*k,gy-.711*k);c.lineTo(gx+ZW*k,gy-.711*k);c.stroke();
+      const bx=gx-T.s[0]*k,by=gy-T.s[1]*k;c.save();c.beginPath();c.rect(x0,y0+26,w,hh-26);c.clip();c.fillStyle=col(T.wk);c.globalAlpha=.9;c.beginPath();c.arc(bx,by,PHYS.BR*k,0,7);c.fill();c.restore()}
+    // the three boxes
+    const tiles=[['PITCHING',T.pitch==='in'?'IN LINE':T.pitch==='off'?'OUTSIDE OFF':'OUTSIDE LEG',col(T.pitch)],['IMPACT',T.impact==='in'?'IN LINE':T.impact==='uc'?'UMPIRE\'S CALL':'OUTSIDE',col(T.impact)],['WICKETS',T.wk==='hit'?'HITTING':T.wk==='uc'?'UMPIRE\'S CALL':'MISSING',col(T.wk)]];
+    tiles.forEach(([lab,val,cl],i)=>{const t0=3.4+i*.55;if(q<t0)return;const a=clamp((q-t0)/.25,0,1),x=W/2-330+i*225,y=H-118;
+      c.save();c.globalAlpha=a;c.fillStyle='rgba(5,13,24,.9)';c.beginPath();c.roundRect(x,y,210,76,12);c.fill();c.fillStyle=cl;c.fillRect(x,y,8,76);
+      c.textAlign='left';c.font='600 15px Barlow,system-ui,sans-serif';c.fillStyle='#93abc2';c.fillText(lab,x+20,y+20);c.font='700 30px Teko,Impact,sans-serif';c.fillStyle=cl;c.fillText(val,x+20,y+52);c.restore()});
+  }else{
+    // edge detection: the sound trace as the ball passes the bat
+    const x0=90,y0=150,w=W-180,hh=200,u=clamp((q-1)/2.4,0,1),mid=x0+w*.55;
+    c.fillStyle='rgba(5,13,24,.88)';c.beginPath();c.roundRect(x0-20,y0-46,w+40,hh+80,16);c.fill();
+    c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#93abc2';c.fillText('EDGE DETECTION',x0,y0-22);
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.beginPath();c.moveTo(x0,y0+hh/2);c.lineTo(x0+w,y0+hh/2);c.stroke();
+    c.strokeStyle='rgba(255,200,61,.8)';c.setLineDash([5,5]);c.beginPath();c.moveTo(mid,y0);c.lineTo(mid,y0+hh);c.stroke();c.setLineDash([]);
+    c.font='600 14px Barlow,system-ui,sans-serif';c.fillStyle='#ffc83d';c.textAlign='center';c.fillText('ball passes the bat',mid,y0+hh+14);
+    const rnd=rngf(11),N=220;c.strokeStyle='#4cc9f0';c.lineWidth=2;c.beginPath();
+    for(let i=0;i<=N*u;i++){const x=x0+w*i/N,dx=(x-mid)/6;let a=(rnd()*2-1)*6;if(A.edge)a+=Math.exp(-dx*dx)*(rnd()<.5?-1:1)*hh*.42*(1+.3*Math.sin(i*2.1));i?c.lineTo(x,y0+hh/2+a):c.moveTo(x,y0+hh/2+a)}c.stroke();
+    if(q>3.6){const ok=A.edge,a=clamp((q-3.6)/.25,0,1),x=W/2-105,y=H-118;c.save();c.globalAlpha=a;c.fillStyle='rgba(5,13,24,.9)';c.beginPath();c.roundRect(x,y,210,76,12);c.fill();c.fillStyle=ok?'#3ddc97':'#ff5d5d';c.fillRect(x,y,8,76);
+      c.textAlign='left';c.font='600 15px Barlow,system-ui,sans-serif';c.fillStyle='#93abc2';c.fillText('EDGE',x+20,y+20);c.font='700 30px Teko,Impact,sans-serif';c.fillStyle=ok?'#3ddc97':'#ff5d5d';c.fillText(ok?'YES':'NO',x+20,y+52);c.restore()}
+  }
+  // the verdict
+  if(q>=DRS_V){const a=clamp((q-DRS_V)/.25,0,1),col=A.res?'#ff5d5d':'#3ddc97';c.save();c.globalAlpha=a;c.fillStyle='rgba(5,13,24,.9)';c.beginPath();c.roundRect(W/2-230,H/2-90,460,150,18);c.fill();c.strokeStyle=col;c.lineWidth=3;c.stroke();
+    c.textAlign='center';c.font='700 90px Teko,Impact,sans-serif';c.fillStyle=col;c.fillText(A.res?'OUT':'NOT OUT',W/2,H/2-22);
+    c.font='600 19px Barlow,system-ui,sans-serif';c.fillStyle='#f3f7fb';c.fillText((A.ok?'Decision overturned':A.ucKept?'Umpire\'s call · review kept':'Decision stands')+' · '+(A.side==='bat'?code(G.me):code(G.op))+' reviews left: '+G.rev[A.side],W/2,H/2+38);c.restore()}
+  if(q<DRS_V){c.font='600 15px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.7)';c.fillText('Tap to see the decision',W-20,H-16)}
   c.restore();
 }
 /* ============ 3D match view. World units are metres: x across the pitch (+ = off side, screen right from behind the
@@ -2562,7 +2693,7 @@ function render(){
   for(const p of G.pop){if(gt<p.t0)continue;const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
   if(ph==='flight'&&d){c.font='600 24px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='rgba(5,13,24,.7)';const tx=d.type.label+' · '+d.kmh+' km/h';const w=c.measureText(tx).width+22;const [x0,y0]=topSlot(w);c.beginPath();c.roundRect(x0,y0,w,34,10);c.fill();c.fillStyle='#fff';c.fillText(tx,x0+11,y0+17)}
-  drawRules(c);if(ph==='toss')drawToss(c);
+  drawRules(c);if(ph==='toss')drawToss(c);if(ph==='drs')drawDRS(c);
   rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);
 }
 /* FREE HIT banner while one is on; the TV panel that shows why a ball was a no ball */
@@ -2788,7 +2919,7 @@ function renderMode(){
 function fsIcon(on){return on?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 /* Phone held upright in full screen: the field sits on top, the score and a big HIT button fill the rest, and pop-up cards cover the whole screen. */
 function portraitFS(){return $('viewMatch').classList.contains('fs')&&innerHeight>innerWidth}
-function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','toss','overSum','adBreak','pauseOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
+function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','toss','drsAsk','overSum','adBreak','pauseOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
 window.addEventListener('resize',()=>{placeOverlays();if(!$('result').hidden)placeResult()});
 new MutationObserver(()=>{placeOverlays();if(!$('result').hidden)placeResult()}).observe($('viewMatch'),{attributes:true,attributeFilter:['class']});
 /* On-screen match controls: pause and exit (the web page also keeps its full-screen button here) */
