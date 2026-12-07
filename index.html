@@ -2179,6 +2179,7 @@ function drawTour(c){
   c.save();c.globalAlpha=al;c.lineJoin='round';
   const VG=venueG(),VP=venueP();let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,VG.sky[0]);g.addColorStop(.6,VG.sky[1]);g.addColorStop(1,VG.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
   {const dx=cam.tg[0]-E[0],dz=cam.tg[2]-E[2],dl=Math.hypot(dx,dz)||1,hz=cam.p(E[0]+dx/dl*4000,0,E[2]+dz/dl*4000),hy=clamp(hz.y,-10,H);c.fillStyle=VG.far;c.fillRect(0,hy,W,H-hy)}
+  skyDeco(c,cam,VG);
   // grass: outfield and mowing rings, then the 30-yard circle, rope and pitch
   c.fillStyle=VG.out;if(tPoly(c,cam,tRing(R0,72)))c.fill();
   for(let k=10;k>=1;k--){c.fillStyle=VG.grass[k%2];if(tPoly(c,cam,tRing(RR*k/10,72)))c.fill()}
@@ -2362,12 +2363,48 @@ function groundLogos(c,cam){
     const a=phi*Math.PI/180,cx0=Math.sin(a)*RR*rad,cz0=PCZ+Math.cos(a)*RR*rad,ux=Math.cos(a),uz=-Math.sin(a),vx=Math.sin(a),vz=Math.cos(a),w=17,hh=6.8;
     texQuad(c,cam,im,[cx0-ux*w/2+vx*hh/2,0,cz0-uz*w/2+vz*hh/2],[cx0+ux*w/2+vx*hh/2,0,cz0+uz*w/2+vz*hh/2],[cx0-ux*w/2-vx*hh/2,0,cz0-uz*w/2-vz*hh/2],[cx0+ux*w/2-vx*hh/2,0,cz0+uz*w/2-vz*hh/2],8,.72)});
 }
+/* the sky over a day or dusk ground: the sun on a clear day, and hot air balloons drifting beyond the stands.
+   Each balloon has a fixed spot (azimuth, distance from the middle, height); it only bobs a little, so the baked
+   background of the batting camera and the moving cameras agree. A balloon can carry a brand on its band. */
+const BALLOONS=[[.18,330,140,0],[-.42,390,128,1],[.62,300,84,2],[2.5,350,112,3],[-1.7,310,92,4],[3.5,420,138,5]];
+const BAL_COL=[['#e5383b','#ffc83d'],['#4361ee','#ffffff'],['#3ddc97','#ffc83d'],['#ff7b9c','#ffffff'],['#a06cd5','#4cc9f0'],['#f4a261','#2a9d8f']];
+function skyDeco(c,cam,VG){
+  const E=cam.eye,t=G?gt:0;
+  if(VG.sun){const d=[-.5,.62,.6],l=Math.hypot(...d),P=[E[0]+d[0]/l*3000,E[1]+d[1]/l*3000,E[2]+d[2]/l*3000];
+    if(tDep(cam,P)>1){const p=cam.p(...P),r=Math.max(14,W*.028);c.save();c.globalCompositeOperation='lighter';
+      let g=c.createRadialGradient(p.x,p.y,r*.6,p.x,p.y,r*7);g.addColorStop(0,'rgba(255,250,225,.55)');g.addColorStop(1,'rgba(255,250,225,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r*7,0,7);c.fill();
+      c.restore();c.fillStyle='#fffbe8';c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill()}}
+  const n=VG.balloons||0;if(!n)return;
+  const L=BALLOONS.slice(0,n).map(([a,d,y,i])=>{const P=[Math.sin(a)*d+Math.sin(t*.05+i*2.1)*5,y+Math.sin(t*.45+i*1.3)*1.4,PCZ+Math.cos(a)*d];return{P,i,dd:tDep(cam,P)}}).filter(b=>b.dd>20).sort((a,b)=>b.dd-a.dd);
+  for(const b of L)balloon(c,cam,b.P,b.i,VG,t);
+}
+function balloon(c,cam,P,i,VG,t){
+  const p=cam.p(...P),r=11*p.s;if(r<2.5||p.x<-r*2||p.x>W+r*2||p.y<-r*3||p.y>H+r*2)return;
+  const B=AD&&AD.balloon(i),cols=B&&B.bg?[B.bg,shade(B.bg,.8)]:BAL_COL[i%BAL_COL.length],x=p.x,y=p.y,ty=y+r*1.28,tw=r*.27;
+  c.save();
+  // ropes and the basket
+  const by=y+r*1.62,bw=r*.3;c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=Math.max(.6,r*.025);c.beginPath();c.moveTo(x-tw,ty);c.lineTo(x-bw*.45,by);c.moveTo(x+tw,ty);c.lineTo(x+bw*.45,by);c.stroke();
+  c.fillStyle='#7a4f27';c.fillRect(x-bw/2,by,bw,r*.24);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x-bw/2,by,bw,r*.05);
+  if(VG.day<1){const f=.75+.25*Math.sin(t*9+i*3);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,ty+r*.12,1,x,ty+r*.12,r*.5*f);g.addColorStop(0,'rgba(255,190,90,.9)');g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,ty+r*.12,r*.5*f,0,7);c.fill();c.restore()}
+  // the envelope: a dome narrowing to the mouth, in vertical gores
+  c.beginPath();c.moveTo(x-tw,ty);c.bezierCurveTo(x-r*.55,y+r*.95,x-r*1.02,y+r*.35,x-r,y);c.arc(x,y,r,Math.PI,0);c.bezierCurveTo(x+r*1.02,y+r*.35,x+r*.55,y+r*.95,x+tw,ty);c.closePath();
+  c.fillStyle=cols[0];c.fill();c.save();c.clip();
+  c.fillStyle=cols[1];for(let k=-3;k<=3;k+=2){const gx=x+k*r*.29;c.beginPath();c.ellipse(gx,y+r*.2,r*.145,r*1.3,0,0,7);c.fill()}
+  // the band round the middle, with a brand when the band is big enough to read
+  const bh=r*.38,bt=y+r*.05;c.fillStyle=B?'#ffffff':'rgba(255,255,255,.85)';c.fillRect(x-r*1.1,bt,r*2.2,bh);
+  if(B&&r>9){if(B.im){const im=B.im,k=Math.min(r*1.5/im.naturalWidth,bh*.86/im.naturalHeight);c.drawImage(im,x-im.naturalWidth*k/2,bt+bh/2-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}
+    else{c.fillStyle=B.fg&&B.fg!=='#ffffff'?B.fg:'#0b1522';c.font=`700 ${Math.round(bh*.82)}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(B.t,x,bt+bh/2+1,r*1.7)}}
+  // light from the upper left, shade lower right
+  const g=c.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y+r*.2,r*1.5);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.3)');c.fillStyle=g;c.fillRect(x-r*1.2,y-r*1.1,r*2.4,r*2.5);
+  c.restore();c.restore();
+}
 /* the ground itself: outfield, mowing rings, 30-yard circle, rope, outfield logos, pitch and creases */
 function drawGround(c,cam){
   const VG=venueG(),VP=venueP(),E=cam.eye;
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,VG.sky[0]);g.addColorStop(.45,VG.sky[1]);g.addColorStop(1,VG.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
   if(VG.day<1){const R=rngf(5);for(let i=0;i<60*(1-VG.day);i++){c.fillStyle=`rgba(255,255,255,${.2+R()*.5})`;c.fillRect(R()*W,R()*H*.3,1.3,1.3)}}
   {const fx=cam.f[0],fz=cam.f[2],fl=Math.hypot(fx,fz)||1,hz=cam.p(E[0]+fx/fl*4000,0,E[2]+fz/fl*4000),hy=clamp(hz.y,-10,H);c.fillStyle=VG.far;c.fillRect(0,hy,W,H-hy)}
+  skyDeco(c,cam,VG);
   c.fillStyle=VG.out;if(tPoly(c,cam,tRing(RR*1.08,96)))c.fill();
   for(let k=10;k>=1;k--){c.fillStyle=VG.grass[k%2];if(tPoly(c,cam,tRing(RR*k/10,96)))c.fill()}
   // mowing stripes across the square
@@ -2759,9 +2796,10 @@ function drawRules(c){
    the stands and the lights; the pitch sets the bounce, the movement, the mix of deliveries and the target. ============ */
 const GROUNDS=[
  {id:'coral',n:'Coral Bay Stadium',sub:'68 m · night',r:68,speed:1,day:0,glow:1,lights:4,sky:['#040b15','#0f2d49','#1d5266'],far:'#0c2a1b',out:'#1a6e3d',grass:['#1e8449','#23954f'],stand:['#10263b','#0d2134'],upper:'#0a1828',roof:'#060f1a',six:1,tgt:1},
- {id:'harbour',n:'Harbour Oval',sub:'75 m · day',r:75,speed:.95,day:1,glow:0,lights:4,sky:['#2f7fd0','#6fb2e8','#c4e4f7'],far:'#3c7a3f',out:'#2f8a44',grass:['#3a9a4c','#45a957'],stand:['#6f7d8c','#606e7d'],upper:'#566372',roof:'#d5dee6',six:.8,tgt:1},
+ {id:'clear',n:'Clearsky Park',sub:'75 m · clear sky',r:75,speed:.95,day:1,glow:0,lights:4,sun:1,balloons:6,sky:['#0d5fd6','#3f97f2','#bfe4ff'],far:'#3f8f46',out:'#2f9a4a',grass:['#3aa552','#46b35e'],stand:['#e9eef3','#d9e1ea'],upper:'#c7d2de',roof:'#ffffff',six:.8,tgt:1},
+ {id:'harbour',n:'Harbour Oval',sub:'75 m · day',r:75,speed:.95,day:1,glow:0,lights:4,balloons:3,sky:['#2f7fd0','#6fb2e8','#c4e4f7'],far:'#3c7a3f',out:'#2f8a44',grass:['#3a9a4c','#45a957'],stand:['#6f7d8c','#606e7d'],upper:'#566372',roof:'#d5dee6',six:.8,tgt:1},
  {id:'river',n:'Riverside Park',sub:'61 m · night',r:61,speed:1.08,day:0,glow:1,lights:4,sky:['#02070d','#0b2a3a','#1b4a4f'],far:'#0b2a1c',out:'#1b7343',grass:['#1d7f47','#24904f'],stand:['#12302a','#0f2924'],upper:'#0b211d',roof:'#051310',six:1.3,tgt:.98},
- {id:'highland',n:'Highland Bowl',sub:'71 m · dusk',r:71,speed:.9,day:.5,glow:1,lights:4,sky:['#1d1640','#7a3b6e','#f08a4b'],far:'#2a4a2a',out:'#2a7a45',grass:['#2a7a45','#318650'],stand:['#2a2440','#241f38'],upper:'#1c1830',roof:'#120f20',six:.92,tgt:1}];
+ {id:'highland',n:'Highland Bowl',sub:'71 m · dusk',r:71,speed:.9,day:.5,glow:1,lights:4,balloons:3,sky:['#1d1640','#7a3b6e','#f08a4b'],far:'#2a4a2a',out:'#2a7a45',grass:['#2a7a45','#318650'],stand:['#2a2440','#241f38'],upper:'#1c1830',roof:'#120f20',six:.92,tgt:1}];
 const PITCHES=[
  {id:'flat',n:'Flat',sub:'Batting',col:['#c9a46a','#e2c28c'],mix:{},bounce:1,move:1,turn:1,win:1,tgt:1,play:'true bounce, the ball comes onto the bat.'},
  {id:'green',n:'Green',sub:'Seam',col:['#97a463','#b8c184'],mix:{fast:1.35,medium:1.35,spin:.5},bounce:1.08,move:1.7,turn:.7,win:.95,tgt:.92,play:'grass on top, the seamers get movement and carry.',grass:1},
@@ -3064,6 +3102,8 @@ const AD=(()=>{
     if(s.scroll){c.fillStyle=col(s.fg,'#ffc83d');c.beginPath();c.arc(x+1,y+hh/2,2,0,7);c.fill();c.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<hh;k+=3)c.fillRect(x,y+k,w,1)}
     return true}
   function scroll(i){const s=pick('boards',i+1,i);return s&&s.scroll?clamp(+s.scroll>0?+s.scroll:30,5,120):0}
+  // hot air balloon i+1 (day and dusk grounds): a word or a logo on the band round its middle, and its colour
+  function balloon(i){const s=pick('balloons',i+1,i);if(!s)return null;const im=img(s.logo);return{t:txt(s.text||s.name).toUpperCase().slice(0,14),im:ok(im)?im:null,bg:col(s.bg,''),fg:col(s.fg,'#0b1522')}}
   // the image for outfield logo spot i+1 (the 3D view paints it on the grass just inside the rope)
   // as a canvas: the grass is drawn in tiny stretched strips, and an SVG drawn that way would be rasterised at 1 px
   const rast=new Map();
@@ -3121,11 +3161,11 @@ const AD=(()=>{
   // the boards and grass are baked into the background: bake again when the minute hands a spot to someone else
   let sig='';
   function picks(){const all=k=>cfg&&Array.isArray(cfg[k])?cfg[k]:[],ix=(k,x)=>all(k).indexOf(x);
-    return [REG,...[0,1,2,3,4,5].map(i=>ix('boards',pick('boards',i+1,i))),...[0,1,2,3,4].map(i=>ix('ground',pick('ground',i+1,i))),ix('scoreboard',one('scoreboard'))].join(',')}
+    return [REG,...[0,1,2,3,4,5].map(i=>ix('boards',pick('boards',i+1,i))),...[0,1,2,3,4].map(i=>ix('ground',pick('ground',i+1,i))),...[0,1,2,3,4,5].map(i=>ix('balloons',pick('balloons',i+1,i))),ix('scoreboard',one('scoreboard'))].join(',')}
   function refresh(force){if(!cfg)return;const s2=picks();if(!force&&s2===sig)return;sig=s2;renderStrip();try{buildBG()}catch(e){}}
   function apply(j){
     if(!j||typeof j!=='object')return;cfg=j;sig='';
-    const srcs=[...list('boards'),...list('ground')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
+    const srcs=[...list('boards'),...list('ground'),...list('balloons')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
     Promise.all(srcs.map(v=>new Promise(res=>{const im=img(v);if(im.complete)res();else{im.addEventListener('load',res);im.addEventListener('error',res)}}))).then(()=>refresh(true));
     refresh(true);
   }
@@ -3138,7 +3178,7 @@ const AD=(()=>{
     sel.addEventListener('change',()=>{store.set('sc.adRegion',sel.value);REG=place();refresh(true)});
     return h('div',{class:'opt reg'},h('div',{},h('b',{text:'Ads for'}),h('small',{text:'Regional ads follow your country, read from this device\'s time zone. Nothing is sent anywhere.'})),sel)}
   fetch('sponsors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(apply).catch(()=>{});
-  return{board,scroll,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
+  return{board,scroll,balloon,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};
 })();
 /*ADS:END*/
