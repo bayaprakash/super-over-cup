@@ -554,6 +554,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
         <div class="rot" id="rot" hidden>Rotate your phone for a bigger view</div>
         <div class="overlay" id="overSum" hidden></div>
         <div class="overlay" id="pauseOv" hidden><div class="card"><h2 id="pauseTitle">Paused</h2><p>The game pauses when you switch away from it.</p><div class="actions"><button class="btn primary" id="resumeBtn" type="button">Resume</button><button class="btn" id="restartBtn" type="button">Restart match</button><button class="btn" id="quitBtn" type="button">Exit match</button></div></div></div>
+        <div class="overlay" id="toss" hidden></div>
         <div class="overlay" id="intro" hidden>
           <div class="card">
             <p class="tag" id="introTag">5 overs</p>
@@ -799,7 +800,7 @@ function ecoScreen(c,x,y,w,hh,t){
 }
 let ecoSaveAt=0;
 function ecoTick(dt){
-  const b=ECO.banner;if(!b||!G||G.over||G.paused||!G.started||['tour','intro','break','adbreak','done'].includes(G.phase))return;
+  const b=ECO.banner;if(!b||!G||G.over||G.paused||!G.started||['tour','intro','break','adbreak','done','toss','super'].includes(G.phase))return;
   b.left=Math.max(0,b.left-dt);
   if(b.left<=0){const cp=ECO.coupons.find(k=>k.id===b.id);if(cp)cp.state='used';ECO.banner=null;ecoSave();try{buildBG()}catch(e){}return}
   if(gt-ecoSaveAt>5){ecoSaveAt=gt;ecoSave()}
@@ -1016,32 +1017,130 @@ function makeDelivery(str){
   D.k=clamp(1.08-(str-70)/150,.85,1.15)*t.win*(D.wide?.6:1)*(G&&G.diff?G.diff.win:1)*(G&&G.pw||1)*PC.win;
   D.fate=PHYS.fate(D);D.nb=nbOf(D,Math.random()<RULES.NB);return D;
 }
-/* opt: {TF, gd, pc} carry the fixture and venue over from the bowling innings; opt.opp is the score they made, opt.bowled
-   the player's bowling figures. With no opt.opp and the full-match format, the match opens with the player bowling. */
+/* A match is a run of innings kept in G.M: the toss, then two innings ('main1', 'main2'), then super overs on a tie.
+   M.order: 'bowl' (the player bowls first), 'bat' (bats first) or 'chase' (the chase-only format, no toss).
+   opt: {TF, gd, pc} carry the fixture and venue between innings; opt.M the match so far; opt.opp the score to chase. */
+const chasing=()=>!!G&&isFinite(G.target);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function userBats(M){return M.stage==='main1'?M.order==='bat':M.stage==='main2'?M.order!=='bat':!!M.soBat}
 function newMatch(opt){
   opt=opt||{};
-  const TF=opt.TF!==undefined?opt.TF:tourNext(),me=findCountry(TF?TF.me:S.mine),op=findCountry(TF?TF.op:S.opp),ov=TF?TF.overs:S.overs;
-  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||groundOf(),pc=opt.pc||pitchOf(),bowl=!opt.opp&&fmtOf()==='full',o=opt.opp||(bowl?{runs:0,wk:0}:oppScore(ov,op.s,dif.tgt*gd.tgt*pc.tgt*ENG_TGT));RR=gd.r;
-  G={me,op,diff:dif,overs:ov,maxBalls:ov*6,runs:0,wk:0,balls:0,target:o.runs+1,oppRuns:o.runs,oppWk:o.wk,
+  const TF=opt.TF!==undefined?opt.TF:tourNext(),me=findCountry(TF?TF.me:S.mine),op=findCountry(TF?TF.op:S.opp),ov0=TF?TF.overs:S.overs;
+  const dif=DIFFS.find(d=>d.id===(TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||groundOf(),pc=opt.pc||pitchOf();RR=gd.r;
+  let M=opt.M||null;const toss=!M&&fmtOf()==='full';
+  if(!M)M=toss?{stage:'toss'}:{order:'chase',stage:'main2',so:[]};
+  const so=M.stage==='so1'||M.stage==='so2',ov=so?1:ov0,bat=M.stage==='toss'||userBats(M);
+  let o={runs:0,wk:0},tgt=Infinity;
+  if(M.stage==='main2'&&M.order==='chase')o=opt.opp||oppScore(ov,op.s,dif.tgt*gd.tgt*pc.tgt*ENG_TGT);
+  else if(M.stage==='main2'&&M.order==='bowl')o=opt.opp;
+  else if(M.stage==='so2')o=M.soFirst;
+  if(M.stage==='main2'||M.stage==='so2')tgt=(M.stage==='main2'&&M.order==='bat'?M.main.runs:o.runs)+1;
+  G={me,op,diff:dif,overs:ov,maxBalls:ov*6,wkMax:so?2:10,runs:0,wk:0,balls:0,target:tgt,oppRuns:o.runs,oppWk:o.wk,M,
      phase:'intro',pt:0,del:null,tRel:0,shot:null,fx:null,over:false,started:false,
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},ext:{wd:0,nb:0},freeHit:false,bouncers:0,thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n).map((n,i)=>i===0&&myName()?myName():n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
   gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
-  $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;if(AD)AD.hide();
+  $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;$('toss').hidden=true;if(AD)AD.hide();
   G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introNote').textContent='Swing with Space, a click or a tap. Hit as the ball reaches the bat. Too early or too late and you can get out.';
-  G.phase='intro';G.hold=null;$('intro').hidden=false;$('introTour').hidden=!tourOK()||!!opt.opp;
-  $('introTag').textContent=ov+(ov===1?' over':' overs')+' · '+dif.label+' · '+gd.n;
-  $('introTitle').textContent=opt.opp?'Your turn to bat':me.n+' to bat';
-  $('introText').textContent=(opt.bowled?'You bowled '+figStr(opt.bowled)+'. ':'')+op.n+' scored '+o.runs+'/'+o.wk+'. You need '+G.target+' to win from '+G.maxBalls+' balls. '+pc.n+' pitch: '+pc.play;
-  setHUD();setComm(TF?TF.comp+' · '+TF.label:'Get ready','Target '+G.target+' from '+G.maxBalls+' balls',true);renderDots();
+  G.phase='intro';G.hold=null;$('intro').hidden=false;$('introTour').hidden=!tourOK()||!(M.stage==='main1'||(M.order==='chase'&&M.stage==='main2'));
+  $('introTag').textContent=(so?'Super over'+(M.so.length>0?' '+(M.so.length+1):'')+' · 6 balls, 2 wickets':plural(ov,'over'))+' · '+dif.label+' · '+gd.n;
+  const tl=M.tossTxt?M.tossTxt+'. ':'';
+  if(M.stage==='main2'&&M.order!=='bat'){
+    $('introTitle').textContent=opt.opp?'Your turn to bat':me.n+' to bat';
+    $('introText').textContent=(opt.bowled?'You bowled '+figStr(opt.bowled)+'. ':'')+op.n+' scored '+o.runs+'/'+o.wk+'. You need '+G.target+' to win from '+G.maxBalls+' balls. '+pc.n+' pitch: '+pc.play;
+  }else if(M.stage==='main1'&&bat){
+    $('introTitle').textContent=me.n+' to bat';
+    $('introText').textContent=tl+'Set a target in '+plural(ov,'over')+', then bowl to defend it. '+pc.n+' pitch: '+pc.play;
+  }else if(so&&bat){
+    $('introTitle').textContent='Super over: you bat';
+    $('introText').textContent='Scores are level. One over, two wickets. '+(chasing()?op.n+' made '+o.runs+'/'+o.wk+': you need '+G.target+' from 6 balls.':'Set the target for '+op.n+'.');
+  }
+  setHUD();setComm(TF?TF.comp+' · '+TF.label:'Get ready',chasing()?'Target '+G.target+' from '+G.maxBalls+' balls':so?'Super over':'Batting first',true);renderDots();
   $('hudBadge').replaceWith(Object.assign(badge(me,'lg'),{id:'hudBadge'}));
   $('hudTeam').textContent=me.n;
   $('bugBadge').replaceWith(Object.assign(badge(me,'sm'),{id:'bugBadge'}));
   placeResult();updateBar();
-  if(bowl)setupBowl();
+  if(M.stage==='toss')tossOpen();
+  else if(!bat)setupBowl();
   show('match');
   if(!raf){lastTs=performance.now();raf=requestAnimationFrame(frame)}
+}
+/* ============ the toss: the player calls, the coin spins, the winner picks bat or bowl ============ */
+const TOSS_LEN=2.3;
+function tossOpen(){
+  G.phase='toss';$('intro').hidden=true;$('hitBtn').hidden=true;$('aim').hidden=true;$('foot').hidden=true;
+  const box=$('toss');box.textContent='';
+  const call=c=>{ac();G.toss={call:c,res:Math.random()<.5?'H':'T',t0:gt};box.hidden=true;setComm('The toss','Called '+(c==='H'?'heads':'tails'))};
+  box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:(G.tour?G.tour.comp+' · '+G.tour.label:plural(G.overs,'over'))+' · '+G.gd.n}),
+    h('h2',{text:'The toss'}),h('p',{text:G.me.n+' v '+G.op.n+'. Your captain calls. Win it and you choose: bat first or bowl first.'}),
+    h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>call('H')},'Heads'),h('button',{class:'btn primary',type:'button',onclick:()=>call('T')},'Tails'))));
+  setComm('The toss','Call heads or tails',true);box.hidden=false;placeOverlays();
+}
+function tossDone(){
+  const T=G.toss,won=T.call===T.res,box=$('toss');box.textContent='';sfx.tick();
+  const go=order=>{const M={order,stage:'main1',so:[],tossTxt:(won?'You':G.op.n)+' won the toss and chose to '+((order==='bat')===won?'bat':'bowl')+' first'};
+    newMatch({TF:G.tour,gd:G.gd,pc:G.pc,M})};
+  const face=(T.res==='H'?'Heads':'Tails');
+  if(won){
+    box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'It is '+face.toLowerCase()}),h('h2',{text:'You won the toss'}),h('p',{text:'Bat first and set a target, or bowl first and chase. '+G.pc.n+' pitch: '+G.pc.play}),
+      h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>go('bat')},'Bat first'),h('button',{class:'btn primary',type:'button',onclick:()=>go('bowl')},'Bowl first'))));
+    setComm(face+'! You won the toss','Bat or bowl?');
+  }else{
+    // the computer chases more often, and nearly always on a turning pitch late in the day
+    const cpuBat=Math.random()<(G.pc.id==='dusty'?.25:.4);
+    box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'It is '+face.toLowerCase()}),h('h2',{text:G.op.n+' won the toss'}),h('p',{text:G.op.n+' chose to '+(cpuBat?'bat':'bowl')+' first. You '+(cpuBat?'bowl first, then chase.':'bat first, then defend your total.')}),
+      h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>go(cpuBat?'bowl':'bat')},'Play'))));
+    setComm(G.op.n+' won the toss','They chose to '+(cpuBat?'bat':'bowl'));
+  }
+  box.hidden=false;placeOverlays();
+}
+/* the coin: up, spinning end over end, down on the face that won */
+function drawToss(c){
+  const T=G.toss;if(!T)return;const p=clamp((gt-T.t0)/TOSS_LEN,0,1),e=1-Math.pow(1-p,2.4),turns=6*Math.PI*2+(T.res==='T'?Math.PI:0),a=e*turns;
+  const x=W/2,y=H*.62-Math.sin(Math.PI*Math.min(1,p*1.05))*120,r=60,sy=Math.cos(a),ft=sy>=0;
+  c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,H*.62+r*.9,r*(.6+.4*(1-Math.sin(Math.PI*p))),r*.18,0,0,7);c.fill();
+  c.translate(x,y);
+  c.fillStyle='#8a6a1c';c.beginPath();c.ellipse(0,6*Math.sign(sy||1),r,Math.max(3,Math.abs(sy)*r),0,0,7);c.fill();
+  const gr=c.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#ffe27a');gr.addColorStop(.5,'#ffc83d');gr.addColorStop(1,'#c58b12');
+  c.fillStyle=gr;c.beginPath();c.ellipse(0,0,r,Math.max(2,Math.abs(sy)*r),0,0,7);c.fill();c.strokeStyle='#8a6a1c';c.lineWidth=4;c.stroke();
+  if(Math.abs(sy)>.25){c.scale(1,Math.abs(sy));c.fillStyle='#7a5a12';c.font='700 78px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ft?'H':'T',0,6)}
+  c.restore();
+  if(p>=1){c.save();c.font='700 46px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const tx=T.res==='H'?'HEADS':'TAILS';c.strokeText(tx,x,H*.62-r-34);c.fillStyle='#ffc83d';c.fillText(tx,x,H*.62-r-34);c.restore()}
+}
+/* one innings is over: start the next, a super over, or the result */
+function inningsEnd(e){
+  const M=G.M,B={runs:G.runs,wk:G.wk,balls:G.balls},base={TF:G.tour,gd:G.gd,pc:G.pc,M};
+  if(M.stage==='main1'){
+    M.stage='main2';
+    if(M.order==='bat'){M.main=G;newMatch(base)}else newMatch(Object.assign(base,{opp:{runs:B.runs,wk:B.wk},bowled:B}));
+    return;
+  }
+  if(M.stage==='main2'){
+    let main=G;
+    if(M.order==='bat'){main=M.main;main.oppRuns=B.runs;main.oppWk=B.wk;main.bowled=B;main.target=B.runs+1;main.defLeft=G.maxBalls-G.balls}
+    M.main=main;
+    if(main.runs===main.oppRuns){superStart();return}
+    G=main;finishMatch(e);return;
+  }
+  // super overs: the first innings sets a target, the second chases it
+  const me=userBats(M);
+  if(M.stage==='so1'){M.soFirst=B;M.soFirstMe=me;M.stage='so2';M.soBat=!me;newMatch(base);return}
+  const first=M.soFirst,mine=me?B:first,theirs=me?first:B;M.so.push({me:mine,op:theirs});
+  if(mine.runs===theirs.runs){superStart();return}
+  M.soWin=mine.runs>theirs.runs;G=M.main;finishMatch(e);
+}
+/* tied: a super over. The side that batted second bats first; in each one after, the side that batted second in the last. */
+function superStart(){
+  const M=G.M,n=M.so.length;
+  const firstMe=n===0?(M.order!=='bat'):!M.soFirstMe;
+  M.stage='so1';M.soBat=firstMe;M.soFirst=null;
+  const box=$('overSum');box.textContent='';
+  const last=n?M.so[n-1]:null;
+  box.append(h('div',{class:'card ov'},h('p',{class:'tag',text:n?'Super over '+n+' tied':'Scores level'}),h('h2',{text:n?'Another super over':'Super over!'}),
+    h('p',{text:(n?'Both sides made '+last.me.runs+' in the super over. ':'The match is tied at '+M.main.runs+'. ')+'One over each, two wickets. '+(firstMe?'You bat first.':G.op.n+' bat first: you bowl.')}),
+    h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>{$('overSum').hidden=true;newMatch({TF:G.tour,gd:G.gd,pc:G.pc,M})}},'Play the super over'))));
+  G.phase='super';G.pt=gt;setComm(n?'Super over tied!':'Match tied!','Super over: one over each, two wickets');box.hidden=false;placeOverlays();applause(.8,0);
 }
 const oversText=b=>Math.floor(b/6)+'.'+(b%6);
 function setHUD(){
@@ -1052,7 +1151,8 @@ function setHUD(){
   $('hudNeed').textContent=need>0?need+' off '+left:'Won';
   $('hudRR').textContent=G.balls?(G.runs*6/G.balls).toFixed(2):'0.00';
   $('hudRRR').textContent=need>0&&left>0?(need*6/left).toFixed(2):'–';
-  if(G.inn===1){$('hudTarget').textContent='–';$('hudNeed').textContent='You bowl';$('hudRRR').textContent='–'}
+  if(!chasing()){$('hudTarget').textContent='–';$('hudNeed').textContent=G.inn===1?'You bowl':'Set a target';$('hudRRR').textContent='–'}
+  else if(G.inn===1)$('hudNeed').textContent=need>0?'They need '+need:'Reached';
   updateBar();
 }
 function setComm(head,sub,keep){$('commHead').textContent=head;$('commSub').textContent=sub||'';$('barComm').textContent=head+(sub?' · '+sub:'')}
@@ -1060,16 +1160,17 @@ function updateBar(){
   if(!G||!G.bt)return;
   const st=G.bt[G.st],ns=G.bt[G.ns],need=G.target-G.runs,left=G.maxBalls-G.balls;
   $('bugTeam').textContent=code(G.me);$('bugScore').textContent=G.runs+'/'+G.wk;$('bugOvers').textContent=oversText(G.balls)+' / '+G.overs+' ov';
-  $('bugSub').textContent=shortName(G.roster[st.n-1])+'*  '+(G.inn===1?code(G.op)+' bowling':need>0?'Need '+need+' off '+left+' balls':'Target reached');
+  $('bugSub').textContent=shortName(G.roster[st.n-1])+'*  '+(!chasing()?(G.inn===1?code(G.op)+' bowling':'Batting first'):need>0?'Need '+need+' off '+left+' balls':'Target reached');
   const bat=$('barBat');bat.textContent='';
   for(const [b,on,i] of [[st,true,G.st],[ns,false,G.ns]]){const L=batLook(i),pt=portrait(L,G.me.k,jerseyTrim(G.me.t),L.head==='cap'?'cap':'helmet',96),im=h('img',{class:'av',alt:'',src:pt.toDataURL()});
     bat.append(h('span',{class:'bt'+(on?' on':'')},im,h('b',{text:shortName(G.roster[b.n-1])+(on?'*':'')}),' '+b.runs+' ('+b.balls+')'))}
   const ov=$('barOver');ov.textContent='';ov.append(h('small',{text:'This over'}));
   for(const it of G.thisOver.slice(-8))ov.append(h('span',{class:'dot '+it.c,text:it.t}));
   const rates=$('barRates');rates.textContent='';
-  rates.append(h('span',{},'CRR ',h('b',{text:G.balls?(G.runs*6/G.balls).toFixed(2):'0.00'})),G.inn===1?h('span',{},'Projected ',h('b',{text:G.balls?Math.round(G.runs/G.balls*G.maxBalls):'–'})):h('span',{},'RRR ',h('b',{text:need>0&&left>0?(need*6/left).toFixed(2):'–'})));
+  rates.append(h('span',{},'CRR ',h('b',{text:G.balls?(G.runs*6/G.balls).toFixed(2):'0.00'})),!chasing()?h('span',{},'Projected ',h('b',{text:G.balls?Math.round(G.runs/G.balls*G.maxBalls):'–'})):h('span',{},'RRR ',h('b',{text:need>0&&left>0?(need*6/left).toFixed(2):'–'})));
   const opp=$('barOpp');opp.textContent='';
-  if(G.inn===1){opp.append(h('span',{},h('b',{text:code(G.op)}),' bowling'),h('span',{},'Your figures ',h('b',{text:G.wk+'/'+G.runs})));return}
+  if(G.inn===1){opp.append(h('span',{},h('b',{text:code(G.op)}),chasing()?' defend '+(G.target-1):' bowling'),h('span',{},'Your figures ',h('b',{text:G.wk+'/'+G.runs})));return}
+  if(!chasing()){opp.append(h('span',{},h('b',{text:code(G.me)}),' batting first'));return}
   opp.append(h('span',{},h('b',{text:code(G.op)}),' '+G.oppRuns+'/'+G.oppWk),h('span',{},'Target ',h('b',{text:G.target})));
 }
 function renderDots(){
@@ -1087,6 +1188,7 @@ function press(){
   if(G.paused){resumeGame();return}
   if(G.hold)return;
   if(G.phase==='tour'){endTour();return}
+  if(G.phase==='toss'||G.phase==='super')return;
   if(G.phase==='intro'){startBalls();return}
   if(G.over)return;if(G.phase==='after'&&G.rp&&!G.rp.cut&&gt-G.pt>G.rp.start+.35){G.rp.cut=1;return}
   if(G.phase==='break'){if(gt-G.pt>.5)endBreak();return}
@@ -1126,12 +1228,13 @@ function setupBowl(){
   const me=G.me,op=G.op,mn=myName(),R=rosterFor(me.n).map((n,i)=>i===0&&mn?mn:n);
   // the batting side wears G.me's kit and the fielding side G.op's, so the two swap for this innings
   G.inn=1;G.me=op;G.op=me;G.roster=rosterFor(op.n);G.myL=null;G.opRoster=R.slice(1,11).concat([R[0]]);if(mn)LOOKS[mn]=myLook();
-  G.target=Infinity;G.pw=1;G.dir=null;G.bw={type:'fast',line:1,len:1,last:[]};G.bm=null;
+  G.pw=1;G.dir=null;G.bw={type:'fast',line:1,len:1,last:[]};G.bm=null;const M=G.M,so=M.stage==='so1'||M.stage==='so2',tgt=chasing();
   $('aim').hidden=true;$('foot').hidden=true;$('hitBtn').textContent='BOWL';$('introNote').textContent='Bowl with Space, a click or a tap. Keys 1 to 6 pick the delivery, the arrows the line and length.';
-  $('introTitle').textContent=me.n+' to bowl';
-  $('introText').textContent='Bowl '+G.overs+(G.overs===1?' over':' overs')+' at '+op.n+'. Pick the delivery, line and length, tap Bowl to start the meter and tap again in the green. Then you chase what they make. '+G.pc.n+' pitch: '+G.pc.play;
+  $('introTitle').textContent=so?'Super over: you bowl':tgt?'Defend '+(G.target-1):me.n+' to bowl';
+  const how=' Pick the delivery, line and length, tap Bowl to start the meter and tap again in the green.';
+  $('introText').textContent=so?(tgt?op.n+' need '+G.target+' from 6 balls with two wickets.':'One over at '+op.n+': they have two wickets.')+how:tgt?'You made '+M.main.runs+'/'+M.main.wk+'. '+op.n+' need '+G.target+' from '+G.maxBalls+' balls.'+how:(M.tossTxt?M.tossTxt+'. ':'')+'Bowl '+plural(G.overs,'over')+' at '+op.n+'.'+how+' Then you chase what they make. '+G.pc.n+' pitch: '+G.pc.play;
   $('hudBadge').replaceWith(Object.assign(badge(op,'lg'),{id:'hudBadge'}));$('hudTeam').textContent=op.n;$('bugBadge').replaceWith(Object.assign(badge(op,'sm'),{id:'bugBadge'}));
-  setComm(G.tour?G.tour.comp+' · '+G.tour.label:'You bowl first','Bowl '+G.overs+(G.overs===1?' over':' overs')+', then chase',true);
+  setComm(G.tour?G.tour.comp+' · '+G.tour.label:so?'Super over':tgt?'Defend '+(G.target-1):'You bowl first',tgt?op.n+' need '+G.target+' from '+G.maxBalls+' balls':'Bowl '+plural(G.overs,'over')+', then chase',true);
   renderBowl();setHUD();
 }
 function renderBowl(){
@@ -1203,10 +1306,6 @@ function drawMeter(c){
   const nx=x0+u*w;c.fillStyle='#fff';c.strokeStyle='rgba(5,13,24,.9)';c.lineWidth=3;c.beginPath();c.moveTo(nx,y-6);c.lineTo(nx-8,y-16);c.lineTo(nx+8,y-16);c.closePath();c.fill();c.stroke();c.fillRect(nx-2,y-4,4,hh+8);
   c.restore();
 }
-function endBowl(e){
-  const B={runs:G.runs,wk:G.wk,balls:G.balls};
-  newMatch({TF:G.tour,gd:G.gd,pc:G.pc,opp:{runs:B.runs,wk:B.wk},bowled:B});
-}
 /* Footwork: one step per ball, taken before the ball gets close. Down the track meets the ball earlier and further
    from the stumps; back in the crease gives a little more time. The right step for the ball widens the timing window
    and adds power; the wrong one does the opposite. */
@@ -1254,7 +1353,7 @@ function finishBall(label,cls,sub){
 function endCheck(){
   const need=G.target-G.runs;
   if(need<=0)return 'won';
-  if(G.wk>=10)return 'allout';
+  if(G.wk>=(G.wkMax||10))return 'allout';
   if(G.balls>=G.maxBalls)return 'overs';
   return null;
 }
@@ -1355,14 +1454,14 @@ function battingTable(){
   return h('div',{class:'bts-wrap'},h('table',{class:'bts'},h('thead',{},head),tb));
 }
 function showOverSummary(o){
-  const need=G.target-G.runs,left=G.maxBalls-G.balls,crr=(G.runs*6/G.balls).toFixed(2),rrr=need>0&&left>0?(need*6/left).toFixed(2):'–';
+  const need=G.target-G.runs,left=G.maxBalls-G.balls,crr=(G.runs*6/G.balls).toFixed(2),rrr=chasing()&&need>0&&left>0?(need*6/left).toFixed(2):'–';
   const fig=(v,l)=>h('div',{},h('b',{text:v}),h('small',{text:l}));
   const dots=h('div',{class:'dots',style:'justify-content:center'});for(const it of G.thisOver)dots.append(h('span',{class:'dot '+it.c,text:it.t}));
   const box=$('overSum');box.textContent='';
   box.append(h('div',{class:'card ov'},
     h('p',{class:'tag',text:'End of over '+o+' of '+G.overs}),
     h('h2',{text:G.overRuns+(G.overRuns===1?' run':' runs')}),dots,
-    G.inn===1?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,code(G.me)+' score'),fig(crr,'Run rate'),fig(oversText(G.balls),'Overs bowled'),fig(G.wk+'/'+G.runs,'Your figures')):
+    G.inn===1?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,code(G.me)+' score'),fig(crr,'Run rate'),chasing()?fig(rrr,'They need'):fig(oversText(G.balls),'Overs bowled'),fig(G.wk+'/'+G.runs,'Your figures')):!chasing()?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(G.balls?Math.round(G.runs/G.balls*G.maxBalls):'–','Projected'),fig(starStr(G.overQ/6),'Over rating')):
     h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(rrr,'Required'),fig(starStr(G.overQ/6),'Over rating')),
     battingTable(),
     h('p',{class:'note',text:'Tap, click or press Space to continue.'}),
@@ -1372,13 +1471,13 @@ function showOverSummary(o){
 function startBreak(){
   G.phase='break';G.pt=gt;
   const o=G.balls/6;
-  setComm('End of over '+o,G.inn===1?code(G.me)+' '+G.runs+'/'+G.wk+' · '+(G.maxBalls-G.balls)+' balls left':G.runs+'/'+G.wk+' · need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls));
+  setComm('End of over '+o,(G.inn===1?code(G.me)+' ':'')+G.runs+'/'+G.wk+' · '+(chasing()?'need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls):(G.maxBalls-G.balls)+' balls left'));
   {const t=G.st;G.st=G.ns;G.ns=t}
   showOverSummary(o);
   G.overRuns=0;G.overQ=0;G.overBalls=0;G.bouncers=0;G.thisOver=[];renderDots();updateBar();if(G.inn===1)renderBowl();
 }
 function endBreak(){if(!G||G.phase!=='break'||G.hold)return;$('overSum').hidden=true;countdown(()=>{G.phase='ready';G.pt=gt})}
-function placeResult(){const box=$('result'),st=$('stage');placeOverlays();if($('viewMatch').classList.contains('fs')){(portraitFS()?$('viewMatch'):st).append(box);box.className='overlay'+(G&&G.over&&G.runs>=G.target?' win':'')}else{st.after(box);box.className=''}}
+function placeResult(){const box=$('result'),st=$('stage');placeOverlays();if($('viewMatch').classList.contains('fs')){(portraitFS()?$('viewMatch'):st).append(box);box.className='overlay'+(G&&G.over&&G.won?' win':'')}else{st.after(box);box.className=''}}
 function update(dt){
   const t=gt-G.tRel;
   G.pop=G.pop.filter(p=>gt-p.t0<p.dur);
@@ -1390,6 +1489,8 @@ function update(dt){
   if(G.inn===1)bowlVis();
   switch(G.phase){
     case'intro':break;
+    case'toss':if(G.toss&&!G.toss.done&&gt-G.toss.t0>TOSS_LEN+.5){G.toss.done=1;tossDone()}break;
+    case'super':break;
     case'tour':if(gt-G.pt>TOUR_LEN)endTour();break;
     case'ready':if(G.walk&&G.walk.t0==null){if(G.over||G.bt[G.walk.i].out)G.walk=null;else G.walk.t0=gt}
       if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)){G.first=false;G.walk=null;nextBall()}break;
@@ -1404,7 +1505,7 @@ function update(dt){
       if(gt-G.pt>wait){
         G.afterDelay=0;G.noCount=false;
         const e=endCheck();
-        if(e){if(G.inn===1)endBowl(e);else finishMatch(e);break}
+        if(e){inningsEnd(e);break}
         if(G.overBalls>=6){if(AD&&AD.due())AD.start();else startBreak()}
         else{G.phase='ready';G.pt=gt;if(G.freeHit){umpSig('fh',.1);setComm('Free hit!',G.inn===1?'They cannot be out bowled, caught, LBW or stumped':'You cannot be out bowled, caught, LBW or stumped')}if(G.inn===1)renderBowl()}
         G.nbShow=null;
@@ -1416,12 +1517,14 @@ function update(dt){
 }
 function finishMatch(e){
   G.over=true;G.phase='done';$('hitBtn').hidden=true;$('aim').hidden=true;$('foot').hidden=true;$('pauseBtn').hidden=true;
-  const win=G.runs>=G.target,tie=G.runs===G.oppRuns,TR=G.tour?tourResult(win,tie):null;
-  const ballsLeft=G.maxBalls-G.balls;
-  let head=TR&&TR.champ?'Champions!':win?'Congratulations!':tie?'Match tied':'You lose',line;
-  if(win)line='You won by '+(10-G.wk)+(10-G.wk===1?' wicket':' wickets')+(ballsLeft?' with '+ballsLeft+' balls left':'');
+  const M=G.M||{},so=M.soWin!=null,bf=M.order==='bat';
+  const win=so?M.soWin:G.runs>=G.target,tie=!so&&G.runs===G.oppRuns,TR=G.tour?tourResult(win,tie):null;G.won=win;
+  const ballsLeft=bf?0:G.maxBalls-G.balls;
+  let head=TR&&TR.champ?'Champions!':win?(so?'Super over win!':'Congratulations!'):tie?'Match tied':'You lose',line;
+  if(so){const L=M.so[M.so.length-1];line=(win?'Won':'Lost')+' the super over'+(M.so.length>1?' (the '+['','','second','third','fourth','fifth'][Math.min(5,M.so.length)]+' one)':'')+': '+L.me.runs+'/'+L.me.wk+' v '+L.op.runs+'/'+L.op.wk}
+  else if(win)line=bf?'You won by '+plural(G.runs-G.oppRuns,'run'):'You won by '+plural(10-G.wk,'wicket')+(ballsLeft?' with '+ballsLeft+' balls left':'');
   else if(tie)line='Scores level. Nobody wins this one.';
-  else line='Lost by '+(G.oppRuns-G.runs)+(G.oppRuns-G.runs===1?' run':' runs')+(G.wk>=10?' (all out)':'');
+  else line=bf?'Lost by '+plural(10-G.oppWk,'wicket')+(G.defLeft?' with '+G.defLeft+' balls left':''):'Lost by '+plural(G.oppRuns-G.runs,'run')+(G.wk>=10?' (all out)':'');
   // records
   const save=G.diff.save,bestBefore=REC.best[G.overs]||0,isBest=save&&G.runs>bestBefore;
   if(save){
@@ -1436,7 +1539,7 @@ function finishMatch(e){
   box.append(h('div',{class:'card'},
     h('h2',{class:win?'':'lose',text:head}),
     h('p',{style:'color:var(--ink);font-weight:600',text:line}),TR?h('p',{class:'tour-line',text:TR.text}):null,win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,rewardBlock(RW,TR&&TR.eco),
-    h('p',{text:G.op.n+' scored '+G.oppRuns+'/'+G.oppWk+'. You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs.'+(G.bowled?' You bowled '+figStr(G.bowled)+'.':'')}),
+    h('p',{text:(bf?'You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs. '+G.op.n+' replied with '+G.oppRuns+'/'+G.oppWk+'.':G.op.n+' scored '+G.oppRuns+'/'+G.oppWk+'. You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs.')+(G.bowled?' You bowled '+figStr(G.bowled)+'.':'')}),
     isBest&&G.runs>0?h('p',{},h('span',{class:'tag',text:'New personal best for '+G.overs+(G.overs===1?' over':' overs')})):null,!win?quotesBlock(tie?1:2):null,
     h('div',{class:'figs'},h('div',{},h('b',{text:G.runs}),h('small',{text:'Runs'})),h('div',{},h('b',{text:G.stats.fours}),h('small',{text:'Fours'})),h('div',{},h('b',{text:G.stats.sixes}),h('small',{text:'Sixes'})),h('div',{},h('b',{text:sr}),h('small',{text:'Strike rate'}))),
     battingTable(),
@@ -2018,7 +2121,7 @@ function paintScreen(c,x,y,w,h,t){
     c.fillStyle='#ffc83d';c.fillText(sc,x+w*.06+cw,y+h*.33);
     c.textAlign='right';c.fillStyle='#93abc2';c.font=`600 ${h*.24}px Teko,Impact,sans-serif`;c.fillText(oversText(G.balls)+' / '+G.overs+' OV',x+w*.94,y+h*.3);
     c.textAlign='left';c.fillStyle='#4cc9f0';c.font=`600 ${h*.25}px Teko,Impact,sans-serif`;
-    const need=Math.max(0,G.target-G.runs),left=G.maxBalls-G.balls;c.fillText(G.over?'MATCH OVER':G.inn===1?code(G.op)+' BOWLING · '+left+(left===1?' BALL LEFT':' BALLS LEFT'):need?'NEED '+need+' OFF '+left+(left===1?' BALL':' BALLS'):'TARGET REACHED',x+w*.06,y+h*.74);
+    const need=Math.max(0,G.target-G.runs),left=G.maxBalls-G.balls;c.fillText(G.over?'MATCH OVER':!chasing()?(G.inn===1?code(G.op)+' BOWLING · ':code(G.me)+' BATTING · ')+left+(left===1?' BALL LEFT':' BALLS LEFT'):need?'NEED '+need+' OFF '+left+(left===1?' BALL':' BALLS'):'TARGET REACHED',x+w*.06,y+h*.74);
   }
   c.strokeStyle='#1d3a55';c.lineWidth=Math.max(2,h*.04);c.strokeRect(x,y,w,h);c.restore();
 }
@@ -2055,7 +2158,8 @@ function drawTour(c){
     c.textAlign='left';c.font='700 50px Teko,Impact,sans-serif';c.fillStyle='#fff';c.fillText(title,92,y+32);
     c.font='600 24px Barlow,system-ui,sans-serif';c.fillStyle='#b9cbe0';c.fillText(sub,94,y+66);c.restore()};
   plate(.5,3.5,G.me.n.toUpperCase()+'  v  '+G.op.n.toUpperCase(),(G.tour?G.tour.comp+' · '+G.tour.label:VG.n)+' · '+VP.n+' pitch · '+G.overs+(G.overs===1?' over':' overs'),G.me.t||'#ffc83d');
-  plate(3.8,TOUR_LEN-.45,'TARGET '+G.target,'Need '+G.target+' from '+G.maxBalls+' balls · '+G.op.n+' made '+G.oppRuns+'/'+G.oppWk,'#ffc83d');
+  if(chasing())plate(3.8,TOUR_LEN-.45,'TARGET '+G.target,'Need '+G.target+' from '+G.maxBalls+' balls · '+G.op.n+' made '+G.oppRuns+'/'+G.oppWk,'#ffc83d');
+  else plate(3.8,TOUR_LEN-.45,G.inn===1?G.op.n.toUpperCase()+' BOWL FIRST':G.me.n.toUpperCase()+' BAT FIRST',(G.M&&G.M.tossTxt?G.M.tossTxt:'Set a target')+' · '+plural(G.overs,'over'),'#ffc83d');
   if(q<TOUR_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.8)';c.fillText('Tap to skip',W-26,H-22)}
   c.restore();
 }
@@ -2457,7 +2561,7 @@ function render(){
   for(const p of G.pop){if(gt<p.t0)continue;const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
   if(ph==='flight'&&d){c.font='600 24px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='rgba(5,13,24,.7)';const tx=d.type.label+' · '+d.kmh+' km/h';const w=c.measureText(tx).width+22;const [x0,y0]=topSlot(w);c.beginPath();c.roundRect(x0,y0,w,34,10);c.fill();c.fillStyle='#fff';c.fillText(tx,x0+11,y0+17)}
-  drawRules(c);
+  drawRules(c);if(ph==='toss')drawToss(c);
   rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);
 }
 /* FREE HIT banner while one is on; the TV panel that shows why a ball was a no ball */
@@ -2683,7 +2787,7 @@ function renderMode(){
 function fsIcon(on){return on?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 /* Phone held upright in full screen: the field sits on top, the score and a big HIT button fill the rest, and pop-up cards cover the whole screen. */
 function portraitFS(){return $('viewMatch').classList.contains('fs')&&innerHeight>innerWidth}
-function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','overSum','adBreak','pauseOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
+function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','toss','overSum','adBreak','pauseOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
 window.addEventListener('resize',()=>{placeOverlays();if(!$('result').hidden)placeResult()});
 new MutationObserver(()=>{placeOverlays();if(!$('result').hidden)placeResult()}).observe($('viewMatch'),{attributes:true,attributeFilter:['class']});
 /* On-screen match controls: pause and exit (the web page also keeps its full-screen button here) */
@@ -2830,7 +2934,7 @@ const AD=(()=>{
       h('div',{class:'adb-top'},h('span',{class:'tag',text:'Strategic time-out · '+ovs+(ovs===1?' over':' overs')}),h('span',{class:'adb-lab',text:house?'Your ad here':'Sponsored'})),
       link(s,[im,ph].filter(Boolean),'adb-media'),
       h('p',{class:'adb-name'},h('b',{text:txt(s.name)}),s.tagline?h('span',{text:' · '+txt(s.tagline)}):null),
-      h('p',{class:'adb-score',text:G.runs+'/'+G.wk+' after '+ovs+(ovs===1?' over':' overs')+(G.inn===1?' · '+(G.maxBalls-G.balls)+' balls left':' · need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls)+' balls')}),
+      h('p',{class:'adb-score',text:G.runs+'/'+G.wk+' after '+ovs+(ovs===1?' over':' overs')+(!(G&&isFinite(G.target))?' · '+(G.maxBalls-G.balls)+' balls left':' · need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls)+' balls')}),
       h('div',{class:'adb-foot'},h('span',{},'Play resumes in',cnt),skip,h('button',{class:'btn',type:'button',onclick:e=>{e.stopPropagation();openPause('Paused','Take a break. Your match is waiting.')}},'Pause'))
       ,h('div',{class:'adb-bar'},bar)));
     cur={dur,t0:gt,skip:house?0:Math.max(0,+B.skipAfter||0),last:-1,cnt,bar,skipEl:skip};
