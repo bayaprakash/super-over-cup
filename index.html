@@ -3064,9 +3064,13 @@ function advance(t){
     nextStage(t);
   }
 }
-/* T20 League venues: league rounds alternate home and away (the round robin lists the same side first every time);
-   in the playoffs the higher seed, listed first, hosts. The match is at the home side's city on its home pitch. */
-function homeOf(t,m){if(!t||t.type!=='lg'||!m)return null;if(m.st!=='League')return m.a;const ri=t.rounds.findIndex(R=>R.includes(m)),i=ri<0?0:t.rounds[ri].indexOf(m);return(ri+i)%2?m.b:m.a}
+/* T20 League venues. League games: going round by round through the saved fixtures, the side with fewer home games so far
+   hosts (ties alternate), which gives every side 3 or 4 of its 7 at home. Playoffs: the higher seed, listed first, hosts.
+   The match is at the home side's city on its home pitch. */
+function homeOf(t,m){if(!t||t.type!=='lg'||!m)return null;if(m.st!=='League')return m.a;const c={};
+  for(let ri=0;ri<t.rounds.length;ri++){const R=t.rounds[ri];for(let i=0;i<R.length;i++){const x=R[i];if(x.st!=='League')continue;
+    const ca=c[x.a]||0,cb=c[x.b]||0,hm=ca<cb?x.a:cb<ca?x.b:(ri+i)%2?x.b:x.a;if(x===m)return hm;c[hm]=(c[hm]||0)+1}}
+  return m.a}
 function venueOf(t,m){const hn=homeOf(t,m),f=hn&&FRANCH.find(x=>x.n===hn),g=f&&GROUNDS.find(x=>x.id===f.g);return g?{g,p:PITCHES.find(x=>x.id===g.home)||PITCHES[0],home:hn}:null}
 function tourNext(){
   const md=modeOf();if(md==='single')return null;
