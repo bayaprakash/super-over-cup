@@ -2548,9 +2548,16 @@ function body3(c,cam,o){
   // name and number on the back, when we see it
   if(o.back&&sc0>34){const toE=[cam.eye[0]-bx,cam.eye[2]-bz],fd=sy*toE[0]+cy*toE[1];if(fd<-.25*Math.hypot(...toE)){const m=P(W3(0,(hipY+shY)/2+.06,-.12)),u=sc0;
     c.save();c.textAlign='center';c.textBaseline='middle';c.fillStyle=o.trim||'#fff';c.font=`700 ${Math.round(u*.2)}px Teko,Impact,sans-serif`;c.fillText(String(o.back[1]),m.x,m.y+u*.05);c.font=`600 ${Math.round(u*.085)}px Teko,Impact,sans-serif`;c.fillText(o.back[0],m.x,m.y-u*.13);c.restore()}}
+  const mine=!!(AD&&G&&G.me&&G.op&&o.kit===(G.inn===1?G.op.k:G.me.k));
+  // the chest logo, when we see the front of the shirt
+  if(mine&&sc0>30){const B=AD.chest(),toE=[cam.eye[0]-bx,cam.eye[2]-bz],te=Math.hypot(...toE)||1,fd=(sy*toE[0]+cy*toE[1])/te;
+    if(B&&fd>.3){const m=P(W3(0,shY-.15,lean*.5+.13)),u=sc0;c.save();c.translate(m.x,m.y);c.scale(fd,1);badgeArt(c,B,u*.3,u*.085,o.trim);c.restore()}}
   drawLeg(front);
   if(o.bat){const g=o.bat.grip?W3(...o.bat.grip):hR,d=o.bat.dir,h1=[g[0]+d[0]*.26,g[1]+d[1]*.26,g[2]+d[2]*.26],t=[g[0]+d[0]*.86,g[1]+d[1]*.86,g[2]+d[2]*.86];
-    seg(g,h1,'#8c5a2b',lw(.04));seg(h1,t,o.blade||'#f0d49a',lw(.11));seg(h1,t,o.edge||'#b98a4a',Math.max(.8,lw(.015)),false)}
+    seg(g,h1,'#8c5a2b',lw(.04));seg(h1,t,o.blade||'#f0d49a',lw(.11));seg(h1,t,o.edge||'#b98a4a',Math.max(.8,lw(.015)),false);
+    // the bat maker's sticker down the face of the blade
+    if(mine){const A=P(h1),T=P(t),len=Math.hypot(T.x-A.x,T.y-A.y),B=len>46?AD.bat():null;
+      if(B){c.save();c.translate(A.x+(T.x-A.x)*.42,A.y+(T.y-A.y)*.42);let an=Math.atan2(T.y-A.y,T.x-A.x);if(Math.cos(an)<0)an+=Math.PI;c.rotate(an);badgeArt(c,B,len*.5,lw(.1)*.85,'#0b1522');c.restore()}}}
   drawArm(front);
   // neck and head; the face turns to where the head looks
   seg(neck,W3(0,shY+.1,lean*.6+.03),sk,lw(.09),false);
@@ -2559,6 +2566,10 @@ function body3(c,cam,o){
     const gear=o.helmet?'helmet':o.cap?'cap':'',hcol=o.hcol||(o.helmet?(L.hcol&&L.hcol!=='team'?L.hcol:(o.trim||kit)):kit);
     drawHead(c,H0.x,H0.y,r,L,Math.atan2(ss,cc),gear,hcol)}
 }
+/* a brand mark centred on the origin in a w by h box: its picture, or its word in the given colour */
+function badgeArt(c,B,w,h,ink){
+  if(B.im){const im=B.im,k=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k);return}
+  c.fillStyle=B.fg||ink||'#ffffff';c.font=`700 ${Math.max(6,Math.round(h))}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(B.t,0,h*.06,w)}
 /* a head-and-shoulders picture of a player for the scoreboard */
 const PORTS={};
 function portrait(L,kit,trim,gear,px){
@@ -3102,6 +3113,9 @@ const AD=(()=>{
     if(s.scroll){c.fillStyle=col(s.fg,'#ffc83d');c.beginPath();c.arc(x+1,y+hh/2,2,0,7);c.fill();c.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<hh;k+=3)c.fillRect(x,y+k,w,1)}
     return true}
   function scroll(i){const s=pick('boards',i+1,i);return s&&s.scroll?clamp(+s.scroll>0?+s.scroll:30,5,120):0}
+  // the player's team: a logo across the chest of the shirt, and a sticker on the bat
+  const mark=k=>{const s=one(k);if(!s)return null;const im=img(s.logo);return{t:txt(s.text||s.name).toUpperCase().slice(0,14),im:ok(im)?im:null,fg:col(s.fg,'')}};
+  const chest=()=>mark('jersey'),bat=()=>mark('bat');
   // hot air balloon i+1 (day and dusk grounds): a word or a logo on the band round its middle, and its colour
   function balloon(i){const s=pick('balloons',i+1,i);if(!s)return null;const im=img(s.logo);return{t:txt(s.text||s.name).toUpperCase().slice(0,14),im:ok(im)?im:null,bg:col(s.bg,''),fg:col(s.fg,'#0b1522')}}
   // the image for outfield logo spot i+1 (the 3D view paints it on the grass just inside the rope)
@@ -3165,7 +3179,7 @@ const AD=(()=>{
   function refresh(force){if(!cfg)return;const s2=picks();if(!force&&s2===sig)return;sig=s2;renderStrip();try{buildBG()}catch(e){}}
   function apply(j){
     if(!j||typeof j!=='object')return;cfg=j;sig='';
-    const srcs=[...list('boards'),...list('ground'),...list('balloons')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
+    const srcs=[...list('boards'),...list('ground'),...list('balloons'),...list('jersey'),...list('bat')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
     Promise.all(srcs.map(v=>new Promise(res=>{const im=img(v);if(im.complete)res();else{im.addEventListener('load',res);im.addEventListener('error',res)}}))).then(()=>refresh(true));
     refresh(true);
   }
@@ -3178,7 +3192,7 @@ const AD=(()=>{
     sel.addEventListener('change',()=>{store.set('sc.adRegion',sel.value);REG=place();refresh(true)});
     return h('div',{class:'opt reg'},h('div',{},h('b',{text:'Ads for'}),h('small',{text:'Regional ads follow your country, read from this device\'s time zone. Nothing is sent anywhere.'})),sel)}
   fetch('sponsors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(apply).catch(()=>{});
-  return{board,scroll,balloon,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
+  return{board,scroll,balloon,chest,bat,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};
 })();
 /*ADS:END*/
