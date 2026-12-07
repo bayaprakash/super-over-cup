@@ -1008,7 +1008,7 @@ const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas');
 let PX=1;
 function resizeCanvas(){
   const r=$('stage').getBoundingClientRect();if(!r.width)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1),px=r.width*dpr/W,w=Math.round(W*px),hh=Math.round(H*px);
+  const dpr=Math.min(r.width<900?3:2,window.devicePixelRatio||1),px=r.width*dpr/W,w=Math.round(W*px),hh=Math.round(H*px);
   // setting the canvas size wipes it: skip when nothing changed, and draw again at once so the next paint is never blank
   if(w===cv.width&&hh===cv.height&&bg.width===w)return;PX=px;
   cv.width=w;cv.height=hh;bg.width=w;bg.height=hh;buildBG();
@@ -1759,6 +1759,7 @@ function finishMatch(e){
     battingTable(),
     h('div',{class:'actions'},
       h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},TR?(TR.done?'New '+G.tour.comp:'Next match'):'Play again'),
+      h('button',{class:'btn',onclick:()=>leaveMatch()},'Home'),
       h('button',{class:'btn',onclick:()=>{G=null;show('setup');setStep(1);renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
       h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard'),TR&&TR.champ?h('button',{class:'btn',onclick:()=>startCeremony()},'Watch the ceremony again'):null),
     status));
@@ -1773,11 +1774,16 @@ function finishMatch(e){
 }
 
 /* ============ drawing the frame ============ */
-function drawBall(c,x,y,r,gnd,trail){
-  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,gnd,r*1.1,r*.42,0,0,7);c.fill();
-  const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r*1.1);g.addColorStop(0,'#ff8c8f');g.addColorStop(.55,'#e5383b');g.addColorStop(1,'#8a1519');
+/* the ball: a shadow that shrinks and fades as it rises (so its height reads), a soft glow and a white rim that lift it
+   off the pitch, the grass and the crowd, and a seam that turns as it spins (rot, in radians) */
+function drawBall(c,x,y,r,gnd,trail,rot){
+  const up=clamp((gnd-y)/(r*28),0,1);c.fillStyle=`rgba(0,0,0,${(.42-up*.27).toFixed(3)})`;c.beginPath();c.ellipse(x,gnd,r*(1.15-up*.4),r*(.45-up*.15),0,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.arc(x,y,r*1.75,0,7);c.fill();
+  const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r*1.1);g.addColorStop(0,'#ff9a9c');g.addColorStop(.55,'#ee2f33');g.addColorStop(1,'#9a161b');
   c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
-  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=Math.max(1,r*.18);c.beginPath();c.arc(x,y,r*.75,-.5,.9);c.stroke();
+  const rw=Math.max(1,r*.2);c.lineWidth=rw;c.strokeStyle='rgba(255,255,255,.92)';c.stroke();
+  c.lineWidth=Math.max(.8,r*.08);c.strokeStyle='rgba(20,6,8,.55)';c.beginPath();c.arc(x,y,r+rw*.5+c.lineWidth*.5,0,7);c.stroke();
+  const a=rot||0;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=Math.max(1,r*.16);c.beginPath();c.ellipse(x,y,r*.72,r*.72*Math.abs(Math.cos(a))+.3,a*.35,0,7);c.stroke();
 }
 function easeOut(t){return 1-Math.pow(1-t,2.2)}
 function frame(ts){
@@ -2840,8 +2846,8 @@ function body3(c,cam,o){
   const hands=o.hands||[[-.22,hipY-.08,.12],[.22,hipY-.08,.12]],run2=run!=null?Math.sin(run):0;
   const hL=run!=null&&!o.hands?W3(-.24,1.02,-run2*.34):W3(...hands[0]),hR=run!=null&&!o.hands?W3(.24,1.02,run2*.34):W3(...hands[1]);
   const elb=(s,h,sd)=>{const m=[(s[0]+h[0])/2,(s[1]+h[1])/2-.06,(s[2]+h[2])/2];return[m[0]+sd*.05*cy,m[1],m[2]-sd*.05*sy]};
-  const P=v=>cam.p(v[0],v[1],v[2]),pHip=P(hip),sc0=pHip.s,lw=k=>Math.max(1,k*sc0),edge=k=>Math.max(1.2,k*sc0*.22);
-  const OUT='rgba(4,10,18,.55)';
+  const P=v=>cam.p(v[0],v[1],v[2]),pHip=P(hip),sc0=pHip.s,lw=k=>Math.max(1.4,k*sc0),edge=k=>Math.max(1.6,k*sc0*.3);
+  const OUT='rgba(4,10,18,.82)';
   const seg=(a,b,col,w,ol)=>{const A=P(a),B=P(b);if(ol!==false){c.strokeStyle=OUT;c.lineWidth=w+edge(.06);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke()}c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke()};
   const limb=(a,m,b,col,w,col2)=>{const A=P(a),M=P(m),B=P(b);c.strokeStyle=OUT;c.lineWidth=w+edge(.06);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(M.x,M.y);c.lineTo(B.x,B.y);c.stroke();
     c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(M.x,M.y);if(!col2)c.lineTo(B.x,B.y);c.stroke();if(col2){c.strokeStyle=col2;c.lineWidth=w*.86;c.beginPath();c.moveTo(M.x,M.y);c.lineTo(B.x,B.y);c.stroke()}};
@@ -3007,9 +3013,20 @@ function fieldMove(o,i,F0,fx){
 }
 /* the ball and its shadow */
 function ballSprite(c,cam,p,trail){
-  if(tDep(cam,p)<.6)return;const b=cam.p(...p),g=cam.p(p[0],0,p[2]),r=Math.max(2.6,BALL_R*b.s*1.7);
+  if(tDep(cam,p)<.6)return;const b=cam.p(...p),g=cam.p(p[0],0,p[2]),r=Math.max(3.4,BALL_R*b.s*1.9);
   if(trail)for(let i=0;i<trail.length;i++){const q=trail[i];if(tDep(cam,q)<.6)continue;const tq=cam.p(...q);c.fillStyle=`rgba(255,${120+i*20},${120+i*20},${.08+i*.04})`;c.beginPath();c.arc(tq.x,tq.y,r*(.6+i*.1),0,7);c.fill()}
-  drawBall(c,b.x,b.y,r,g.y,1);
+  drawBall(c,b.x,b.y,r,g.y,1,gt*22);
+}
+/* physics you can see, drawn from the same flight the game scores with (nothing here changes it): a puff of dust where
+   the ball pitches, and sparks off the bat at contact, bigger the better the timing */
+const FX_DONE=new WeakSet();
+function fxHits(c,cam,d,t){
+  if(!d||!G.parts)return;
+  if(d.ub<1&&t>=d.tb&&t<d.tb+.15&&!FX_DONE.has(d)){FX_DONE.add(d);const m=PHYS.bounceAt(d);if(tDep(cam,m)>1){const p=cam.p(...m),k=clamp(p.s/40,.4,2.2);
+    for(let i=0;i<12;i++){const a=Math.PI+Math.random()*Math.PI,v=(25+Math.random()*55)*k;G.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,t0:gt,life:.45+Math.random()*.3,c:i%2?'rgba(196,160,110,.75)':'rgba(150,115,70,.65)',s:(1.5+Math.random()*2)*k,fw:1,g:60})}}}
+  const sh=G.shot;if(sh&&sh.hit&&sh.tL!=null&&t>=sh.tL&&t<sh.tL+.15&&!FX_DONE.has(sh)){FX_DONE.add(sh);const q=ball3(d,sh.tL);if(tDep(cam,q)>1){const p=cam.p(...q),pw=({perfect:1,good:.75,edge:.4,mis:.25})[sh.j]||.4;
+    G.parts.push({x:p.x,y:p.y,vx:0,vy:0,t0:gt,life:.09,c:'rgba(255,250,220,.85)',s:4+6*pw,fl:1});
+    for(let i=0;i<Math.round(6+12*pw);i++){const a=Math.random()*6.283,v=(90+Math.random()*200)*pw;G.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:gt,life:.2+Math.random()*.25,c:i%3?'#fff3c4':'#ffc83d',s:1.4+Math.random()*1.6,fw:1,g:300})}}}
 }
 /* the camera after the shot: it rises behind the batter and turns to follow the ball */
 function followCam(){
@@ -3028,21 +3045,23 @@ function buildBG(){
   drawGround(c,CAM);drawStadium(c,CAM,null,boardTex,0,1);if(CAMK==='bat')stumps3(c,CAM,20.12);
 }
 /* Practice and Normal: a ring that closes on the point where bat meets ball, green when it is time to swing */
+/* the timing ring: a small fixed ring where the ball meets the bat and a thin ring closing in on it. Kept light so the
+   ball itself stays the thing to watch (it is drawn again on top); the words show only when it is time, or too late. */
 function drawGuide(c,d,t){
   const P=ball3(d,d.TC||d.TP);if(tDep(CAM,P)<1)return;const hp=CAM.p(...P),hx=hp.x,hy=hp.y,dd=t-d.TA,j=judge(dd,d.k);
   const good=j==='perfect'||j==='good',col=good?'#3ddc97':j==='edge'?'#ffc83d':(j==='mis'||j==='late')?'#ff5d5d':'#ffffff';
-  const R0=34,r=R0+clamp(-dd,0,1)*150;
-  c.save();c.lineJoin='round';
-  if(good){c.fillStyle='rgba(61,220,151,.3)';c.beginPath();c.arc(hx,hy,R0,0,7);c.fill()}
-  c.lineWidth=10;c.strokeStyle='rgba(5,13,24,.75)';c.beginPath();c.arc(hx,hy,R0,0,7);c.stroke();
-  c.lineWidth=5;c.strokeStyle='#ffffff';c.beginPath();c.arc(hx,hy,R0,0,7);c.stroke();
-  for(let i=0;i<4;i++){const a=i*Math.PI/2;c.lineWidth=5;c.strokeStyle='rgba(5,13,24,.75)';c.beginPath();c.moveTo(hx+Math.cos(a)*(R0-8),hy+Math.sin(a)*(R0-8));c.lineTo(hx+Math.cos(a)*(R0+9),hy+Math.sin(a)*(R0+9));c.stroke();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke()}
-  c.lineWidth=13;c.strokeStyle='rgba(5,13,24,.7)';c.beginPath();c.arc(hx,hy,r,0,7);c.stroke();
-  c.lineWidth=8;c.strokeStyle=col;c.beginPath();c.arc(hx,hy,r,0,7);c.stroke();
-  const tx=good?'HIT NOW!':dd<0?'GET READY':'TOO LATE';
-  c.font='700 40px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  const w=c.measureText(tx).width+30,py=hy-R0-32,px=hx+90;c.fillStyle='rgba(5,13,24,.82)';c.beginPath();c.roundRect(px-w/2,py-21,w,42,12);c.fill();c.lineWidth=3;c.strokeStyle=col;c.stroke();
-  c.fillStyle=col;c.fillText(tx,px,py+1);c.restore();
+  const R0=20,r=R0+clamp(-dd,0,1)*70,a=clamp(1.4-clamp(-dd,0,1)*1.1,.35,1);
+  c.save();c.globalAlpha=a;
+  if(good){c.fillStyle='rgba(61,220,151,.22)';c.beginPath();c.arc(hx,hy,R0,0,7);c.fill()}
+  c.lineWidth=5;c.strokeStyle='rgba(5,13,24,.45)';c.beginPath();c.arc(hx,hy,R0,0,7);c.stroke();
+  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(hx,hy,R0,0,7);c.stroke();
+  if(r>R0+1){c.lineWidth=6;c.strokeStyle='rgba(5,13,24,.4)';c.beginPath();c.arc(hx,hy,r,0,7);c.stroke();
+    c.lineWidth=3;c.strokeStyle=col;c.beginPath();c.arc(hx,hy,r,0,7);c.stroke()}
+  if(good||dd>0){const tx=good?'HIT NOW!':'TOO LATE';c.globalAlpha=1;
+    c.font='700 30px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    const w=c.measureText(tx).width+24,py=hy-R0-28,px=hx+96;c.fillStyle='rgba(5,13,24,.78)';c.beginPath();c.roundRect(px-w/2,py-17,w,34,10);c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();
+    c.fillStyle=col;c.fillText(tx,px,py+1)}
+  c.restore();
 }
 /* the chosen shot direction as a fan on the grass */
 function aimWedge(c,cam){
@@ -3076,10 +3095,11 @@ function render(){
   const drawSt=()=>{stumps3(c,cam,0,G.stumps);stDone=true},drawBl=()=>{if(ballP)ballSprite(c,cam,ballP,trail);blDone=true};
   let s2D=cam===CAM&&CAMK==='bowl'?dist([0,0,20.12]):-1;const drawS2=()=>{if(s2D>=0)stumps3(c,cam,20.12);s2D=-1};
   if(d&&d.ub<1&&ph!=='intro'&&ph!=='ready'&&ph!=='runup'&&t>=d.tb){const m=PHYS.bounceAt(d);if(tDep(cam,m)>1){const p=cam.p(...m);c.fillStyle='rgba(60,40,15,.45)';c.beginPath();c.ellipse(p.x,p.y,Math.max(2,.09*p.s),Math.max(1,.035*p.s),0,0,7);c.fill()}}
+  fxHits(c,cam,d,t);
   for(const o of people){if(!stDone&&stD>o.dd)drawSt();if(!blDone&&blD>o.dd)drawBl();if(s2D>o.dd)drawS2();body3(c,cam,o)}
   if(!stDone)drawSt();if(!blDone)drawBl();drawS2();
   umpLabel(c,cam);if(walk){c.setTransform(PX,0,0,PX,0,0);walkPlate(c)}
-  if(d&&ph==='flight'&&G.diff&&G.diff.id!=='hard'&&!G.shot&&G.inn!==1)drawGuide(c,d,t);
+  if(d&&ph==='flight'&&G.diff&&G.diff.id!=='hard'&&!G.shot&&G.inn!==1&&store.get('sc.ring','on')!=='off'){drawGuide(c,d,t);if(ballP)ballSprite(c,cam,ballP,null)}
   if(G.inn===1&&G.bm&&ph==='ready')drawMeter(c);
   c.setTransform(PX,0,0,PX,0,0);
   if(G.xf!=null){const a=1-(gt-G.xf)/.4;if(a>0&&XF.width===cv.width){c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=a*a;c.drawImage(XF,0,0);c.restore()}else G.xf=null}
@@ -3733,6 +3753,7 @@ function renderHome(){
 const SETTINGS=[
   ['sc.replays','Replays','Ball-tracker replays of sixes, fours, catches and wickets',[[true,'On'],[false,'Off']],true],
   ['sc.shake','Camera shake','The screen shakes on sixes and wickets',[[true,'On'],[false,'Off']],true],
+  ['sc.ring','Timing ring','On Practice and Normal, a ring shows when to swing. Off leaves just the ball',[['on','On'],['off','Off']],'on'],
   ['sc.bcam','Bowling camera','When you bowl, watch from behind the bowler or behind the batter',[['bowler','Bowler'],['batter','Batter']],'bowler'],
   ['sc.baim','Bowling aim','Drag on the pitch to where the ball should land, or pick line and length with buttons',[['drag','Drag'],['buttons','Buttons']],'drag']];
 function renderSettings(){
