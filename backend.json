@@ -1,0 +1,5 @@
+{
+  "_help": "The score server (Supabase). Leave blank to keep the game offline. url: https://<project-ref>.supabase.co  publishableKey: the project's publishable (anon) key, which is safe to publish. See docs/BACKEND.md.",
+  "url": "",
+  "publishableKey": ""
+}

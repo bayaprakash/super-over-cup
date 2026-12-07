@@ -688,7 +688,7 @@ function renderProfile(){
       h('div',{class:'me-line'},
         h('div',{},h('div',{class:'who',text:S.me.nick}),h('div',{class:'meta',text:maskEmail(S.me.email)+' · '+REC.matches+' matches · '+REC.wins+' wins · best '+(Math.max(0,...OVERS.map(o=>REC.best[o]||0)))})),
         h('button',{class:'chip-btn',style:'margin-left:auto',onclick:()=>{S.me=null;store.set('sc.me',null);loadRec();renderProfile();renderEcoStrip()}},'Switch player')),
-      h('p',{class:'note',text:DB&&UID?'Records follow your email and sync to the shared leaderboard.':'Records are saved on this device under your email. The shared leaderboard needs a signed-in view.'}));
+      h('p',{class:'note',text:NET&&NET.on?'Your nickname, country and matches go to the score server, which checks each match and ranks you. Your email stays on this device.':DB&&UID?'Records follow your email and sync to the shared leaderboard.':'Records are saved on this device under your email. The shared leaderboard needs a signed-in view.'}));
   }else{
     const email=h('input',{type:'email',id:'pEmail',autocomplete:'email',placeholder:'you@example.com'});
     const nick=h('input',{type:'text',id:'pNick',maxlength:'16',placeholder:'Nickname for the leaderboard',autocomplete:'nickname'});
@@ -1063,6 +1063,13 @@ function newMatch(opt){
   $('hudTeam').textContent=me.n;
   $('bugBadge').replaceWith(Object.assign(badge(me,'sm'),{id:'bugBadge'}));
   placeResult();updateBar();
+  if(M.stage!=='toss'){
+    // the match's innings in order (the server checks the ball log against them); the chase-only format starts with
+    // the computer's simulated score
+    M.inns=M.inns||[];M.log=M.log||[];
+    if(!M.inns.length){M.t0=performance.now();if(M.order==='chase')M.inns.push({bat:false,sim:true,runs:o.runs,wk:o.wk,balls:ov*6,overs:ov,wkMax:10});if(NET)NET.ticket(M)}
+    M.inns.push({bat,runs:0,wk:0,balls:0,overs:ov,wkMax:G.wkMax});G.ii=M.inns.length-1;
+  }
   if(M.stage==='toss')tossOpen();
   else if(!bat)setupBowl();
   show('match');
@@ -1113,6 +1120,7 @@ function drawToss(c){
 /* one innings is over: start the next, a super over, or the result */
 function inningsEnd(e){
   const M=G.M,B={runs:G.runs,wk:G.wk,balls:G.balls},base={TF:G.tour,gd:G.gd,pc:G.pc,M};
+  if(M.inns&&M.inns[G.ii])Object.assign(M.inns[G.ii],B);
   if(M.stage==='main1'&&!M.brk&&AD&&AD.innDue()){M.brk=1;AD.start(()=>inningsEnd(e));return}
   if(M.stage==='main1'){
     M.stage='main2';
@@ -1346,8 +1354,14 @@ function drawCount(c){
   c.globalAlpha=1;c.font='600 26px Barlow,system-ui,sans-serif';c.fillStyle='rgba(255,255,255,.85)';c.fillText(G.balls?'Next ball coming up':'Get ready to bat',W/2,H/2+120);c.restore();
 }
 function nextBall(D){
-  G.del=D||makeDelivery(G.op.s);G.del.fh=!!G.freeHit;if(G.del.type.id==='bouncer')G.bouncers=(G.bouncers||0)+1;G.shot=null;G.fx=null;G.rp=null;G.sig=null;G.stumps=null;G.lastBounceMark=null;G.bat={a:.35,start:-9,miss:false};G.flash='';
+  G.del=D||makeDelivery(G.op.s);G.del.fh=!!G.freeHit;G.b0={r:G.runs,w:G.wk};if(G.del.type.id==='bouncer')G.bouncers=(G.bouncers||0)+1;G.shot=null;G.fx=null;G.rp=null;G.sig=null;G.stumps=null;G.lastBounceMark=null;G.bat={a:.35,start:-9,miss:false};G.flash='';
   G.phase='runup';G.pt=gt;footSync();
+}
+/* one line per ball: [ms, innings, legal, runs off the bat, extra, wicket, timing (batting) or meter error (bowling), 'nb'/'wd'] */
+function logBall(){
+  const M=G.M,d=G.del;if(!M||!M.log||!d||!G.b0||G.lg===d)return;G.lg=d;
+  const legal=G.noCount?0:1,ext=legal?0:1,sh=G.shot,gr=G.inn===1?Math.round((d.err||0)*100):sh&&sh.hit?sh.j[0]:'x';
+  M.log.push([Math.round(performance.now()-(M.t0||0)),G.ii,legal,G.runs-G.b0.r-ext,ext,G.wk-G.b0.w,gr,d.nb?'nb':legal?'':'wd']);
 }
 function finishBall(label,cls,sub){
   G.thisOver.push({t:label,c:cls});renderDots();setHUD();
@@ -1526,6 +1540,7 @@ function update(dt){
       const wait=(G.rp?G.rp.start+(G.rp.cut?.05:G.rp.len)+.1:G.fx?G.fx.dur+(G.fx.after||.4):(G.afterDelay||.5))+(G.nbShow?1.2:0);
       if(gt-G.pt>wait){
         if(G.appeal&&!G.appeal.done){appealStart();break}
+        logBall();
         G.afterDelay=0;G.noCount=false;
         const e=endCheck();
         if(e){inningsEnd(e);break}
@@ -1586,7 +1601,7 @@ function finishMatch(e){
   setHUD();if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup(TR&&TR.champ?'CHAMPIONS!':'CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
   if(!save)status.textContent='Practice match: not saved to your records. Switch to Normal or Hard to count.';
   else{
-    pushRemote().then(()=>{status.textContent=!S.me?'Playing as guest. Sign in with your email to keep records and join the leaderboard.':sharedSave==='shared'?'Saved to the shared leaderboard.':'Saved on this device. The shared leaderboard is not available for this view.'});
+    const g0=G;pushRemote().catch(()=>{}).then(()=>{if(NET&&NET.on&&S.me&&g0.M){NET.finish(g0,win,PT,status);return}status.textContent=!S.me?'Playing as guest. Sign in with your email to keep records and join the leaderboard.':sharedSave==='shared'?'Saved to the shared leaderboard.':'Saved on this device. The shared leaderboard is not available for this view.'});
     if(!S.me)status.textContent='Playing as guest. Sign in with your email to keep records and join the leaderboard.';
   }
 }
@@ -1679,7 +1694,7 @@ function renderBoard(){
   const of=$('oversFilter');of.hidden=cat!=='score';of.textContent='';
   if(cat==='score')for(const o of OVERS)of.append(h('button',{class:'cat','aria-pressed':String(ovf===o),onclick:()=>{ovf=o;renderBoard()}},o+(o===1?' over':' overs')));
   const note=$('boardNote');
-  note.textContent=boardState==='live'?'Shared leaderboard. Updates live.':boardState==='loading'?'Loading the shared leaderboard…':boardState==='slow'?'The shared leaderboard is slow to respond. Showing what has loaded.':boardState==='error'?'The shared leaderboard could not be loaded. Showing this device only.':'Showing this device only. The shared leaderboard needs a signed-in view.';
+  note.textContent=boardState==='live'?(NET&&NET.on?'World leaderboard. The score server checks every match before it counts.':'Shared leaderboard. Updates live.'):boardState==='loading'?'Loading the shared leaderboard…':boardState==='slow'?'The shared leaderboard is slow to respond. Showing what has loaded.':boardState==='error'?'The shared leaderboard could not be loaded. Showing this device only.':'Showing this device only. The shared leaderboard needs a signed-in view.';
   const list=$('boardList');list.textContent='';
   let rows=boardData(),items=[];
   if(cat==='points')items=rows.map(r=>({r,v:r.points||0,sub:plural(r.matches||0,'match').replace('matchs','matches')+' · '+plural(r.wkts||0,'wicket')})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);else if(cat==='score')items=rows.map(r=>({r,v:(r.best&&r.best[ovf])||0,sub:r.country||''})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
@@ -3127,6 +3142,61 @@ const AD=(()=>{
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};
 })();
 /*ADS:END*/
+/*NET:WEB*/
+/* ============ score server (Supabase): checked scores and the world leaderboard (see docs/BACKEND.md).
+   Off until backend.json holds the project URL and its publishable key. Then a signed-in player gets an anonymous
+   account on this device, each match asks the server for a ticket when it starts, and at the end the whole ball
+   log goes up; the server checks it and decides the points. Sent: nickname, country, the match. Never the email. ============ */
+const NET=(()=>{
+  let cfg=null,sess=store.get('sc.net',null);
+  async function call(path,o){
+    o=o||{};const hd={apikey:cfg.key,'Content-Type':'application/json'};
+    if(o.auth){const t=await token();if(!t)throw new Error('auth');hd.Authorization='Bearer '+t}
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),o.timeout||12000);
+    try{const r=await fetch(cfg.url+path,{method:o.method||'GET',headers:hd,body:o.body?JSON.stringify(o.body):undefined,signal:ctl.signal});
+      const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(new Error('http '+r.status),{j,status:r.status});return j}
+    finally{clearTimeout(tm)}
+  }
+  function keep(j){if(!j||!j.access_token)throw new Error('auth');sess={a:j.access_token,r:j.refresh_token,x:Date.now()+((+j.expires_in||3600)-60)*1000,u:j.user&&j.user.id||(sess&&sess.u)};store.set('sc.net',sess);if(sess.u)UID=sess.u}
+  // an anonymous account for this device, refreshed as needed (Supabase Auth: anonymous sign-ins must be on)
+  async function token(){
+    if(sess&&sess.a&&Date.now()<sess.x)return sess.a;
+    if(sess&&sess.r){try{keep(await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.r}}));return sess.a}catch(e){}}
+    try{keep(await call('/auth/v1/signup',{method:'POST',body:{data:{}}}));return sess.a}catch(e){return null}
+  }
+  async function board(){
+    try{const rows=await call('/rest/v1/leaderboard?select=id,nick,country,points,matches,wins,runs,wkts,fours,sixes,best,wins_by&order=points.desc&limit=200');
+      if(!Array.isArray(rows))return;
+      boardRows=rows.map(r=>({_id:r.id,nick:String(r.nick||'Player'),country:String(r.country||''),points:+r.points||0,matches:+r.matches||0,wins:+r.wins||0,runs:+r.runs||0,wkts:+r.wkts||0,fours:+r.fours||0,sixes:+r.sixes||0,best:r.best&&typeof r.best==='object'?r.best:{},winsBy:r.wins_by&&typeof r.wins_by==='object'?r.wins_by:{}}));
+      if(sess&&sess.u)UID=sess.u;boardState='live';renderBoardIfOpen();
+    }catch(e){if(boardState!=='live'){boardState='error';renderBoardIfOpen()}}
+  }
+  function ticket(M){if(!cfg||!S.me)return;M.ticket=null;M.tk=call('/functions/v1/start-match',{method:'POST',auth:1,body:{}}).then(j=>{M.ticket=j&&j.ticket||null}).catch(()=>{})}
+  // what goes to the server: the match as the game saw it (the server works out the points itself)
+  function summary(G0,win,PT){const M=G0.M;return{v:1,dev:DEV,fmt:M.order==='chase'?'chase':'full',order:M.order,overs:G0.overs,diff:G0.diff.id,
+    fifties:G0.bt.filter(b=>b.runs>=50).length,win:!!win,nick:S.me?S.me.nick:'',country:G0.me.n,inns:M.inns,points:PT?PT.t:0}}
+  function finish(G0,win,PT,status){
+    const M=G0.M;if(!cfg)return;
+    status.textContent='Sending your match to the score server…';
+    Promise.resolve(M.tk).then(()=>send(M,G0,win,PT,status));
+  }
+  function send(M,G0,win,PT,status){
+    if(!M.ticket){status.textContent='Saved on this device. This match was not ranked: the score server was not reached when it started.';return}
+    const sum=summary(G0,win,PT);
+    status.textContent='Sending your match to the score server…';
+    call('/functions/v1/submit-match',{method:'POST',auth:1,body:{ticket:M.ticket,summary:sum,log:M.log},timeout:20000}).then(r=>{
+      M.ticket=null;
+      status.textContent=r.dev?'Test copy: the server checked this match ('+r.status+') but does not count it.':r.status==='ok'?'Checked and counted on the world leaderboard: +'+r.points+' points.':r.status==='flagged'?'Held for a check before it counts ('+(r.reasons||[]).join(', ')+'). Saved on this device.':'Not counted on the world leaderboard: '+(r.reasons||['the match did not check out']).join(', ')+'.';
+      board();
+    }).catch(()=>{status.textContent='Saved on this device. The score server could not be reached, so this match was not ranked.'});
+  }
+  fetch('backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||typeof j.url!=='string'||!/^https:\/\/[^\s/]+$/.test(j.url.replace(/\/$/,''))||typeof j.publishableKey!=='string'||!j.publishableKey)return;
+    cfg={url:j.url.replace(/\/$/,''),key:j.publishableKey};boardState='loading';board();$('boardNote').after(h('p',{class:'note'},h('a',{href:'dashboard.html',target:'_blank',rel:'noopener',text:'Open the world dashboard: every player and country'})));setInterval(()=>{if(!document.hidden&&view==='board')board()},60000);renderProfile();
+  }).catch(()=>{});
+  return{get on(){return !!cfg},ticket,finish,board,summary};
+})();
+/*NET:END*/
 /* Winning celebration: fireworks with launch whooshes, booms and crackles. */
 function fireworks(){
   const ts=[.1,.7,1.3,1.9,2.5,3.1,3.8],pal=[['#ffc83d','#fff3c4'],['#4cc9f0','#ffffff'],['#ff5d5d','#ffc83d'],['#3ddc97','#ffffff'],['#c4a7ff','#4cc9f0'],['#ff9933','#ffffff']];

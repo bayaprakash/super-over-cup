@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Super Over Cup · Score review</title>
+<style>
+:root{
+  --night:#07131f; --panel:#102a41; --panel2:#16364f; --line:#23496b; --grid:#1d3d58;
+  --ink:#f3f7fb; --mute:#93abc2; --gold:#ffc83d; --gold-ink:#2a1d00; --sky:#4cc9f0;
+  --ok:#3ddc97; --bad:#ff7b7b;
+  --font-d:Impact,'Arial Narrow Bold','Arial Black',sans-serif;
+  --font-b:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.5}
+a{color:var(--sky)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+h1,h2{font-family:var(--font-d);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0;text-transform:uppercase}
+h1{font-size:40px}h1 span{color:var(--gold)}
+h2{font-size:24px;margin:28px 0 10px}
+.note{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit}
+button{border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button.primary{background:linear-gradient(180deg,#ffd75e,var(--gold));color:var(--gold-ink);border-color:#c99400}
+button.ok{border-color:var(--ok);color:var(--ok)}
+button.bad{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs button[aria-pressed="true"]{background:var(--sky);color:#04121d;border-color:var(--sky)}
+.m{display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.m .who{font-weight:800;font-size:17px}
+.m .meta{color:var(--mute);font-size:13px}
+.reasons{color:var(--gold);font-weight:700}
+.inns{font-variant-numeric:tabular-nums;font-size:14px;margin:6px 0 0;padding:0;list-style:none}
+.inns li{margin:2px 0}
+.overs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mute);word-break:break-all}
+.msg{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Score <span>review</span></h1>
+  <p class="note">For the game's owner. Matches the score server held back wait here until you count or reject them. Players never see this page; the database only answers it for accounts listed as admins.</p>
+
+  <div id="cfgMissing" class="card" hidden>The score server is not set up: backend.json has no project address yet. See docs/BACKEND.md.</div>
+
+  <div id="signin" class="card" hidden>
+    <p style="margin-top:0">Sign in with the email of your admin account. A six-digit code goes to that inbox.</p>
+    <form id="f1" class="row"><input id="email" type="email" autocomplete="email" required placeholder="Admin email" aria-label="Admin email" style="min-width:260px"><button class="primary" type="submit">Send code</button></form>
+    <form id="f2" class="row" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" required placeholder="Code" aria-label="Code from the email" style="width:140px"><button class="primary" type="submit">Sign in</button></form>
+    <p class="msg note" id="sMsg" role="status"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="row" style="justify-content:space-between;margin-top:16px">
+      <div class="row tabs" role="group" aria-label="Which matches">
+        <button type="button" data-tab="flagged" aria-pressed="true">Held for review</button>
+        <button type="button" data-tab="rejected" aria-pressed="false">Rejected (7 days)</button>
+        <button type="button" data-tab="players" aria-pressed="false">Players</button>
+      </div>
+      <div class="row"><span class="note" id="whoami"></span><button type="button" id="out">Sign out</button></div>
+    </div>
+    <p class="msg note" id="aMsg" role="status"></p>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}for(const c of kids)if(c!=null)e.append(c);return e}
+let cfg=null,sess=null,tab='flagged';
+// the session lives in this tab only
+try{sess=JSON.parse(sessionStorage.getItem('soc.admin')||'null')}catch(e){}
+
+async function call(path,o){
+  o=o||{};const hd={apikey:cfg.key,'Content-Type':'application/json'};
+  if(o.auth){if(sess&&Date.now()>sess.x-60000&&sess.r){try{keep(await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.r}}))}catch(e){signOut();throw e}}
+    hd.Authorization='Bearer '+sess.a}
+  const r=await fetch(cfg.url+path,{method:o.method||'GET',headers:hd,body:o.body?JSON.stringify(o.body):undefined});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));
+  return j;
+}
+function keep(j){sess={a:j.access_token,r:j.refresh_token,x:Date.now()+(+j.expires_in||3600)*1000,e:j.user&&j.user.email||(sess&&sess.e)||''};sessionStorage.setItem('soc.admin',JSON.stringify(sess))}
+function signOut(){sess=null;sessionStorage.removeItem('soc.admin');$('app').hidden=true;$('signin').hidden=false;$('f2').hidden=true}
+
+$('f1').addEventListener('submit',async e=>{e.preventDefault();$('sMsg').textContent='Sending…';
+  try{await call('/auth/v1/otp',{method:'POST',body:{email:$('email').value.trim(),create_user:false}});$('f2').hidden=false;$('code').focus();$('sMsg').textContent='If that address has an account, a code is on its way. It works for a few minutes.'}
+  catch(err){$('sMsg').textContent='Could not send a code: '+err.message}});
+$('f2').addEventListener('submit',async e=>{e.preventDefault();$('sMsg').textContent='Checking…';
+  try{keep(await call('/auth/v1/verify',{method:'POST',body:{type:'email',email:$('email').value.trim(),token:$('code').value.trim()}}));$('sMsg').textContent='';start()}
+  catch(err){$('sMsg').textContent='That code did not work: '+err.message}});
+$('out').addEventListener('click',()=>{call('/auth/v1/logout',{method:'POST',auth:1}).catch(()=>{});signOut()});
+for(const b of document.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>{tab=b.dataset.tab;for(const x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));render()});
+
+async function start(){
+  $('signin').hidden=true;$('app').hidden=false;$('whoami').textContent=sess.e||'';
+  try{const a=await call('/rest/v1/admins?select=user_id',{auth:1});
+    if(!Array.isArray(a)||!a.length){$('list').textContent='';$('aMsg').textContent='This account is not an admin. Add its user id to the admins table (docs/BACKEND.md).';return}}
+  catch(e){$('aMsg').textContent='Could not check this account: '+e.message;return}
+  render();
+}
+const oversOf=(log,i)=>{const b=log.filter(e=>e[1]===i);const out=[];let cur=[],legal=0;
+  for(const e of b){cur.push(e[5]?'W':e[7]==='wd'?'wd':e[7]==='nb'?'nb'+(e[3]||''):String(e[3]));if(e[2]&&++legal%6===0){out.push(cur.join(' '));cur=[]}}
+  if(cur.length)out.push(cur.join(' '));return out.join(' | ')};
+function timing(m){const L=m.log||[],I=(m.summary&&m.summary.inns)||[];const g={p:0,g:0,e:0,m:0,x:0};
+  for(const e of L)if(I[e[1]]&&I[e[1]].bat&&g[e[6]]!=null)g[e[6]]++;
+  return 'perfect '+g.p+' · good '+g.g+' · edge '+g.e+' · mistimed '+g.m+' · no shot '+g.x}
+function gaps(m){const L=m.log||[];if(L.length<2)return '';const d=[];for(let i=1;i<L.length;i++)d.push((L[i][0]-L[i-1][0])/1000);d.sort((a,b)=>a-b);
+  return 'gap between balls: shortest '+d[0].toFixed(1)+' s, median '+d[d.length>>1].toFixed(1)+' s'}
+
+async function render(){
+  const L=$('list');L.textContent='';$('aMsg').textContent='Loading…';
+  try{
+    if(tab==='players'){
+      const ps=await call('/rest/v1/players?select=id,nick,country,points,matches&order=points.desc&limit=200',{auth:1});
+      $('aMsg').textContent=ps.length+' players. Rename one whose nickname is not acceptable.';
+      for(const p of ps){const inp=el('input',{value:p.nick,maxlength:'16','aria-label':'New nickname for '+p.nick,style:'width:170px'});
+        L.append(el('div',{class:'card row',style:'justify-content:space-between'},el('div',{},el('div',{class:'who',text:p.nick}),el('div',{class:'note',text:(p.country||'No country')+' · '+p.points+' points · '+p.matches+' matches'})),
+          el('div',{class:'row'},inp,el('button',{type:'button',onclick:async ev=>{ev.target.disabled=true;try{await call('/rest/v1/rpc/rename_player',{method:'POST',auth:1,body:{pid:p.id,new_nick:inp.value}});$('aMsg').textContent='Renamed.';render()}catch(e){$('aMsg').textContent='Rename failed: '+e.message;ev.target.disabled=false}}},'Rename'))))}
+      return;
+    }
+    const q=tab==='flagged'?'status=eq.flagged&order=created_at.asc':'status=eq.rejected&created_at=gte.'+new Date(Date.now()-7*864e5).toISOString()+'&order=created_at.desc';
+    const ms=await call('/rest/v1/matches?select=id,user_id,created_at,status,reasons,points,totals,summary,log&dev=is.false&'+q+'&limit=50',{auth:1});
+    const ids=[...new Set(ms.map(m=>m.user_id))];
+    const names={};if(ids.length){for(const p of await call('/rest/v1/players?select=id,nick&id=in.('+ids.join(',')+')',{auth:1}))names[p.id]=p.nick}
+    $('aMsg').textContent=ms.length?ms.length+(tab==='flagged'?' held back. Oldest first.':' rejected in the last 7 days.'):(tab==='flagged'?'Nothing is waiting for review.':'Nothing was rejected in the last 7 days.');
+    for(const m of ms){
+      const s=m.summary||{},I=s.inns||[];
+      const inns=el('ul',{class:'inns'});I.forEach((x,i)=>{inns.append(el('li',{},el('span',{text:(i>=2?'Super over · ':'')+(x.bat?'Player':'Computer')+' '+x.runs+'/'+x.wk+' ('+Math.floor(x.balls/6)+'.'+(x.balls%6)+' ov)'+(x.sim?' · simulated target':'')}),
+        x.sim?null:el('div',{class:'overs',text:oversOf(m.log||[],i)})))});
+      const acts=tab==='flagged'?el('div',{class:'row'},
+        el('button',{class:'ok',type:'button',onclick:ev=>review(m.id,true,ev.target)},'Count it'),
+        el('button',{class:'bad',type:'button',onclick:ev=>review(m.id,false,ev.target)},'Reject')):null;
+      L.append(el('div',{class:'card m'},
+        el('div',{},el('div',{class:'who',text:(names[m.user_id]||s.nick||'Player')+' · '+(s.country||'')}),
+          el('div',{class:'meta',text:new Date(m.created_at).toISOString().slice(0,16).replace('T',' ')+' UTC · '+s.overs+' overs · '+s.diff+' · '+(s.order==='chase'?'chase only':s.order==='bat'?'batted first':'bowled first')+' · '+(s.win?'won':'lost')+' · '+(m.points||0)+' points if counted'}),
+          el('div',{class:'reasons',text:(m.reasons||[]).join(' · ')}),inns,
+          el('div',{class:'meta',text:timing(m)+' · '+gaps(m)})),
+        acts));
+    }
+  }catch(e){$('aMsg').textContent='Could not load: '+e.message}
+}
+async function review(id,approve,btn){btn.disabled=true;
+  try{await call('/rest/v1/rpc/review_match',{method:'POST',auth:1,body:{mid:id,approve}});$('aMsg').textContent=approve?'Counted.':'Rejected.';render()}
+  catch(e){$('aMsg').textContent='Failed: '+e.message;btn.disabled=false}}
+
+fetch('backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  const u=j&&typeof j.url==='string'?j.url.replace(/\/$/,''):'';
+  if(!/^https:\/\/[^\s/]+$/.test(u)||!j.publishableKey){$('cfgMissing').hidden=false;return}
+  cfg={url:u,key:j.publishableKey};if(sess&&sess.a)start();else $('signin').hidden=false;
+}).catch(()=>{$('cfgMissing').hidden=false});
+})();
+</script>
+</body>
+</html>

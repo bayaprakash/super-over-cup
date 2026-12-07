@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Super Over Cup · World leaderboard</title>
+<meta name="description" content="Every player's ranking points in Super Over Cup, checked by the score server, with totals by country.">
+<style>
+:root{
+  --night:#07131f; --panel:#102a41; --panel2:#16364f; --line:#23496b; --grid:#1d3d58;
+  --ink:#f3f7fb; --mute:#93abc2; --gold:#ffc83d; --gold-ink:#2a1d00; --sky:#4cc9f0;
+  --series-1:#338ced; /* validated on --panel: dataviz validate_palette.js --mode dark --surface #102a41 */
+  --font-d:Impact,'Arial Narrow Bold','Arial Black',sans-serif;
+  --font-b:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);background-image:radial-gradient(900px 420px at 50% -80px,#17476b 0,transparent 70%);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.5}
+a{color:var(--sky)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.top b{font-family:var(--font-d);font-size:26px;letter-spacing:.03em;text-transform:uppercase}
+.btn{display:inline-block;border-radius:12px;padding:10px 18px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.btn.primary{background:linear-gradient(180deg,#ffd75e,var(--gold));color:var(--gold-ink);border-color:#c99400}
+h1,h2{font-family:var(--font-d);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0;text-transform:uppercase}
+h1{font-size:clamp(36px,6vw,56px)}
+h1 span{color:var(--gold)}
+h2{font-size:28px;margin-bottom:12px}
+.lead{color:var(--mute);max-width:680px;margin:10px 0 0}
+section{margin-top:36px}
+.note{color:var(--mute);font-size:14px}
+.state{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:24px}
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .k{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-family:var(--font-d);font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+/* country chart: horizontal bars, one series */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bars{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:2px 12px;align-items:center}
+.bars .lab{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .track{position:relative;height:28px;display:flex;align-items:center;border-left:1px solid var(--grid);cursor:default}
+.bars .bar{height:20px;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
+.bars .val{font-size:13px;color:var(--ink);margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars .track:hover .bar,.bars .track:focus .bar{filter:brightness(1.18)}
+.bars .track:focus{outline:2px solid var(--sky);outline-offset:2px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#0b1c2c;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 8px 24px #0009;max-width:240px}
+.tip b{display:block;margin-bottom:2px}
+.tip span{color:var(--mute)}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--sky);font-size:14px}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+.tbl th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0;background:var(--panel)}
+.tbl td.l,.tbl th.l{text-align:left}
+.tbl td.nick{font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.tbl tr.podium td.rank{color:var(--gold);font-weight:800}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;min-width:220px}
+@media (max-width:560px){.tbl .opt{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>Super Over Cup</b><a class="btn primary" href="./">Play the game</a></div>
+  <h1>World <span>leaderboard</span></h1>
+  <p class="lead">Ranking points from every counted match. The score server checks each match before it counts: the balls must add up, the innings must end where cricket says they end, and the match must take as long as its balls take to play.</p>
+
+  <div id="state" class="state" role="status">Loading the leaderboard…</div>
+
+  <div id="main" hidden>
+    <div class="tiles" id="tiles"></div>
+
+    <section>
+      <h2>Countries</h2>
+      <div class="card">
+        <p class="note" style="margin:0 0 10px">Ranking points won by players from each country (the top 12).</p>
+        <div class="bars" id="bars" role="list"></div>
+        <details><summary>Show as a table</summary><div class="scroll" style="margin-top:10px"><table class="tbl" id="ctable"></table></div></details>
+      </div>
+    </section>
+
+    <section>
+      <h2>Top 100 players</h2>
+      <div class="tools"><input id="find" type="search" placeholder="Find a nickname" aria-label="Find a nickname"><span class="note" id="updated"></span></div>
+      <div class="scroll"><table class="tbl" id="ptable"></table></div>
+    </section>
+  </div>
+
+  <section>
+    <p class="note">Only nicknames, countries and match totals are public. Email addresses are never sent to the server. Matches played on the test copy of the game are checked but never counted.</p>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}for(const c of kids)if(c!=null)e.append(c);return e}
+let cfg=null,players=[];
+
+async function get(path,post){
+  const r=await fetch(cfg.url+path,{method:post?'POST':'GET',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:post?'{}':undefined});
+  if(!r.ok)throw new Error('http '+r.status);return r.json();
+}
+function state(text){$('state').textContent=text;$('state').hidden=false}
+
+function tiles(s){
+  const T=$('tiles');T.textContent='';
+  for(const [k,v] of [['Players',s.players],['Matches counted',s.matches],['Runs',s.runs],['Wickets',s.wkts],['Sixes',s.sixes]])
+    T.append(el('div',{class:'tile'},el('div',{class:'k',text:k}),el('div',{class:'v',text:fmt(v)})));
+}
+
+const tip=$('tip');
+function showTip(e,c){tip.textContent='';tip.append(el('b',{text:c.country}),el('span',{text:fmt(c.points)+' points · '+fmt(c.players)+(c.players==1?' player':' players')+' · '+fmt(c.wins)+' wins · '+fmt(c.sixes)+' sixes'}));
+  tip.hidden=false;const r=(e.currentTarget||e.target).getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top;
+  tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,x+12)+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-10)+'px'}
+function countries(rows){
+  const B=$('bars'),C=$('ctable');B.textContent='';C.textContent='';
+  if(!rows.length){B.append(el('p',{class:'note',text:'No country has a counted match yet.'}));return}
+  const max=Math.max(1,...rows.map(r=>+r.points||0));
+  for(const c of rows){
+    const w=Math.max(.4,100*(+c.points||0)/max);
+    const track=el('div',{class:'track',tabindex:'0',role:'listitem','aria-label':c.country+': '+fmt(c.points)+' points, '+fmt(c.players)+' players'},
+      el('div',{class:'bar',style:'width:calc('+w.toFixed(2)+'% - 60px)'}),el('span',{class:'val',text:fmt(c.points)}));
+    track.addEventListener('mousemove',e=>showTip(e,c));track.addEventListener('focus',e=>showTip(e,c));
+    track.addEventListener('mouseleave',()=>tip.hidden=true);track.addEventListener('blur',()=>tip.hidden=true);
+    B.append(el('div',{class:'lab',text:c.country,title:c.country}),track);
+  }
+  C.append(el('thead',{},el('tr',{},...['Country','Points','Players','Wins','Runs','Wickets','Sixes'].map((h,i)=>el('th',{class:i?'':'l',text:h})))));
+  const tb=el('tbody');for(const c of rows)tb.append(el('tr',{},el('td',{class:'l',text:c.country}),...['points','players','wins','runs','wkts','sixes'].map(k=>el('td',{text:fmt(c[k])}))));C.append(tb);
+}
+function table(){
+  const P=$('ptable'),q=$('find').value.trim().toLowerCase();P.textContent='';
+  P.append(el('thead',{},el('tr',{},el('th',{text:'#'}),el('th',{class:'l',text:'Player'}),el('th',{class:'l opt',text:'Country'}),el('th',{text:'Points'}),el('th',{text:'Matches'}),el('th',{class:'opt',text:'Wins'}),el('th',{class:'opt',text:'Runs'}),el('th',{class:'opt',text:'Wickets'}),el('th',{class:'opt',text:'Sixes'}))));
+  const tb=el('tbody');let shown=0;
+  players.forEach((p,i)=>{
+    if(q&&!String(p.nick).toLowerCase().includes(q))return;shown++;
+    tb.append(el('tr',{class:i<3?'podium':''},el('td',{class:'rank',text:String(i+1)}),el('td',{class:'l nick',text:String(p.nick||'Player'),title:String(p.nick||'Player')}),el('td',{class:'l opt',text:String(p.country||'')}),
+      el('td',{text:fmt(p.points)}),el('td',{text:fmt(p.matches)}),el('td',{class:'opt',text:fmt(p.wins)}),el('td',{class:'opt',text:fmt(p.runs)}),el('td',{class:'opt',text:fmt(p.wkts)}),el('td',{class:'opt',text:fmt(p.sixes)})));
+  });
+  if(!shown)tb.append(el('tr',{},el('td',{class:'l',colspan:'9',text:q?'No nickname matches that.':'No counted matches yet. Sign in with a nickname and play on Normal or Hard to be the first.'})));
+  P.append(tb);
+}
+$('find').addEventListener('input',table);
+
+async function load(){
+  try{
+    const [s,p,c]=await Promise.all([get('/rest/v1/rpc/stats',1),
+      get('/rest/v1/leaderboard?select=nick,country,points,matches,wins,runs,wkts,sixes&order=points.desc,wins.desc&limit=100'),
+      get('/rest/v1/country_totals?select=country,players,points,wins,runs,wkts,sixes&order=points.desc&limit=12')]);
+    tiles(s||{});players=Array.isArray(p)?p:[];table();countries(Array.isArray(c)?c:[]);
+    $('state').hidden=true;$('main').hidden=false;
+    const d=new Date();$('updated').textContent='Updated '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'. Refreshes every minute.';
+  }catch(e){if($('main').hidden)state('The leaderboard could not be loaded just now. It will try again in a minute.')}
+}
+
+fetch('backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  const u=j&&typeof j.url==='string'?j.url.replace(/\/$/,''):'';
+  if(!/^https:\/\/[^\s/]+$/.test(u)||!j.publishableKey){state('The world leaderboard is not switched on yet. Until it is, each player\'s records stay on their own device.');return}
+  cfg={url:u,key:j.publishableKey};load();setInterval(()=>{if(!document.hidden)load()},60000);
+}).catch(()=>state('The world leaderboard is not switched on yet.'));
+})();
+</script>
+</body>
+</html>
