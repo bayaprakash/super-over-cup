@@ -146,6 +146,7 @@ details.add[open] summary::before{content:"– "}
 .bts tr.on td{color:var(--gold);font-weight:700}
 .bts .stars{color:var(--gold);letter-spacing:.08em}
 #result.overlay{margin-top:0}
+.pts{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0}.pts b{color:var(--gold,#ffc83d);font-size:18px}.pts small{color:var(--mute);font-size:12px}
 .stage .overlay{z-index:6}
 .rot{top:auto;bottom:3%}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#050d18cc;backdrop-filter:blur(3px)}
@@ -633,7 +634,7 @@ async function sha(text){
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stickcricket|'+text));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
   catch(e){let a=2166136261;for(const ch of text){a^=ch.charCodeAt(0);a=Math.imul(a,16777619)}return 'f'+(a>>>0).toString(16)}
 }
-const emptyRec=()=>({matches:0,wins:0,runs:0,sixes:0,fours:0,best:{},winsBy:{},country:'',nick:''});
+const emptyRec=()=>({matches:0,wins:0,runs:0,sixes:0,fours:0,points:0,wkts:0,best:{},winsBy:{},country:'',nick:''});
 const recKey=pid=>'sc.rec.'+pid;
 let REC=emptyRec();
 const pidOf=()=>S.me?S.me.pid:'guest';
@@ -674,7 +675,7 @@ async function pullRemote(){
 async function pushRemote(){
   if(!DB||!UID||!S.me){sharedSave=S.me?'local':'guest';return}
   try{
-    await DB.doc('players/'+UID).set({nick:REC.nick,country:REC.country,matches:REC.matches,wins:REC.wins,runs:REC.runs,sixes:REC.sixes,fours:REC.fours,best:REC.best,winsBy:REC.winsBy,updated:Date.now()});
+    await DB.doc('players/'+UID).set({nick:REC.nick,country:REC.country,matches:REC.matches,wins:REC.wins,runs:REC.runs,sixes:REC.sixes,fours:REC.fours,points:REC.points||0,wkts:REC.wkts||0,best:REC.best,winsBy:REC.winsBy,updated:Date.now()});
     sharedSave='shared';
   }catch(e){sharedSave='local'}
 }
@@ -1537,6 +1538,13 @@ function update(dt){
     case'break':break;
   }
 }
+/* ranking points: what a match is worth on the leaderboard. Practice matches score nothing. */
+const PTS={run:1,four:1,six:2,fifty:10,wkt:20,win:25,so:10,hard:1.2};
+function pointsFor(o){
+  const parts=[['Runs',o.runs*PTS.run],['Boundaries',o.fours*PTS.four+o.sixes*PTS.six],['Fifties',o.fifties*PTS.fifty],['Wickets',o.wk*PTS.wkt],['Win',o.win?PTS.win:0],['Super over',o.win&&o.so?PTS.so:0]].filter(x=>x[1]>0);
+  let t=parts.reduce((a,x)=>a+x[1],0);if(o.hard&&t){parts.push(['Hard ×'+PTS.hard,Math.round(t*PTS.hard)-t]);t=Math.round(t*PTS.hard)}
+  return{t,parts};
+}
 function finishMatch(e){
   G.over=true;G.phase='done';$('hitBtn').hidden=true;$('aim').hidden=true;$('foot').hidden=true;$('pauseBtn').hidden=true;
   const M=G.M||{},so=M.soWin!=null,bf=M.order==='bat';
@@ -1552,8 +1560,10 @@ function finishMatch(e){
   if(save){
     REC.matches++;if(win){REC.wins++;REC.winsBy[G.me.n]=(REC.winsBy[G.me.n]||0)+1}
     REC.runs+=G.runs;REC.sixes+=G.stats.sixes;REC.fours+=G.stats.fours;if(isBest)REC.best[G.overs]=G.runs;
-    REC.country=G.me.n;REC.nick=nickOf();saveRecLocal();
+    REC.country=G.me.n;REC.nick=nickOf();
   }
+  const PT=save?pointsFor({runs:G.runs,fours:G.stats.fours,sixes:G.stats.sixes,fifties:G.bt.filter(b=>b.runs>=50).length,wk:G.bowled?G.bowled.wk:0,win,so,hard:G.diff.id==='hard'}):null;
+  if(save){REC.points=(REC.points||0)+PT.t;REC.wkts=(REC.wkts||0)+(G.bowled?G.bowled.wk:0);saveRecLocal()}
   const RW=save?ecoMatch({win,tie,ballsLeft,maxBalls:G.maxBalls,fours:G.stats.fours,sixes:G.stats.sixes,me:G.me,op:G.op,hard:G.diff.id==='hard',overs:G.overs}):null;
   const sr=G.stats.faced?(G.runs*100/G.stats.faced).toFixed(0):'0';
   const box=$('result');box.textContent='';
@@ -1562,7 +1572,8 @@ function finishMatch(e){
     h('h2',{class:win?'':'lose',text:head}),
     h('p',{style:'color:var(--ink);font-weight:600',text:line}),TR?h('p',{class:'tour-line',text:TR.text}):null,win?h('p',{class:'cheer',text:cheerLine()}):null,win?momBlock():null,rewardBlock(RW,TR&&TR.eco),
     h('p',{text:(bf?'You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs. '+G.op.n+' replied with '+G.oppRuns+'/'+G.oppWk+'.':G.op.n+' scored '+G.oppRuns+'/'+G.oppWk+'. You made '+G.runs+'/'+G.wk+' in '+oversText(G.balls)+' overs.')+(G.bowled?' You bowled '+figStr(G.bowled)+'.':'')}),
-    isBest&&G.runs>0?h('p',{},h('span',{class:'tag',text:'New personal best for '+G.overs+(G.overs===1?' over':' overs')})):null,!win?quotesBlock(tie?1:2):null,
+    isBest&&G.runs>0?h('p',{},h('span',{class:'tag',text:'New personal best for '+G.overs+(G.overs===1?' over':' overs')})):null,
+    PT?h('p',{class:'pts'},h('b',{text:'+'+PT.t+' ranking points'}),h('small',{text:PT.parts.map(x=>x[0]+' '+x[1]).join(' · ')})):null,!win?quotesBlock(tie?1:2):null,
     h('div',{class:'figs'},h('div',{},h('b',{text:G.runs}),h('small',{text:'Runs'})),h('div',{},h('b',{text:G.stats.fours}),h('small',{text:'Fours'})),h('div',{},h('b',{text:G.stats.sixes}),h('small',{text:'Sixes'})),h('div',{},h('b',{text:sr}),h('small',{text:'Strike rate'}))),
     battingTable(),
     h('div',{class:'actions'},
@@ -1653,8 +1664,8 @@ window.addEventListener('resize',syncRot);
 $('startBtn').addEventListener('click',()=>{ac();newMatch();enterFS()});
 
 /* ============ leaderboard ============ */
-let cat=store.get('sc.cat','score'),ovf=S.overs;
-const CATS=[['score','Top score'],['wins','Most wins'],['sixes','Most sixes'],['countries','Top countries']];
+let cat=store.get('sc.cat','points'),ovf=S.overs;
+const CATS=[['points','Ranking points'],['score','Top score'],['wins','Most wins'],['sixes','Most sixes'],['countries','Top countries']];
 function renderBoardIfOpen(){if(view==='board')renderBoard()}
 function boardData(){
   const rows=[];
@@ -1671,7 +1682,7 @@ function renderBoard(){
   note.textContent=boardState==='live'?'Shared leaderboard. Updates live.':boardState==='loading'?'Loading the shared leaderboard…':boardState==='slow'?'The shared leaderboard is slow to respond. Showing what has loaded.':boardState==='error'?'The shared leaderboard could not be loaded. Showing this device only.':'Showing this device only. The shared leaderboard needs a signed-in view.';
   const list=$('boardList');list.textContent='';
   let rows=boardData(),items=[];
-  if(cat==='score')items=rows.map(r=>({r,v:(r.best&&r.best[ovf])||0,sub:r.country||''})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  if(cat==='points')items=rows.map(r=>({r,v:r.points||0,sub:plural(r.matches||0,'match').replace('matchs','matches')+' · '+plural(r.wkts||0,'wicket')})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);else if(cat==='score')items=rows.map(r=>({r,v:(r.best&&r.best[ovf])||0,sub:r.country||''})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   else if(cat==='wins')items=rows.map(r=>({r,v:r.wins||0,sub:(r.matches||0)+' matches'})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   else if(cat==='sixes')items=rows.map(r=>({r,v:r.sixes||0,sub:(r.matches||0)+' matches'})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   else{
