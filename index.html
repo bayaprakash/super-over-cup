@@ -363,7 +363,11 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overf
 .venue-cap b{display:block;font-family:var(--font-d);font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;font-weight:700}
 .venue-cap span{display:inline-block;margin:6px 6px 0 0;background:#0b2033d9;border:1px solid #2b5a80;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;color:#cfe0f0}
 .seg.venue button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;text-align:left}
-.seg.venue .ghead{grid-column:1/-1;margin:6px 0 0;font-family:var(--font-d);font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.seg.venue .ghead:first-child{margin-top:0}
+.seg.venue{display:block}.seg.venue details{border-top:1px solid var(--line);padding:4px 0}.seg.venue details:first-child{border-top:0}
+.seg.venue summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:8px 2px;font-family:var(--font-d);font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.seg.venue summary::-webkit-details-marker{display:none}.seg.venue summary::before{content:'+';width:14px;color:var(--gold)}.seg.venue details[open]>summary::before{content:'–'}
+.seg.venue summary small{margin-left:auto;font-family:var(--font-b);font-size:12px;letter-spacing:0;text-transform:none;color:var(--mute)}
+.seg.venue .gl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:2px 0 6px}
 .seg.venue button canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px}
 .seg.venue button span{padding:0 4px;display:block;line-height:1}
 .match-pane{max-width:620px;margin:0 auto;width:100%}
@@ -2960,15 +2964,20 @@ const PITCHES=[
  // the two Indian soils: red holds together, with bounce and carry, and turns with extra bounce; black is slow and low and grips
  {id:'red',n:'Red soil',sub:'Bounce',col:['#b5683f','#cf8a5e'],mix:{fast:1.2,bouncer:1.5,spin:1.2},bounce:1.18,move:1.15,turn:1.25,win:.96,tgt:.97,play:'hard, with bounce and carry for the quicks, and extra bounce for the spinners.',shine:1},
  {id:'black',n:'Black soil',sub:'Slow turn',col:['#5e4b3b','#7b6450'],mix:{spin:2,medium:1.2,fast:.8,bouncer:.5},bounce:.82,move:.85,turn:1.45,win:.95,tgt:.93,play:'slow and low, the ball grips and turns more as the game goes on.',cracks:1}];
-const REGIONS=[['Our grounds','our'],['India','in'],['Australia & New Zealand','aus'],['England, Africa & Caribbean','eng'],['Asia','asia']];
+const OPENREG=new Set();const REGIONS=[['Our grounds','our'],['India','in'],['Australia & New Zealand','aus'],['England, Africa & Caribbean','eng'],['Asia','asia']];
 const groundOf=()=>{const v=store.get('sc.ground','coral');return GROUNDS.find(g=>g.id===v)||GROUNDS[0]};
 const pitchOf=()=>{const v=store.get('sc.pitch','flat');return PITCHES.find(p=>p.id===v)||PITCHES[0]};
 let VOV=null;const venueG=()=>VOV&&VOV.g||G&&G.gd||groundOf(),venueP=()=>VOV&&VOV.p||G&&G.pc||pitchOf();
 function renderVenue(){
   const gs=$('groundSeg'),ps=$('pitchSeg');if(!gs||!ps)return;gs.textContent='';ps.textContent='';const g0=groundOf(),p0=pitchOf();
-  // grouped by region; a city also switches to its home pitch
-  for(const [lab,rg] of REGIONS){gs.append(h('p',{class:'ghead',text:lab}));
-    for(const g of GROUNDS.filter(x=>(x.reg||'our')===rg))gs.append(h('button',{'aria-pressed':String(g0.id===g.id),onclick:()=>{store.set('sc.ground',g.id);if(g.home)store.set('sc.pitch',g.home);renderSummary()}},thumbOf(g),h('span',{},g.n,h('small',{text:g.sub}))))}
+  // one collapsible group per region, so the pitch row stays near on a phone; the selected ground's group starts open,
+  // and a group's thumbnails are only drawn once it is opened. A city also switches to its home pitch.
+  for(const [lab,rg] of REGIONS){const list=GROUNDS.filter(x=>(x.reg||'our')===rg),sel=list.some(x=>x.id===g0.id),grid=h('div',{class:'gl'});
+    const fill=()=>{if(grid.childElementCount)return;for(const g of list)grid.append(h('button',{'aria-pressed':String(g0.id===g.id),onclick:()=>{store.set('sc.ground',g.id);if(g.home)store.set('sc.pitch',g.home);renderSummary()}},thumbOf(g),h('span',{},g.n,h('small',{text:g.sub}))))};
+    const d=h('details',{class:'rg'},h('summary',{},h('span',{text:lab}),h('small',{text:sel?g0.n:list.length+' grounds'})),grid);
+    if(sel||OPENREG.has(rg)){d.open=true;fill()}
+    // remember only the groups the player opens or closes; opening in code fires toggle too
+    d.addEventListener('toggle',()=>{if(d.open)fill()});d.firstChild.addEventListener('click',()=>setTimeout(()=>{if(d.open)OPENREG.add(rg);else OPENREG.delete(rg)}));gs.append(d)}
   for(const p of PITCHES)ps.append(h('button',{'aria-pressed':String(p0.id===p.id),onclick:()=>{store.set('sc.pitch',p.id);renderSummary()}},p.n,h('small',{text:p.sub})));
   const big=(g0.six<1?' The long boundary makes sixes harder but leaves room for twos.':g0.six>1?' The short boundary gives up more sixes.':'')+(g0.speed>1?' A quick outfield.':g0.speed<1?' A slow, lush outfield.':'');
   const hp=g0.home&&PITCHES.find(x=>x.id===g0.home),home=hp?(hp.id===p0.id?' The home pitch at '+g0.n+'.':' '+g0.n+' usually prepares '+hp.n.toLowerCase()+'.'):'';
