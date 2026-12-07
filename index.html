@@ -2227,7 +2227,7 @@ function startCeremony(){
   for(const t of [.2,.8,1.5,2.3,3.1,3.9,4.8,5.8])add(t,0);for(const t of [CER_LIFT,CER_LIFT+.15,CER_LIFT+.3,CER_LIFT+.55,CER_LIFT+.8])add(t,1);
   for(let t=CER_LIFT+1.6;t<CER_LEN-1;t+=.75+R()*.6)add(t,R()<.3);
   const conf=[];for(let i=0;i<220;i++)conf.push([(R()*2-1)*11,R()*24,CER_Z+(R()*2-1)*7,R()*6.28,R()*5|0,.8+R()*.8]);
-  G.cer={t0:gt,bursts,conf,comp:G.tour?compName(G.tour.type):'Super Over Cup',pom:{n:G.roster[pb.n-1],r:pb.runs,b:pb.balls},line:$('result').querySelector('p')?$('result').querySelector('p').textContent:''};
+  G.cer={t0:gt,bursts,conf,comp:G.tour?compName(G.tour.type):'Super Over Cup',pom:{n:G.roster[pb.n-1],r:pb.runs,b:pb.balls,so:!!(G.M&&G.M.so&&G.M.so.length)},line:$('result').querySelector('p')?$('result').querySelector('p').textContent:''};
   G.phase='ceremony';G.pt=gt;G.cheer={t0:gt,lvl:1,dur:CER_LEN};applause(1,.1);
   try{crackers(bursts.map(b=>b.t))}catch(e){}
   setComm(G.me.n+' are the champions!','The '+G.cer.comp+' trophy ceremony · tap to skip');
@@ -2325,7 +2325,7 @@ function drawCeremony(c){
     c.textAlign='left';c.font='700 50px Teko,Impact,sans-serif';c.fillStyle='#fff';c.fillText(title,92,y+32,W-180);c.font='600 24px Barlow,system-ui,sans-serif';c.fillStyle='#b9cbe0';c.fillText(sub,94,y+66,W-180);c.restore()};
   plate(.6,CER_LIFT-.6,G.me.n.toUpperCase()+' WIN THE '+G.cer.comp.toUpperCase(),G.cer.line,G.me.k);
   plate(CER_LIFT+.3,CER_LIFT+4.6,'CHAMPIONS!',G.me.n+' lift the '+G.cer.comp+' trophy','#ffc83d');
-  plate(CER_LIFT+5,CER_LEN-.4,'PLAYER OF THE FINAL',G.cer.pom.n+' · '+G.cer.pom.r+' off '+G.cer.pom.b+(G.cer.pom.b===1?' ball':' balls'),'#3ddc97');
+  plate(CER_LIFT+5,CER_LEN-.4,'PLAYER OF THE FINAL',G.cer.pom.n+' · '+G.cer.pom.r+' off '+G.cer.pom.b+(G.cer.pom.b===1?' ball':' balls')+(G.cer.pom.so?' in the super over':''),'#3ddc97');
   if(q>CER_LIFT-.1&&q<CER_LIFT+1.4){const k=Math.min(1,(q-CER_LIFT+.1)/.25,(CER_LIFT+1.4-q)/.4);c.save();c.globalAlpha=k;c.font='700 120px Teko,Impact,sans-serif';c.textAlign='center';c.lineWidth=10;c.strokeStyle='rgba(5,13,24,.85)';c.strokeText('CHAMPIONS',W/2,H*.2);c.fillStyle='#ffc83d';c.fillText('CHAMPIONS',W/2,H*.2);c.restore()}
   if(q<CER_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.85)';c.fillText('Tap to skip',W-26,H-22)}
   c.restore();
