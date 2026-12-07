@@ -1,4 +1,4 @@
-<title>Super Over Cup</title><meta charset="utf-8">
+<title>Blast Cricket</title><meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -423,7 +423,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
   <canvas id="menuBg" width="1280" height="720" aria-hidden="true"></canvas>
   <header class="top">
     <button class="back-btn" id="backBtn" type="button" aria-label="Back" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="brand"><span class="ball-mark" aria-hidden="true"></span><h1>Super Over Cup</h1></div>
+    <div class="brand"><span class="ball-mark" aria-hidden="true"></span><h1>Blast Cricket</h1></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" id="tabPlay" aria-selected="true">Play</button>
       <button class="tab" role="tab" id="tabBoard" aria-selected="false">Leaderboard</button>
@@ -438,7 +438,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
     <!-- MAIN MENU -->
     <section id="viewHome" class="screen home" aria-label="Main menu">
       <div class="home-main">
-        <div class="hero"><div class="logo"><span class="ball-mark" aria-hidden="true"></span><div><b>Super Over</b><b class="cup">Cup</b></div></div><p class="tagline" id="homeLine">Floodlit cricket. Time it, hit it, win it.</p></div>
+        <div class="hero"><div class="logo"><span class="ball-mark" aria-hidden="true"></span><div><b>Blast</b><b class="cup">Cricket</b></div></div><p class="tagline" id="homeLine">Floodlit cricket. Time it, hit it, win it.</p></div>
         <div class="menu" id="homeMenu"></div>
       </div>
       <aside class="home-side">
@@ -2208,7 +2208,7 @@ function drawTour(c){
   c.globalAlpha=al;c.textBaseline='middle';
   c.fillStyle='rgba(5,13,24,.82)';c.beginPath();c.roundRect(20,18,262,42,10);c.fill();
   c.fillStyle='#e5383b';c.beginPath();c.roundRect(27,25,64,28,7);c.fill();
-  c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('LIVE',40,40);c.fillText(G.tour?G.tour.comp.toUpperCase():'SUPER OVER CUP',102,40);
+  c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#fff';c.fillText('LIVE',40,40);c.fillText(G.tour?G.tour.comp.toUpperCase():'BLAST CRICKET',102,40);
   const plate=(t0,t1,title,sub,col)=>{const k=Math.min(clamp((q-t0)/.35,0,1),clamp((t1-q)/.35,0,1));if(k<=0)return;
     c.save();c.globalAlpha=al*k;const y=H-132+(1-k)*24;
     c.fillStyle='rgba(5,13,24,.88)';c.beginPath();c.roundRect(60,y,W-120,88,14);c.fill();c.fillStyle=col;c.fillRect(60,y+10,10,68);
@@ -2233,7 +2233,7 @@ function startCeremony(){
   for(const t of [.2,.8,1.5,2.3,3.1,3.9,4.8,5.8])add(t,0);for(const t of [CER_LIFT,CER_LIFT+.15,CER_LIFT+.3,CER_LIFT+.55,CER_LIFT+.8])add(t,1);
   for(let t=CER_LIFT+1.6;t<CER_LEN-1;t+=.75+R()*.6)add(t,R()<.3);
   const conf=[];for(let i=0;i<220;i++)conf.push([(R()*2-1)*11,R()*24,CER_Z+(R()*2-1)*7,R()*6.28,R()*5|0,.8+R()*.8]);
-  G.cer={t0:gt,bursts,conf,comp:G.tour?compName(G.tour.type):'Super Over Cup',pom:{n:G.roster[pb.n-1],r:pb.runs,b:pb.balls,so:!!(G.M&&G.M.so&&G.M.so.length)},line:$('result').querySelector('p')?$('result').querySelector('p').textContent:''};
+  G.cer={t0:gt,bursts,conf,comp:G.tour?compName(G.tour.type):'Blast Cricket',pom:{n:G.roster[pb.n-1],r:pb.runs,b:pb.balls,so:!!(G.M&&G.M.so&&G.M.so.length)},line:$('result').querySelector('p')?$('result').querySelector('p').textContent:''};
   G.phase='ceremony';G.pt=gt;G.cheer={t0:gt,lvl:1,dur:CER_LEN};applause(1,.1);
   try{crackers(bursts.map(b=>b.t))}catch(e){}
   setComm(G.me.n+' are the champions!','The '+G.cer.comp+' trophy ceremony · tap to skip');
@@ -2287,7 +2287,7 @@ function cerTex(){
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc83d';c.font='700 46px Teko,Impact,sans-serif';c.fillText(G.cer.comp.toUpperCase(),512,62);
   c.fillStyle='#ffffff';c.font='700 118px Teko,Impact,sans-serif';c.fillText('CHAMPIONS',512,168);
   c.fillStyle='#b9cbe0';c.font='700 44px Teko,Impact,sans-serif';c.fillText(G.me.n.toUpperCase(),512,250);
-  c.fillStyle='#ffffff';c.font='700 34px Teko,Impact,sans-serif';c.fillText('SUPER OVER CUP',AD?250:512,327);
+  c.fillStyle='#ffffff';c.font='700 34px Teko,Impact,sans-serif';c.fillText('BLAST CRICKET',AD?250:512,327);
   if(AD)AD.stage(c,1024,352);
   CER_TEX={k,cv};return cv;
 }
@@ -2467,7 +2467,7 @@ function makeBoardTex(){
   for(let i=0;i<6;i++){const cv2=document.createElement('canvas');cv2.width=640;cv2.height=56;const c=cv2.getContext('2d');c.scale(2,2);
     c.font='600 22px Teko,Impact,sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillStyle='#0b1522';c.fillRect(0,0,320,28);
     const eco=ecoBoard(c,i,1,1,158,26);
-    if(!(eco||AD&&AD.board(c,i,1,1,158,26))){c.fillStyle=bc[i];c.fillRect(1,1,158,26);c.fillStyle='#0b1522';c.fillText('CRICKET CUP',80,15)}
+    if(!(eco||AD&&AD.board(c,i,1,1,158,26))){c.fillStyle=bc[i];c.fillRect(1,1,158,26);c.fillStyle='#0b1522';c.fillText('BLAST CRICKET',80,15)}
     c.setTransform(1,0,0,1,0,0);c.drawImage(cv2,0,0,320,56,320,0,320,56);cv2.scroll=!eco&&AD&&AD.scroll?AD.scroll(i):0;
     boardTex.push(cv2)}
 }

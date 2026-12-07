@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Advertise with Super Over Cup</title>
-<meta name="description" content="Put your brand on the boundary boards, the outfield, the scoreboard, the mid-innings time-out and the innings break in Super Over Cup, a browser cricket game.">
+<title>Advertise with Blast Cricket</title>
+<meta name="description" content="Put your brand on the boundary boards, the outfield, the scoreboard, the mid-innings time-out and the innings break in Blast Cricket, a browser cricket game.">
 <style>
 :root{
   --night:#07131f; --deep:#0b2033; --panel:#102a41; --panel2:#16364f; --line:#23496b;
@@ -51,12 +51,12 @@ ol li{margin-bottom:8px}
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><b>Super Over Cup</b><a class="btn" href="./">Play the game</a></header>
+  <header class="top"><b>Blast Cricket</b><a class="btn" href="./">Play the game</a></header>
 
   <div class="hero">
     <div>
       <h1>Put your brand <span>on the boundary</span></h1>
-      <p class="lead">Super Over Cup is a free cricket game that runs in any browser, on phones and computers. Every ball is played in front of the boundary boards, and every match has a scoreboard, a time-out and an innings break you can sponsor.</p>
+      <p class="lead">Blast Cricket is a free cricket game that runs in any browser, on phones and computers. Every ball is played in front of the boundary boards, and every match has a scoreboard, a time-out and an innings break you can sponsor.</p>
       <a class="btn primary" href="#contact">Book a slot</a>
     </div>
     <img src="ads/preview-field.jpg" alt="The game's ground, with the boundary boards and an outfield logo marked 'Your brand here'" width="1280" height="720">
@@ -131,7 +131,7 @@ ol li{margin-bottom:8px}
     if(!j)return;
     const c=typeof j.contact==='string'?j.contact.trim():'';
     const btn=document.getElementById('contactBtn'),t=document.getElementById('contactText');
-    if(/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c)){btn.href='mailto:'+c+'?subject='+encodeURIComponent('Advertising in Super Over Cup');btn.hidden=false;t.textContent='Email '+c+' and we will reply with dates and prices.'}
+    if(/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c)){btn.href='mailto:'+c+'?subject='+encodeURIComponent('Advertising in Blast Cricket');btn.hidden=false;t.textContent='Email '+c+' and we will reply with dates and prices.'}
     else if(/^https:\/\/[^\s"'<>]+$/.test(c)){btn.href=c;btn.hidden=false;t.textContent='Use our contact form and we will reply with dates and prices.'}
     if(typeof j.rates==='string'&&j.rates.trim())document.getElementById('rates').textContent=j.rates.trim().slice(0,400);
   }).catch(()=>{});

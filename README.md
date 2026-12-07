@@ -1,4 +1,4 @@
-# Super Over Cup
+# Blast Cricket
 
 A browser stick-cricket game. Pick your country and an opponent, toss, then bat and bowl over 1, 5, 10 or 20 overs. No balls and free hits, DRS reviews, and a super over on a tie.
 

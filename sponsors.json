@@ -19,12 +19,12 @@
   },
 
   "boards": [
-    { "slot": 1, "text": "Cricket Cup", "bg": "#ffc83d", "house": true },
+    { "slot": 1, "text": "Blast Cricket", "bg": "#ffc83d", "house": true },
     { "slot": 2, "name": "Your brand here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
     { "slot": 3, "text": "Your ad · here", "scroll": true, "url": "advertise.html", "house": true },
-    { "slot": 4, "text": "Cricket Cup", "bg": "#3ddc97", "house": true },
+    { "slot": 4, "text": "Blast Cricket", "bg": "#3ddc97", "house": true },
     { "slot": 5, "name": "Your brand here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
-    { "slot": 6, "text": "Cricket Cup", "bg": "#e5383b", "house": true }
+    { "slot": 6, "text": "Blast Cricket", "bg": "#e5383b", "house": true }
   ],
 
   "balloons": [
