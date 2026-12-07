@@ -1199,6 +1199,7 @@ function press(){
   if(G.paused){resumeGame();return}
   if(G.hold)return;
   if(G.phase==='tour'){endTour();return}
+  if(G.phase==='ceremony'){endCeremony();return}
   if(G.phase==='toss'||G.phase==='super'||G.phase==='review')return;
   if(G.phase==='drs'){const q=gt-G.drs.t0;if(q<DRS_V)G.drs.t0=gt-DRS_V;return}
   if(G.phase==='intro'){startBalls();return}
@@ -1528,6 +1529,7 @@ function update(dt){
     case'review':reviewTick();break;
     case'drs':if(gt-G.drs.t0>DRS_LEN)drsApply();break;
     case'tour':if(gt-G.pt>TOUR_LEN)endTour();break;
+    case'ceremony':if(gt-G.pt>CER_LEN)endCeremony();break;
     case'ready':if(G.walk&&G.walk.t0==null){if(G.over||G.bt[G.walk.i].out)G.walk=null;else G.walk.t0=gt}
       if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)){G.first=false;G.walk=null;nextBall()}break;
     case'runup':if(gt-G.pt>.78){G.phase='flight';G.tRel=gt;G.pt=gt;if(G.del.nb==='foot'){umpSig('nb',0);popup('NO BALL!',CX,200,'#ff9f43',58,1.1);sfx.wide()}if(G.inn===1){bowlComm(G.del);cpuSwing()}else setComm(G.del.type.label+' · '+G.del.kmh+' km/h',G.del.wide?'Going wide':'Time your swing')}break;
@@ -1594,11 +1596,11 @@ function finishMatch(e){
     h('div',{class:'actions'},
       h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},TR?(TR.done?'New '+G.tour.comp:'Next match'):'Play again'),
       h('button',{class:'btn',onclick:()=>{G=null;show('setup');setStep(1);renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
-      h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard')),
+      h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard'),TR&&TR.champ?h('button',{class:'btn',onclick:()=>startCeremony()},'Watch the ceremony again'):null),
     status));
-  $('overSum').hidden=true;if(AD)AD.result(box);placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
+  $('overSum').hidden=true;if(AD)AD.result(box);placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over&&G.phase!=='ceremony'){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
   try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
-  setHUD();if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup(TR&&TR.champ?'CHAMPIONS!':'CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
+  setHUD();if(win&&TR&&TR.champ)startCeremony();else if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup('CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
   if(!save)status.textContent='Practice match: not saved to your records. Switch to Normal or Hard to count.';
   else{
     const g0=G;pushRemote().catch(()=>{}).then(()=>{if(NET&&NET.on&&S.me&&g0.M){NET.finish(g0,win,PT,status);return}status.textContent=!S.me?'Playing as guest. Sign in with your email to keep records and join the leaderboard.':sharedSave==='shared'?'Saved to the shared leaderboard.':'Saved on this device. The shared leaderboard is not available for this view.'});
@@ -2212,6 +2214,122 @@ function drawTour(c){
   if(q<TOUR_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.8)';c.fillText('Tap to skip',W-26,H-22)}
   c.restore();
 }
+/* ============ the trophy ceremony: after winning a tournament final. A stage in the outfield behind the batting end,
+   the team in their kit, the captain lifting the cup, fireworks over the stands and confetti over the stage, with TV
+   captions. About 17 seconds; a tap skips it, and the result card has a button to watch it again. ============ */
+const CER_LEN=17,CER_LIFT=7.2,CER_Z=-16;
+function startCeremony(){
+  if(!G||!G.over)return;const box=$('result');box.hidden=true;
+  // the final's best batter from our card, the same pick as the man of the match
+  let bi=0;G.bt.forEach((b,i)=>{const x=G.bt[bi];if(b.runs>x.runs||(b.runs===x.runs&&b.sixes>x.sixes))bi=i});const pb=G.bt[bi];
+  const R=rngf(7),bursts=[];
+  const add=(t,big)=>{const a=Math.PI+(R()*2-1)*.85,rad=RR*(1.05+R()*.25);bursts.push({t,P:[Math.sin(a)*rad,34+R()*26+(big?8:0),PCZ+Math.cos(a)*rad],c:R()*6|0,big})};
+  for(const t of [.2,.8,1.5,2.3,3.1,3.9,4.8,5.8])add(t,0);for(const t of [CER_LIFT,CER_LIFT+.15,CER_LIFT+.3,CER_LIFT+.55,CER_LIFT+.8])add(t,1);
+  for(let t=CER_LIFT+1.6;t<CER_LEN-1;t+=.75+R()*.6)add(t,R()<.3);
+  const conf=[];for(let i=0;i<220;i++)conf.push([(R()*2-1)*11,R()*24,CER_Z+(R()*2-1)*7,R()*6.28,R()*5|0,.8+R()*.8]);
+  G.cer={t0:gt,bursts,conf,comp:G.tour?compName(G.tour.type):'Super Over Cup',pom:{n:G.roster[pb.n-1],r:pb.runs,b:pb.balls},line:$('result').querySelector('p')?$('result').querySelector('p').textContent:''};
+  G.phase='ceremony';G.pt=gt;G.cheer={t0:gt,lvl:1,dur:CER_LEN};applause(1,.1);
+  try{crackers(bursts.map(b=>b.t))}catch(e){}
+  setComm(G.me.n+' are the champions!','The '+G.cer.comp+' trophy ceremony · tap to skip');
+}
+function endCeremony(){if(!G||G.phase!=='ceremony')return;G.phase='done';G.cheer=null;const box=$('result');box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}
+/* the camera: from high over the ground down to the front of the stage, close in for the lift, then round to the side */
+function cerCam(q){
+  const K=[[0,.9,70,16,11],[3.6,.3,28,6,5],[CER_LIFT-.3,.02,11.5,2.9,2.3],[CER_LIFT+1.2,-.04,8.6,2.3,2.6],[11.5,-.3,16,2.8,4.6],[CER_LEN,-.75,21,3.2,5.4]];
+  let i=0;while(i<K.length-2&&q>K[i+1][0])i++;const a=K[i],b=K[i+1],u=clamp((q-a[0])/(b[0]-a[0]),0,1),e=u*u*(3-2*u),L=j=>lerp(a[j],b[j],e);
+  const th=L(1),d=L(2),eye=[Math.sin(th)*d,L(3),CER_Z+Math.cos(th)*d],tg=[0,L(4),CER_Z-.3];
+  const cam=mkCam(eye,tg,560,480,270);const f=[tg[0]-eye[0],tg[1]-eye[1],tg[2]-eye[2]],l=Math.hypot(...f);cam.f=f.map(v=>v/l);cam.eye=eye;cam.tg=tg;return cam;
+}
+const FW_COL=[['#ffc83d','#fff3c4'],['#4cc9f0','#ffffff'],['#ff5d5d','#ffc83d'],['#3ddc97','#ffffff'],['#c4a7ff','#4cc9f0'],['#ff9933','#ffffff']];
+/* fireworks in the world: each spark's place is worked out from the burst's age, so nothing is stored per spark */
+function fireworks3D(c,cam,q,day){
+  c.save();if(!day)c.globalCompositeOperation='lighter';
+  for(const b of G.cer.bursts){const a=q-b.t;if(a<-.7||a>2.4)continue;
+    if(a<0){const k=1+a/.7,p0=[b.P[0],lerp(20,b.P[1],k),b.P[2]];if(tDep(cam,p0)<2)continue;const p=cam.p(...p0);c.fillStyle='#fff6d8';c.beginPath();c.arc(p.x,p.y,Math.max(1.2,.6*p.s),0,7);c.fill();continue}
+    if(tDep(cam,b.P)<2)continue;const n=b.big?90:64,v=(b.big?30:22)*(day?1.25:1),cols=FW_COL[b.c],fade=clamp(1-(a-1.2)/1.2,0,1);
+    if(a<.25){const p=cam.p(...b.P);c.globalAlpha=1-a/.25;const r=Math.max(8,9*p.s);const g=c.createRadialGradient(p.x,p.y,1,p.x,p.y,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill()}
+    const out=(1-Math.exp(-a*2.2))/2.2,drop=1.6*a*a;
+    for(let k=0;k<n;k++){const z=1-2*(k+.5)/n,rr=Math.sqrt(1-z*z),ph=k*2.39996+b.t*7,dx=Math.cos(ph)*rr,dy=z,dz=Math.sin(ph)*rr;
+      const P=[b.P[0]+dx*v*out,b.P[1]+dy*v*out-drop,b.P[2]+dz*v*out];if(tDep(cam,P)<2)continue;const p=cam.p(...P),sz=Math.max(1.1,(day?.75:.55)*p.s);
+      // a short trail back along the spark's path, then the spark
+      const a2=Math.max(0,a-.12),o2=(1-Math.exp(-a2*2.2))/2.2,P2=[b.P[0]+dx*v*o2,b.P[1]+dy*v*o2-1.6*a2*a2,b.P[2]+dz*v*o2],p2=cam.p(...P2);
+      c.globalAlpha=fade*.45;c.strokeStyle=cols[k%2];c.lineWidth=sz*.9;c.beginPath();c.moveTo(p2.x,p2.y);c.lineTo(p.x,p.y);c.stroke();
+      c.globalAlpha=fade*(.75+.25*Math.sin(q*30+k));c.fillStyle=cols[k%2];c.beginPath();c.arc(p.x,p.y,sz,0,7);c.fill()}}
+  c.restore();
+}
+/* the cup: our own design, a gold bowl with two handles and a ball on top, on a dark plinth. Drawn upright at p, s px a metre */
+function drawTrophy(c,x,y,s,shine){
+  const u=s;if(u<2)return;c.save();c.translate(x,y);c.lineJoin='round';
+  const gold=c.createLinearGradient(-.2*u,0,.2*u,0);gold.addColorStop(0,'#8a5a12');gold.addColorStop(.35,'#ffd75e');gold.addColorStop(.55,'#fff1b8');gold.addColorStop(1,'#b47a1a');
+  c.fillStyle='#1b2433';c.fillRect(-.11*u,-.09*u,.22*u,.09*u);c.fillStyle='#c99400';c.fillRect(-.11*u,-.095*u,.22*u,.012*u);
+  c.fillStyle=gold;c.beginPath();c.moveTo(-.07*u,-.095*u);c.lineTo(.07*u,-.095*u);c.lineTo(.03*u,-.2*u);c.lineTo(.03*u,-.27*u);c.lineTo(-.03*u,-.27*u);c.lineTo(-.03*u,-.2*u);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-.17*u,-.5*u);c.quadraticCurveTo(-.17*u,-.29*u,0,-.27*u);c.quadraticCurveTo(.17*u,-.29*u,.17*u,-.5*u);c.closePath();c.fill();
+  c.strokeStyle=gold;c.lineWidth=Math.max(1,.028*u);for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*.16*u,-.47*u);c.bezierCurveTo(sd*.27*u,-.48*u,sd*.27*u,-.33*u,sd*.1*u,-.31*u);c.stroke()}
+  c.fillStyle='#fff1b8';c.fillRect(-.17*u,-.5*u,.34*u,.016*u);
+  const bg=c.createRadialGradient(-.03*u,-.6*u,.01*u,0,-.57*u,.08*u);bg.addColorStop(0,'#ffffff');bg.addColorStop(.5,'#ffe48a');bg.addColorStop(1,'#a8740f');c.fillStyle=bg;c.beginPath();c.arc(0,-.57*u,.07*u,0,7);c.fill();
+  if(shine>0){c.globalCompositeOperation='lighter';c.globalAlpha=shine;c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,.012*u);for(let k=0;k<4;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*.09*u-.06*u,-.42*u+Math.sin(a)*.09*u);c.lineTo(-Math.cos(a)*.09*u-.06*u,-.42*u-Math.sin(a)*.09*u);c.stroke()}}
+  c.restore();
+}
+/* the backdrop behind the stage, painted once per ceremony */
+let CER_TEX=null;
+function cerTex(){
+  const k=G.me.n+'|'+G.cer.comp+'|'+(AD?'b':'');if(CER_TEX&&CER_TEX.k===k)return CER_TEX.cv;
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=352;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,352);g.addColorStop(0,'#0b2a4a');g.addColorStop(1,'#061526');c.fillStyle=g;c.fillRect(0,0,1024,352);
+  c.fillStyle=G.me.k;c.fillRect(0,300,1024,52);c.fillStyle='#ffc83d';c.fillRect(0,294,1024,6);c.fillRect(0,0,1024,8);
+  const R=rngf(3);for(let i=0;i<70;i++){c.fillStyle=`rgba(255,215,94,${.15+R()*.35})`;c.beginPath();c.arc(R()*1024,10+R()*270,1+R()*2.2,0,7);c.fill()}
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc83d';c.font='700 46px Teko,Impact,sans-serif';c.fillText(G.cer.comp.toUpperCase(),512,62);
+  c.fillStyle='#ffffff';c.font='700 118px Teko,Impact,sans-serif';c.fillText('CHAMPIONS',512,168);
+  c.fillStyle='#b9cbe0';c.font='700 44px Teko,Impact,sans-serif';c.fillText(G.me.n.toUpperCase(),512,250);
+  c.fillStyle='#ffffff';c.font='700 34px Teko,Impact,sans-serif';c.fillText('SUPER OVER CUP',AD?250:512,327);
+  if(AD)AD.stage(c,1024,352);
+  CER_TEX={k,cv};return cv;
+}
+function drawCeremony(c){
+  const q=gt-G.pt,cam=cerCam(q),VG=venueG(),Z=CER_Z,lk=clamp((q-CER_LIFT)/.9,0,1),lift=lk*lk*(3-2*lk);
+  c.save();c.lineJoin='round';
+  drawGround(c,cam);drawStadium(c,cam,null,boardTex,1);
+  fireworks3D(c,cam,q,VG.day>=1);
+  // the backdrop on two posts, then the stage: a low platform with a gold edge
+  {const tex=cerTex(),TL=[8,6.2,Z-3.2],TR=[-8,6.2,Z-3.2],BL=[8,.7,Z-3.2];
+    c.strokeStyle='#2a3646';c.lineWidth=4;tLine(c,cam,[[-8,0,Z-3.2],[-8,6.4,Z-3.2]]);tLine(c,cam,[[8,0,Z-3.2],[8,6.4,Z-3.2]]);
+    if(tDep(cam,TL)>2&&tDep(cam,TR)>2&&tDep(cam,BL)>2){const a=cam.p(...TL),b=cam.p(...TR),d=cam.p(...BL);c.save();c.transform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);c.drawImage(tex,0,0,1,1);c.restore()}}
+  const top=[[-7,.7,Z-3],[7,.7,Z-3],[7,.7,Z+2],[-7,.7,Z+2]],front=[[-7,0,Z+2],[7,0,Z+2],[7,.7,Z+2],[-7,.7,Z+2]];
+  c.fillStyle='#16324f';if(tPoly(c,cam,top))c.fill();c.fillStyle='#0b1c2e';if(tPoly(c,cam,front))c.fill();
+  c.strokeStyle='#ffc83d';c.lineWidth=3;tLine(c,cam,[[-7,.7,Z+2],[7,.7,Z+2]]);
+  // the team: six behind, five in front, the captain in the middle with the cup
+  const kit=G.me.k,trim=jerseyTrim(G.me.t),ppl=[];
+  for(let i=0;i<11;i++){const back=i>=5,col=back?i-5:i,n=G.roster[i]||'',L=i===0&&G.myL&&G.myL.name&&G.myL.name.trim()?G.myL:lookOf(n);
+    const x=i===0?0:back?(col-2.5)*1.9:[0,-1.7,1.7,-3.4,3.4][col],z=back?Z-1.7:Z+.4+(i===0?.3:0);
+    ppl.push({i,x,z,L,n})}
+  const E=cam.eye;ppl.sort((a,b)=>Math.hypot(b.x-E[0],b.z-E[2])-Math.hypot(a.x-E[0],a.z-E[2]));
+  let cup=null;
+  for(const p of ppl){const jump=q>CER_LIFT?Math.max(0,Math.sin(q*6.5+p.i*1.7))*.16*(p.i?1:0):0;
+    const o={x:p.x,z:p.z,yaw:Math.atan2(E[0]-p.x,E[2]-p.z)*.35,lift:.7+jump,kit,trim,cap:true,look:p.L,sleeves:false,back:[p.n.split(' ').pop().toUpperCase(),p.L.num]};
+    if(p.i===0){const hy=lerp(1.22,2.06,lift),hz=.2-lift*.08;o.hands=[[-.13,hy,hz],[.13,hy,hz]];o.hy=0}
+    else if(q>CER_LIFT-.2){const w=Math.sin(q*5+p.i)*.12;o.hands=[[-.34,1.92+w,.08],[.34,1.92-w,.08]]}
+    else o.hands=[[-.3,1.05,.18],[.3,1.05,.18]];
+    body3(c,cam,o);
+    if(p.i===0){const sy=Math.sin(o.yaw),cy=Math.cos(o.yaw),hy=lerp(1.22,2.06,lift)+.02,hz=.2-lift*.08,P=[p.x+sy*hz,hy+.7,p.z+cy*hz];if(tDep(cam,P)>.5){const pp=cam.p(...P);cup={x:pp.x,y:pp.y,s:pp.s}}}}
+  if(cup)drawTrophy(c,cup.x,cup.y,cup.s,q>CER_LIFT?.5+.5*Math.sin(q*8):0);
+  // confetti over the stage after the lift: paper squares that tumble as they fall
+  if(q>CER_LIFT-.1){const a=q-CER_LIFT+.1,pal=['#ffc83d','#ffffff','#e5383b','#4cc9f0',kit];
+    for(const f of G.cer.conf){const y=f[1]+16-a*2.4*f[5];if(y<.75||y>30)continue;const P=[f[0]+Math.sin(a*1.3+f[3])*.6,y,f[2]+Math.cos(a+f[3])*.4];if(tDep(cam,P)<1)continue;
+      const p=cam.p(...P),sz=Math.max(1.5,.11*p.s),fl=Math.abs(Math.sin(a*6+f[3]));c.fillStyle=pal[f[4]];c.fillRect(p.x-sz/2,p.y-sz*fl/2,sz,Math.max(1,sz*fl))}}
+  // TV captions
+  c.textBaseline='middle';
+  c.fillStyle='rgba(5,13,24,.82)';c.beginPath();c.roundRect(20,18,300,42,10);c.fill();c.fillStyle='#ffc83d';c.beginPath();c.roundRect(27,25,84,28,7);c.fill();
+  c.font='700 26px Teko,Impact,sans-serif';c.textAlign='left';c.fillStyle='#05080d';c.fillText('FINAL',43,40);c.fillStyle='#fff';c.fillText(G.cer.comp.toUpperCase(),122,40);
+  const plate=(t0,t1,title,sub,col)=>{const k=Math.min(clamp((q-t0)/.35,0,1),clamp((t1-q)/.35,0,1));if(k<=0)return;
+    c.save();c.globalAlpha=k;const y=H-132+(1-k)*24;c.fillStyle='rgba(5,13,24,.88)';c.beginPath();c.roundRect(60,y,W-120,88,14);c.fill();c.fillStyle=col;c.fillRect(60,y+10,10,68);
+    c.textAlign='left';c.font='700 50px Teko,Impact,sans-serif';c.fillStyle='#fff';c.fillText(title,92,y+32,W-180);c.font='600 24px Barlow,system-ui,sans-serif';c.fillStyle='#b9cbe0';c.fillText(sub,94,y+66,W-180);c.restore()};
+  plate(.6,CER_LIFT-.6,G.me.n.toUpperCase()+' WIN THE '+G.cer.comp.toUpperCase(),G.cer.line,G.me.k);
+  plate(CER_LIFT+.3,CER_LIFT+4.6,'CHAMPIONS!',G.me.n+' lift the '+G.cer.comp+' trophy','#ffc83d');
+  plate(CER_LIFT+5,CER_LEN-.4,'PLAYER OF THE FINAL',G.cer.pom.n+' · '+G.cer.pom.r+' off '+G.cer.pom.b+(G.cer.pom.b===1?' ball':' balls'),'#3ddc97');
+  if(q>CER_LIFT-.1&&q<CER_LIFT+1.4){const k=Math.min(1,(q-CER_LIFT+.1)/.25,(CER_LIFT+1.4-q)/.4);c.save();c.globalAlpha=k;c.font='700 120px Teko,Impact,sans-serif';c.textAlign='center';c.lineWidth=10;c.strokeStyle='rgba(5,13,24,.85)';c.strokeText('CHAMPIONS',W/2,H*.2);c.fillStyle='#ffc83d';c.fillText('CHAMPIONS',W/2,H*.2);c.restore()}
+  if(q<CER_LEN-.8){c.font='600 22px Barlow,system-ui,sans-serif';c.textAlign='right';c.fillStyle='rgba(255,255,255,.85)';c.fillText('Tap to skip',W-26,H-22)}
+  c.restore();
+}
 /* ============ DRS: the on-field umpire, reviews, and the third umpire's ball tracking and edge detection ============
    ICC men's T20I playing conditions, Appendix D: 2 unsuccessful reviews per side per innings (1 in a super over);
    an LBW review lost only on umpire's call is kept; 15 seconds to ask. Zones: the stumps are 22.86 cm wide and
@@ -2530,7 +2648,7 @@ function body3(c,cam,o){
   const limb=(a,m,b,col,w,col2)=>{const A=P(a),M=P(m),B=P(b);c.strokeStyle=OUT;c.lineWidth=w+edge(.06);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(M.x,M.y);c.lineTo(B.x,B.y);c.stroke();
     c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(M.x,M.y);if(!col2)c.lineTo(B.x,B.y);c.stroke();if(col2){c.strokeStyle=col2;c.lineWidth=w*.86;c.beginPath();c.moveTo(M.x,M.y);c.lineTo(B.x,B.y);c.stroke()}};
   c.lineCap='round';c.lineJoin='round';
-  {const g=P([bx,0,bz]);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(g.x,g.y,Math.max(2,.38*g.s),Math.max(1,.12*g.s),0,0,7);c.fill()}
+  {const g=P([bx,lift,bz]);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(g.x,g.y,Math.max(2,.38*g.s),Math.max(1,.12*g.s),0,0,7);c.fill()}
   const L=o.look||PL_DEF,sk=SKIN_T[L.skin]||SKIN_T[2],kit=o.kit,kitD=shade(kit,.72);
   const dL=tDep(cam,shL),dR=tDep(cam,shR),leftBack=dL>dR,leg=o.pads?'#f4f6f8':(o.legs||'#eef3f8'),lgw=lw(o.pads?.16:.12);
   const drawLeg=s=>{const f=s==='L'?fL:fR,K=knee(f,s==='L'?-1:1),F=foot(f);limb(hip,K,F,leg,lgw);
@@ -2738,7 +2856,7 @@ function render(){
   if(!G){c.drawImage(bg,0,0);return}
   const ph=G.phase,fx=G.fx,follow=fx&&fx.tl&&(ph==='after'||ph==='flight')&&gt>=fx.t0,walk=!follow&&walkOn(),cam=follow?followCam():walk?walkCam():CAM;
   // camera changes (other than lifting into the follow camera, which moves smoothly) keep the last frame and fade it out
-  {const m=follow?1:walk?2:0;{const st=$('stage');if(st.classList.contains('cu')!==walk)st.classList.toggle('cu',walk)}if(G.camMode!=null&&m!==G.camMode&&!(G.camMode===0&&m===1)){XF.width=cv.width;XF.height=cv.height;XF.getContext('2d').drawImage(cv,0,0);G.xf=gt}G.camMode=m}
+  {const m=follow?1:walk?2:0;{const st=$('stage'),cu=walk||ph==='ceremony';if(st.classList.contains('cu')!==cu)st.classList.toggle('cu',cu)}if(G.camMode!=null&&m!==G.camMode&&!(G.camMode===0&&m===1)){XF.width=cv.width;XF.height=cv.height;XF.getContext('2d').drawImage(cv,0,0);G.xf=gt}G.camMode=m}
   let ox=0,oy=0;if(G.shake>0&&store.get('sc.shake',true)){ox=(Math.random()*2-1)*G.shake*14;oy=(Math.random()*2-1)*G.shake*8}
   c.setTransform(PX,0,0,PX,ox*PX,oy*PX);
   if(follow||walk){drawGround(c,cam);drawStadium(c,cam,null,boardTex,1);stumps3(c,cam,20.12)}
@@ -2768,7 +2886,7 @@ function render(){
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
   if(ph==='flight'&&d){c.font='600 24px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='rgba(5,13,24,.7)';const tx=d.type.label+' · '+d.kmh+' km/h';const w=c.measureText(tx).width+22;const [x0,y0]=topSlot(w);c.beginPath();c.roundRect(x0,y0,w,34,10);c.fill();c.fillStyle='#fff';c.fillText(tx,x0+11,y0+17)}
   drawRules(c);if(ph==='toss')drawToss(c);if(ph==='drs')drawDRS(c);
-  rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);
+  rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);if(ph==='ceremony')drawCeremony(c);
 }
 /* FREE HIT banner while one is on; the TV panel that shows why a ball was a no ball */
 /* the top-centre spot for a label w wide, moved clear of the score bug */
@@ -3116,6 +3234,10 @@ const AD=(()=>{
   // the player's team: a logo across the chest of the shirt, and a sticker on the bat
   const mark=k=>{const s=one(k);if(!s)return null;const im=img(s.logo);return{t:txt(s.text||s.name).toUpperCase().slice(0,14),im:ok(im)?im:null,fg:col(s.fg,'')}};
   const chest=()=>mark('jersey'),bat=()=>mark('bat');
+  // the trophy ceremony's backdrop: the presenting brand in the bottom band (painted on a 1024 x 352 texture)
+  function stage(c,w,hh){const s=one('ceremony');if(!s)return;const im=img(s.logo);c.fillStyle='rgba(5,13,24,.55)';c.fillRect(w-330,hh-52,330,52);
+    c.fillStyle='#b9cbe0';c.font='600 20px Barlow,system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillText('PRESENTED BY',w-200,hh-26);
+    if(ok(im))contain(c,im,w-190,hh-50,180,48,4);else{c.fillStyle='#ffffff';c.font='700 30px Teko,Impact,sans-serif';c.textAlign='left';c.fillText(txt(s.text||s.name).toUpperCase().slice(0,14),w-186,hh-24)}}
   // hot air balloon i+1 (day and dusk grounds): a word or a logo on the band round its middle, and its colour
   function balloon(i){const s=pick('balloons',i+1,i);if(!s)return null;const im=img(s.logo);return{t:txt(s.text||s.name).toUpperCase().slice(0,14),im:ok(im)?im:null,bg:col(s.bg,''),fg:col(s.fg,'#0b1522')}}
   // the image for outfield logo spot i+1 (the 3D view paints it on the grass just inside the rope)
@@ -3179,7 +3301,7 @@ const AD=(()=>{
   function refresh(force){if(!cfg)return;const s2=picks();if(!force&&s2===sig)return;sig=s2;renderStrip();try{buildBG()}catch(e){}}
   function apply(j){
     if(!j||typeof j!=='object')return;cfg=j;sig='';
-    const srcs=[...list('boards'),...list('ground'),...list('balloons'),...list('jersey'),...list('bat')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
+    const srcs=[...list('boards'),...list('ground'),...list('balloons'),...list('jersey'),...list('bat'),...list('ceremony')].map(x=>safeImg(x.logo)).concat(list('screen').map(x=>safeImg(x.image))).filter(Boolean);
     Promise.all(srcs.map(v=>new Promise(res=>{const im=img(v);if(im.complete)res();else{im.addEventListener('load',res);im.addEventListener('error',res)}}))).then(()=>refresh(true));
     refresh(true);
   }
@@ -3192,7 +3314,7 @@ const AD=(()=>{
     sel.addEventListener('change',()=>{store.set('sc.adRegion',sel.value);REG=place();refresh(true)});
     return h('div',{class:'opt reg'},h('div',{},h('b',{text:'Ads for'}),h('small',{text:'Regional ads follow your country, read from this device\'s time zone. Nothing is sent anywhere.'})),sel)}
   fetch('sponsors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(apply).catch(()=>{});
-  return{board,scroll,balloon,chest,bat,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
+  return{board,scroll,balloon,chest,bat,stage,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};
 })();
 /*ADS:END*/
