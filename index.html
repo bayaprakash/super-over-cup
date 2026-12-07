@@ -177,6 +177,16 @@ details.add[open] summary::before{content:"– "}
 .dot.x{background:#6d3b9c;color:#fff;border-color:#9a63d1}
 .hit{min-width:150px;border:0;border-radius:18px;font-family:var(--font-d);font-size:44px;font-weight:700;letter-spacing:.06em;background:linear-gradient(180deg,#ff6a6d,var(--ball));color:#fff;box-shadow:0 8px 0 #8d1417,0 14px 28px #e5383b44;padding:0 22px}
 .hit:active{transform:translateY(4px);box-shadow:0 4px 0 #8d1417}
+.dev-mobile #hitBtn,.dev-mobile .rot{display:none!important}
+.turn{position:fixed;inset:0;z-index:400;background:#06101af2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--ink)}
+.turn[hidden]{display:none}
+.turn b{font-family:var(--font-d);font-size:34px;line-height:1.1}
+.turn p{margin:0;color:var(--mute);max-width:300px}
+.turn .btn{margin-top:10px}
+.turn-ph{width:64px;height:110px;border:4px solid var(--gold);border-radius:14px;position:relative;animation:turnph 2.4s ease-in-out infinite}
+.turn-ph i{position:absolute;left:50%;bottom:7px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:var(--gold)}
+@keyframes turnph{0%,25%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.turn-ph{animation:none;transform:rotate(-90deg)}}
 .hint{color:var(--mute);font-size:13.5px;margin:10px 2px 0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}
 
@@ -217,6 +227,8 @@ details.add[open] summary::before{content:"– "}
   #viewMatch.fs .under{order:3;display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(96px,1fr);gap:10px;margin:10px 12px calc(12px + env(safe-area-inset-bottom))}
   #viewMatch.fs .hit{min-height:96px;height:100%;font-size:clamp(44px,14vw,76px);border-radius:24px}
   #viewMatch.fs .rot{display:none!important}
+  .dev-mobile #viewMatch.fs .under{grid-template-rows:auto minmax(80px,1fr)}
+  .dev-mobile #viewMatch.fs .under::after{content:'Tap anywhere to play';display:grid;place-items:center;border:2px dashed var(--line);border-radius:24px;color:var(--mute);font-family:var(--font-d);font-size:30px;letter-spacing:.04em}
   #viewMatch.fs .stage .bug{display:none}
   #viewMatch.fs .hud .score .big{font-size:44px}
   #viewMatch.fs .hud .chase{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -579,6 +591,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
         </div>
       </div>
       <div id="result" hidden aria-live="polite"></div>
+      <div class="turn" id="turn" hidden role="dialog" aria-modal="true" aria-labelledby="turnH"><div class="turn-ph" aria-hidden="true"><i></i></div><b id="turnH">Turn your phone sideways</b><p>The pitch, the ball and the field all get bigger. The game waits for you.</p><button class="btn" type="button" id="turnSkip">Keep playing upright</button></div>
       <div class="under">
         <div class="comm" aria-live="polite"><b id="commHead">Get ready</b><span id="commSub"></span><div class="dots" id="dots" aria-label="This over"></div></div>
         <button class="hit" id="hitBtn" aria-label="Swing the bat">HIT</button>
@@ -605,6 +618,15 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
 <script>
 (()=>{
 'use strict';
+/* ============ device: mobile (phone), tablet, mac or pc ============
+   iPads ask for desktop sites and report a Mac; Macs have no touch screen, so a Mac that reports touch is an iPad.
+   A phone is a touch device whose short screen side is under 600 css px (or says Mobile). */
+const DEVICE=(()=>{const n=navigator,ua=n.userAgent||'',tp=n.maxTouchPoints||0,mq=q=>!!(window.matchMedia&&matchMedia(q).matches),
+  coarse=mq('(pointer:coarse)'),touch=tp>0||coarse||'ontouchstart' in window,short=Math.min(screen.width||innerWidth,screen.height||innerHeight),
+  mac=/Macintosh/.test(ua),phoneUA=/iPhone|iPod|Android.+Mobile|Windows Phone|Mobi/.test(ua);
+  const k=/iPad/.test(ua)?'tablet':phoneUA?'mobile':mac&&tp>0?'tablet':touch&&coarse&&short<600?'mobile':/Android/.test(ua)||(touch&&coarse&&!mac)?'tablet':mac?'mac':'pc';
+  return{k,touch,phone:k==='mobile',hand:k==='mobile'||k==='tablet'}})();
+document.documentElement.classList.add("dev-"+DEVICE.k);
 /* ============ data ============ */
 const BASE_COUNTRIES=[
  {n:'India',k:'#1d6fe0',t:'#ff9933',s:90},{n:'Australia',k:'#f5c518',t:'#0b6b3a',s:90},
@@ -953,7 +975,7 @@ function show(v){
   if(v==='match')$('viewMatch').classList.add('fs');else try{document.querySelector('main').scrollTop=0}catch(e){}
   $('tabPlay').setAttribute('aria-selected',String(v==='setup'||v==='match'));$('tabBoard').setAttribute('aria-selected',String(v==='board'));$('tabLocker').setAttribute('aria-selected',String(v==='locker'));
   if(v==='board')renderBoard();if(v==='locker'){ecoLoad();renderLocker();try{window.scrollTo(0,0)}catch(e){}}if(v==='setup'){ecoMsg='';renderEcoStrip()}
-  if(v==='match')resizeCanvas();
+  if(v==='match')resizeCanvas();syncTurn();
 }
 $('tabPlay').addEventListener('click',()=>show(G&&!G.over&&G.started?'match':(G?'match':'setup')));
 $('backBtn').addEventListener('click',goBack);$('setBtn').addEventListener('click',()=>show('settings'));$('coinPill').addEventListener('click',()=>show('locker'));
@@ -1055,7 +1077,7 @@ function newMatch(opt){
      roster:rosterFor(me.n).map((n,i)=>i===0&&myName()?myName():n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
   gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;$('toss').hidden=true;if(AD)AD.hide();
-  G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introNote').textContent='Swing with Space, a click or a tap. Hit as the ball reaches the bat. Too early or too late and you can get out.';
+  G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introNote').textContent=(DEVICE.phone?'Tap the screen to swing.':'Swing with Space, a click or a tap.')+' Hit as the ball reaches the bat. Too early or too late and you can get out.';
   G.phase='intro';G.hold=null;$('intro').hidden=false;$('introTour').hidden=!tourOK()||!(M.stage==='main1'||(M.order==='chase'&&M.stage==='main2'));
   $('introTag').textContent=(so?'Super over'+(M.so.length>0?' '+(M.so.length+1):'')+' · 6 balls, 2 wickets':plural(ov,'over'))+' · '+dif.label+' · '+gd.n;
   const tl=M.tossTxt?M.tossTxt+'. ':'';
@@ -1255,7 +1277,7 @@ function setupBowl(){
   // the batting side wears G.me's kit and the fielding side G.op's, so the two swap for this innings
   G.inn=1;G.me=op;G.op=me;G.roster=rosterFor(op.n);G.myL=null;G.opRoster=R.slice(1,11).concat([R[0]]);if(mn)LOOKS[mn]=myLook();
   G.pw=1;G.dir=null;G.bw={type:'fast',line:1,len:1,xc:0,dl:0,last:[]};G.drag=null;G.bm=null;const M=G.M,so=M.stage==='so1'||M.stage==='so2',tgt=chasing();
-  $('aim').hidden=true;$('foot').hidden=true;$('hitBtn').textContent='BOWL';const dg=dragAim();$('introNote').textContent=dg?'Drag on the pitch to aim and let go to run in, then tap in the green. Keys 1 to 6 pick the delivery, the arrows move the aim.':'Bowl with Space, a click or a tap. Keys 1 to 6 pick the delivery, the arrows the line and length.';
+  $('aim').hidden=true;$('foot').hidden=true;$('hitBtn').textContent='BOWL';const dg=dragAim();$('introNote').textContent=dg?(DEVICE.hand?'Slide a finger anywhere to move the target, let go to run in, then tap in the green.':'Drag on the pitch to aim and let go to run in, then tap in the green. Keys 1 to 6 pick the delivery, the arrows move the aim.'):DEVICE.phone?'Tap the screen to run in, then tap in the green. Pick the delivery and the line and length on the panel.':'Bowl with Space, a click or a tap. Keys 1 to 6 pick the delivery, the arrows the line and length.';
   $('introTitle').textContent=so?'Super over: you bowl':tgt?'Defend '+(G.target-1):me.n+' to bowl';
   const how=dg?' Pick the delivery, drag on the pitch to where it should land, let go and tap again in the green.':' Pick the delivery, line and length, tap Bowl to start the meter and tap again in the green.';
   $('introText').textContent=so?(tgt?op.n+' need '+G.target+' from 6 balls with two wickets.':'One over at '+op.n+': they have two wickets.')+how:tgt?'You made '+M.main.runs+'/'+M.main.wk+'. '+op.n+' need '+G.target+' from '+G.maxBalls+' balls.'+how:(M.tossTxt?M.tossTxt+'. ':'')+'Bowl '+plural(G.overs,'over')+' at '+op.n+'.'+how+' Then you chase what they make. '+G.pc.n+' pitch: '+G.pc.play;
@@ -1271,7 +1293,7 @@ function renderBowl(){
   BLINE.forEach(([l],i)=>Li.append(b(l,bw.line===i,()=>bwSet('line',i))));
   BLEN.forEach(([l],i)=>Le.append(b(l,!fix&&bw.len===i,()=>bwSet('len',i),fix)));
   const dg=dragAim(),M=$('bpMode');$('bpLL').hidden=dg;
-  $('bpHint').textContent=(G.bouncers||0)>=RULES.BOUNCERS&&bw.type==='bouncer'?'Bouncer used this over: another is a no ball':G.freeHit?'Free hit: they cannot be out bowled, caught, LBW or stumped':dg?'Drag on the pitch to aim, let go to run in':'Tap Bowl, then tap again in the green';
+  $('bpHint').textContent=(G.bouncers||0)>=RULES.BOUNCERS&&bw.type==='bouncer'?'Bouncer used this over: another is a no ball':G.freeHit?'Free hit: they cannot be out bowled, caught, LBW or stumped':dg?(DEVICE.hand?'Slide anywhere to aim, let go to run in':'Drag on the pitch to aim, let go to run in'):DEVICE.phone?'Tap the pitch to run in, then again in the green':'Tap Bowl, then tap again in the green';
   M.textContent=dg?'Buttons':'Drag';M.setAttribute('aria-label',dg?'Aim with line and length buttons':'Aim by dragging on the pitch');
   M.onpointerdown=e=>{e.preventDefault();e.stopPropagation();store.set('sc.baim',dg?'buttons':'drag');renderBowl()};
 }
@@ -1295,21 +1317,41 @@ function aimAt(sx,sy){
   bw.xc=clamp(A.xr+(P[0]-A.xr)/ub,-1.1,1.1);aimIx(bw);
 }
 const aimOK=()=>!!(G&&view==='match'&&G.inn===1&&dragAim()&&G.phase==='ready'&&!G.bm&&!G.hold&&!G.paused&&!G.over&&!walkOn());
-// a finger hides what is under it: on touch the target sits a little above the fingertip
-function aimPt(e){const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k-(e.pointerType==='touch'?30:0)]}
-function aimDown(e){if(!aimOK())return false;ac();G.drag={id:e.pointerId};try{stage.setPointerCapture(e.pointerId)}catch(_){}aimAt(...aimPt(e));return true}
+function aimPt(e){const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
+/* a mouse points straight at the spot. A finger would hide it, so touch works like a trackpad: slide anywhere and the
+   target moves the same way, at a fixed rate per css pixel whatever the screen (about 220 px across the full line,
+   160 px from shortest to fullest); a tap without sliding bowls where the target already is */
+const AIM_KX=.01,AIM_KY=.0017;
+function aimDown(e){if(!aimOK())return false;ac();const rel=e.pointerType!=='mouse';G.drag={id:e.pointerId,rel,q:[e.clientX,e.clientY]};try{stage.setPointerCapture(e.pointerId)}catch(_){}if(!rel)aimAt(...aimPt(e));return true}
+function aimMove(e){const d=G.drag;if(!d.rel){aimAt(...aimPt(e));return}
+  const s=CAMK==='bowl'?1:-1;aimNudge(-s*(e.clientX-d.q[0])*AIM_KX,-s*(e.clientY-d.q[1])*AIM_KY);d.q=[e.clientX,e.clientY]}
+/* while aiming, the pitch shows where each length lands for this delivery: short, good length and full (yorkers and
+   bouncers have a fixed length, so they get none). The bands follow lenIx, the same split the commentary uses. */
+function aimZones(c,cam,bw){
+  const ty=bwType(bw.type),f=aimF(ty),z=d=>zOfUb(clamp(ty.ub+d,0,.97),f),hi=Math.min(AIM_DL[1],.97-ty.ub),
+    B=[[AIM_DL[0],-.06,'Short','rgba(255,111,97,.16)'],[-.06,.05,'Good','rgba(126,231,135,.17)'],[.05,hi,'Full','rgba(108,200,255,.16)']],x=1.32;
+  c.save();c.textAlign='center';c.textBaseline='middle';c.font='600 15px Barlow,system-ui,sans-serif';
+  for(const [a,b,n,col] of B){if(b<=a)continue;const za=z(a),zb=z(b);
+    if(tPoly(c,cam,[[-x,0,za],[x,0,za],[x,0,zb],[-x,0,zb]])){c.fillStyle=col;c.fill()}
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.setLineDash([5,6]);tLine(c,cam,[[-x,0,zb],[x,0,zb]]);c.setLineDash([]);
+    const m=(za+zb)/2;if(tDep(cam,[x,0,m])>1&&Math.abs(cam.p(0,0,za).y-cam.p(0,0,zb).y)>=14){/* names only where the band has room for them */const s=CAMK==='bowl'?-1:1,p=cam.p(-s*(x+.75),0,m);c.fillStyle='rgba(5,13,24,.55)';const w=c.measureText(n).width+12;c.beginPath();c.roundRect(p.x-w/2,p.y-10,w,20,6);c.fill();c.fillStyle='#fff';c.fillText(n,p.x,p.y+1)}}
+  c.restore();
+}
 /* the target on the pitch and the ball's path along the ground: release, bounce, on to the stumps */
 function bowlAim(c,cam){
   const bw=G.bw,A=aimSpot(bw),ZC=PHYS.ZC,xe=bw.xc+ZC*(bw.xc-A.x)/Math.max(.5,A.z-ZC),wd=Math.abs(bw.xc)>.85,col=wd?'#c4a7ff':'#ffc83d';
   c.save();c.globalAlpha=G.bm?.55:1;c.lineCap='round';
+  if(!G.bm&&!A.fix)aimZones(c,cam,bw);
   c.setLineDash([9,8]);c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.85)';tLine(c,cam,[[A.xr,0,REL_Z],[A.x,0,A.z],[xe,0,0]]);c.setLineDash([]);
   const R=.42+(G.drag||G.bm?0:.06*Math.sin(gt*5)),P=[];for(let i=0;i<28;i++){const a=i/28*6.2832;P.push([A.x+Math.sin(a)*R,0,A.z+Math.cos(a)*R*1.8])}
   if(tPoly(c,cam,P)){c.fillStyle='rgba(255,200,61,.28)';c.fill();c.lineWidth=3;c.strokeStyle=col;c.stroke()}
   if(tDep(cam,[A.x,0,A.z])>1){const p=cam.p(A.x,0,A.z),tx=wd?'Wide':(bw.type==='yorker'?'Yorker':bw.type==='bouncer'?'Bouncer':['Short','Good length','Full'][bw.len])+' · '+['Leg','Stumps','Off'][bw.line];
     c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,3.5,0,7);c.fill();
-    if(!G.bm){c.font='700 22px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';// below the target from the bowler's end (the batter is above it), above it from behind the batter
-      const w=c.measureText(tx).width+18,y=p.y+(CAMK==='bowl'?34:-34);
-      c.fillStyle='rgba(5,13,24,.8)';c.beginPath();c.roundRect(p.x-w/2,y-14,w,28,9);c.fill();c.fillStyle=col;c.fillText(tx,p.x,y+1)}}
+    if(!G.bm){c.font='700 22px Teko,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';
+      // beside the pitch, level with the target, on the other side from the length names
+      const w=c.measureText(tx).width+18,s=CAMK==='bowl'?1:-1,e=cam.p(-s*1.7,0,A.z),x=e.x+w/2,y=e.y;
+      c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(e.x,y);c.stroke();
+      c.fillStyle='rgba(5,13,24,.8)';c.beginPath();c.roundRect(x-w/2,y-14,w,28,9);c.fill();c.fillStyle=col;c.fillText(tx,x,y+1)}}
   c.restore();
 }
 function bwSet(k,v){
@@ -1740,7 +1782,8 @@ function drawBall(c,x,y,r,gnd,trail){
 function easeOut(t){return 1-Math.pow(1-t,2.2)}
 function frame(ts){
   const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
-  if(G&&view==='match'&&!G.paused){if(G.hold)holdTick(dt);else{gt+=dt;update(dt);ecoTick(dt)}}
+  if(view==='match'||TURN)syncTurn();
+  if(G&&view==='match'&&!G.paused&&!TURN){if(G.hold)holdTick(dt);else{gt+=dt;update(dt);ecoTick(dt)}}
   if(view==='match'&&G){render();if(G&&G.hold)drawCount(cx)}
   raf=requestAnimationFrame(frame);
 }
@@ -1749,10 +1792,11 @@ function frame(ts){
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.overlay,.stage-btn,.aim,.stage-ctl,.bowlp'))return;e.preventDefault();if(aimDown(e))return;press()});
 // drag aim: the target follows the pointer; letting go starts the bowler's meter (a cancelled touch does not)
-stage.addEventListener('pointermove',e=>{const d=G&&G.drag;if(!d||d.id!==e.pointerId)return;if(!aimOK()){G.drag=null;return}aimAt(...aimPt(e))});
+stage.addEventListener('pointermove',e=>{const d=G&&G.drag;if(!d||d.id!==e.pointerId)return;if(!aimOK()){G.drag=null;return}aimMove(e)});
 stage.addEventListener('pointerup',e=>{const d=G&&G.drag;if(!d||d.id!==e.pointerId)return;G.drag=null;if(aimOK())bowlPress()});
 stage.addEventListener('pointercancel',()=>{if(G)G.drag=null});
 $('hitBtn').addEventListener('pointerdown',e=>{e.preventDefault();press()});
+if(DEVICE.phone)document.querySelector('#viewMatch .under').addEventListener('pointerdown',e=>{if(!vm.classList.contains('fs'))return;e.preventDefault();if(aimDown(e))return;press()});
 $('introGo').addEventListener('click',()=>press());
 $('introTour').addEventListener('click',()=>startTour());
 window.addEventListener('keydown',e=>{
@@ -1768,6 +1812,12 @@ window.addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F'){e.preventDefault();if(realFS())exitFS();else{wantFS=true;enterFS()}}
   else if(e.key==='p'||e.key==='P'){if(G&&G.started&&!G.over){if(G.paused)resumeGame();else pauseGame()}}
 });
+/* phones held upright get a full prompt to turn sideways; the match waits until they do (or choose to play upright).
+   Checked on every view change and resize, and every frame from the loop. var: show() can run before this line. */
+var turnSkip=false,TURN=false;
+function syncTurn(){const on=DEVICE.phone&&view==='match'&&!turnSkip&&innerHeight>innerWidth;if(on!==TURN){TURN=on;$('turn').hidden=!on}}
+$('turnSkip').addEventListener('click',()=>{turnSkip=true;syncTurn()});
+window.addEventListener('resize',syncTurn);
 /* full screen, pause */
 const vm=$('viewMatch');let wantFS=true;function fsOK(){return !!((vm.requestFullscreen||vm.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))}
 
@@ -2575,7 +2625,9 @@ function drawDRS(c){
    lifts and follows the ball, drawing the whole ground live. ============ */
 const BATCAM=()=>mkCam([.7,2.55,-7.4],[.15,.9,21],820,480,262);
 /* when the player bowls: a high camera behind the bowler's arm, looking down the pitch at the batter (a setting) */
-const BOWLCAM=()=>mkCam([-.3,6.6,47],[0,.5,4.5],1800,480,250);
+/* high and on a long lens, so the half of the pitch where the ball lands gets twice the screen it had at eye height
+   (bowler's crease near the bottom edge, the batter's head near the top) */
+const BOWLCAM=()=>mkCam([-.3,9,44],[0,0,8],2408,480,246);
 const bowlEnd=()=>!!(G&&G.inn===1&&store.get('sc.bcam','bowler')==='bowler');
 let CAMK='',CAM=null,shotCam=null,boardTex=[];const XF=document.createElement('canvas');
 const BAT_X=-.42,BAT_Z=.95,CONTACT_Z=1.35,BALL_R=.036;
@@ -2668,6 +2720,7 @@ function drawGround(c,cam){
     const a=cam.p(0,0,pz1),b=cam.p(0,0,pz0),pg=c.createLinearGradient(0,a.y,0,b.y);pg.addColorStop(0,VP.col[0]);pg.addColorStop(1,VP.col[1]);c.fillStyle=pg;c.fill();
     c.save();c.clip();pitchMarks(c,(u,x)=>cam.p(x*pw*2,0,pz0+(pz1-pz0)*(1-u)),VP);
     c.fillStyle='rgba(110,75,35,.22)';for(const z of [.6,19.5])if(tPoly(c,cam,[[-.5,0,z-1.6],[.5,0,z-1.6],[.5,0,z+1.6],[-.5,0,z+1.6]]))c.fill();
+    pitchWear(c,cam,pw,pz0,pz1,cam===CAM);
     c.restore();c.strokeStyle='rgba(95,65,30,.5)';c.lineWidth=2;tLine(c,cam,[[-pw,0,pz0],[pw,0,pz0],[pw,0,pz1],[-pw,0,pz1]],1);
   }
   c.strokeStyle='#fff';c.lineCap='butt';
@@ -2675,6 +2728,19 @@ function drawGround(c,cam){
     c.lineWidth=lw(zp);tLine(c,cam,[[-2.2,0,zp],[2.2,0,zp]]);c.lineWidth=lw(zs);tLine(c,cam,[[-1.32,0,zs],[1.32,0,zs]]);
     for(const sx of [-1.32,1.32])tLine(c,cam,[[sx,0,zs],[sx,0,zs+2.44*dir]]);
     for(const sx of [-.89,.89])tLine(c,cam,[[sx,0,zp],[sx,0,zs-1*dir]])}
+}
+/* a pitch that has been played on: roller bands down its length, a grassy fringe at the edges, grain, the scuffed
+   patch where good-length balls land, the bowlers' footholes and the batters' guard marks. Seeded, so it never flickers.
+   The marks and grain go only into the baked background (bake); live cameras redraw the ground every frame and get the bands. */
+function pitchWear(c,cam,pw,pz0,pz1,bake){
+  const R=rngf(23),blob=(x,z,rx,rz,col)=>{const P=[];for(let i=0;i<14;i++){const a=i/14*6.2832;P.push([x+Math.sin(a)*rx,0,z+Math.cos(a)*rz])}if(tPoly(c,cam,P)){c.fillStyle=col;c.fill()}};
+  for(let i=0;i<6;i++){const x0=-pw+i*pw/3;c.fillStyle=i%2?'rgba(255,255,255,.045)':'rgba(80,50,20,.05)';if(tPoly(c,cam,[[x0,0,pz0],[x0+pw/3,0,pz0],[x0+pw/3,0,pz1],[x0,0,pz1]]))c.fill()}
+  for(const s of [-1,1]){c.fillStyle='rgba(70,110,40,.22)';if(tPoly(c,cam,[[s*pw,0,pz0],[s*(pw-.22),0,pz0],[s*(pw-.22),0,pz1],[s*pw,0,pz1]]))c.fill()}
+  if(!bake)return;
+  for(let i=0;i<45;i++)blob(-.6+R()*1.2,3+R()*7.5,.035+R()*.04,.08+R()*.08,'rgba(95,62,28,'+(.06+R()*.1).toFixed(2)+')');
+  for(const [z,dir] of [[20.12,1],[0,-1]])for(let i=0;i<9;i++)blob((R()<.5?-1:1)*(.15+R()*.5),z+dir*(.9+R()*1.2),.09+R()*.08,.16+R()*.14,'rgba(90,58,25,'+(.18+R()*.15).toFixed(2)+')');
+  for(const z of [1.22,18.9]){c.strokeStyle='rgba(90,58,25,.35)';c.lineWidth=Math.max(1,.02*cam.p(0,0,z).s);tLine(c,cam,[[-.03,0,z-.4],[-.03,0,z+.25]])}
+  for(let i=0;i<1400;i++){const x=(R()*2-1)*pw,z=pz0+R()*(pz1-pz0);if(tDep(cam,[x,0,z])<1)continue;const p=cam.p(x,0,z),r=Math.max(.6,.012*p.s);c.fillStyle=R()<.5?'rgba(255,248,230,.13)':'rgba(70,45,20,.13)';c.fillRect(p.x-r/2,p.y-r/2,r,r)}
 }
 /* stumps at one end; at the batter's end they can be knocked over (G.stumps) */
 function stumps3(c,cam,z,broken){
