@@ -122,7 +122,8 @@ details.add[open] summary::before{content:"– "}
 .bug small{flex-basis:100%;color:var(--sky);font-weight:600;font-size:.9em}
 .bar{left:1.5%;right:1.5%;bottom:2%;flex-direction:column;gap:.4em}
 .bar-row{display:flex;gap:.6em}
-.comm-pill{align-self:flex-start;max-width:50%;background:rgba(7,19,31,.9);border:1px solid var(--line);border-radius:999px;padding:.3em .9em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comm-pill{align-self:flex-start;max-width:min(64%,680px);background:rgba(7,19,31,.9);border:1px solid var(--line);border-radius:14px;padding:.3em .9em;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.comm-pill:empty{display:none}
 .bar .cell{display:flex;align-items:center;gap:.9em;background:linear-gradient(180deg,rgba(22,54,79,.95),rgba(11,32,51,.95));border:1px solid var(--line);border-radius:.8em;padding:.55em .9em;box-shadow:0 .4em 1.2em #0008;white-space:nowrap;min-width:0;overflow:hidden}
 .bar .bat{flex:1.3}
 .bar .bt{color:var(--mute)}.bar .bt.on{color:var(--ink)}.bar .bt b{font-family:var(--font-d);font-size:1.25em;font-weight:600}
@@ -178,6 +179,21 @@ details.add[open] summary::before{content:"– "}
 .hit{min-width:150px;border:0;border-radius:18px;font-family:var(--font-d);font-size:44px;font-weight:700;letter-spacing:.06em;background:linear-gradient(180deg,#ff6a6d,var(--ball));color:#fff;box-shadow:0 8px 0 #8d1417,0 14px 28px #e5383b44;padding:0 22px}
 .hit:active{transform:translateY(4px);box-shadow:0 4px 0 #8d1417}
 .dev-mobile #hitBtn,.dev-mobile .rot{display:none!important}
+.wxc{position:absolute;right:1.5%;top:calc(2.5% + max(40px,4.4cqw) + 8px);z-index:3;display:flex;align-items:center;gap:6px;background:rgba(5,13,24,.72);border:1px solid #ffffff22;color:#fff;border-radius:999px;padding:3px 10px 3px 6px;font-weight:700;font-size:max(12px,1.25cqw);pointer-events:none}
+.wxc[hidden]{display:none}.wxc svg{width:1.6em;height:1.6em}.wxc small{font-size:.72em;font-weight:700;letter-spacing:.06em;color:#3ddc97}
+.wxl{display:flex;gap:8px;align-items:flex-start;color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0 0;font-size:14px;line-height:1.35;text-align:left}
+.wxl[hidden]{display:none}.wxl svg{flex:none;width:28px;height:28px}.wxl b{color:var(--gold)}
+.cm-list{display:grid;gap:6px;max-height:min(56vh,460px);overflow:auto;text-align:left;margin:8px 0 4px;padding-right:4px}
+.cm-row{display:grid;grid-template-columns:40px 34px minmax(0,1fr);gap:8px;align-items:start;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13.5px;line-height:1.35}
+.cm-row .ob{font-family:var(--font-d);font-size:20px;color:var(--mute);line-height:1}
+.cm-row .tg{display:grid;place-items:center;height:26px;border-radius:8px;background:#1b3b57;font-family:var(--font-d);font-size:17px;font-weight:700;color:#fff}
+.cm-row .tg.f{background:var(--sky);color:#04202c}.cm-row .tg.s{background:var(--gold);color:var(--gold-ink)}.cm-row .tg.w{background:var(--bad);color:#2b0000}.cm-row .tg.x{background:#6d3b9c}
+.cm-row p{margin:0}.cm-row p b{color:var(--ink)}.cm-row p span{color:var(--mute)}.cm-row p b+span{display:block;margin-top:2px}
+.cm-maps{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end;padding:4px 0 2px}.cm-map{display:grid;justify-items:center;gap:3px}.cm-map small{font-size:12px;color:var(--mute)}@media (max-height:480px){.cm-map canvas{zoom:.72}}
+.cm-key{flex-basis:100%;margin:0;text-align:center;font-size:12px;color:var(--mute)}.cm-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+.card .psh{margin:4px 0 0;font-size:13px;color:var(--sky);font-weight:600}
+.cm-sep{font-family:var(--font-d);font-size:19px;color:var(--gold);padding:6px 2px 0}
+.cm-empty{color:var(--mute);padding:14px 4px}
 .turn{position:fixed;inset:0;z-index:400;background:#06101af2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--ink)}
 .turn[hidden]{display:none}
 .turn b{font-family:var(--font-d);font-size:34px;line-height:1.1}
@@ -500,7 +516,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
           <h2>Stadium</h2>
           <div class="seg venue" id="groundSeg"></div>
           <h2 style="margin-top:16px">Pitch</h2>
-          <div class="seg pitch" id="pitchSeg"></div><p class="note" id="pitchNote" style="margin:8px 0 0"></p>
+          <div class="seg pitch" id="pitchSeg"></div><p class="note" id="pitchNote" style="margin:8px 0 0"></p><p class="wxl" id="wxNote" hidden></p>
         </div>
       </div>
       <div class="pane match-pane" id="pane3" hidden>
@@ -575,16 +591,16 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
         <div class="aim foot" id="foot" role="group" aria-label="Footwork"><button type="button" id="footF" tabindex="-1" aria-label="Step down the track">&#9650;</button><button type="button" id="footB" tabindex="-1" aria-label="Step back in the crease">&#9660;</button></div>
         <div class="stage-ctl" id="stageCtl"><button class="ctl" id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="11.8" y="3" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg></button><button class="ctl" id="exitBtn" type="button" aria-label="Exit match"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
         <button class="stage-btn" id="fsBtn" type="button">Full screen</button>
-        <div class="rot" id="rot" hidden>Rotate your phone for a bigger view</div>
+        <div class="rot" id="rot" hidden>Rotate your phone for a bigger view</div><div class="wxc" id="wxChip" hidden></div>
         <div class="overlay" id="overSum" hidden></div>
-        <div class="overlay" id="pauseOv" hidden><div class="card"><h2 id="pauseTitle">Paused</h2><p>The game pauses when you switch away from it.</p><div class="actions"><button class="btn primary" id="resumeBtn" type="button">Resume</button><button class="btn" id="restartBtn" type="button">Restart match</button><button class="btn" id="quitBtn" type="button">Exit match</button></div></div></div>
+        <div class="overlay" id="pauseOv" hidden><div class="card"><h2 id="pauseTitle">Paused</h2><p>The game pauses when you switch away from it.</p><div class="actions"><button class="btn primary" id="resumeBtn" type="button">Resume</button><button class="btn" id="restartBtn" type="button">Restart match</button><button class="btn" id="commBtn" type="button">Commentary</button><button class="btn" id="quitBtn" type="button">Exit match</button></div></div></div><div class="overlay" id="commOv" hidden><div class="card"><h2>Commentary</h2><div class="cm-list" id="cmList"></div><div class="actions"><button class="btn primary" id="cmClose" type="button">Close</button></div></div></div>
         <div class="overlay" id="toss" hidden></div>
         <div class="overlay" id="drsAsk" hidden></div>
         <div class="overlay" id="intro" hidden>
           <div class="card">
             <p class="tag" id="introTag">5 overs</p>
             <h2 id="introTitle" style="margin-top:8px">Ready to bat</h2>
-            <p id="introText"></p>
+            <p id="introText"></p><p class="wxl" id="introWx" hidden></p>
             <div class="actions"><button class="btn primary" id="introGo">Play</button><button class="btn" id="introTour" type="button">Stadium tour</button></div>
             <p class="note" id="introNote">Swing with Space, a click or a tap. Hit as the ball reaches the bat. Too early or too late and you can get out.</p>
           </div>
@@ -1006,9 +1022,16 @@ $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('sc.muted',mut
 const W=960,H=540,CX=480,LATE=.2,CD=.1;
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas');
 let PX=1;
+/* adaptive sharpness: if a device can't keep up (frames averaging over 22 ms, usually a phone drawing the canvas without
+   its GPU), step the canvas resolution down (3x, 2x, 1.5x) at the next quiet moment, between balls */
+let QCAP=9,QDPR=1,QPEND=false;const QMON={n:0,s:0};
+function qualityTick(ms){
+  if(!G||G.paused||G.hold||view!=='match'||ms>250||ms<=0)return;QMON.n++;QMON.s+=Math.min(ms,60);
+  if(QMON.n>=90){const avg=QMON.s/QMON.n;QMON.n=0;QMON.s=0;if(avg>22&&QDPR>1.5){QCAP=QDPR>2.2?2:1.5;QPEND=true}}
+  if(QPEND&&(G.phase==='ready'||G.phase==='break')){QPEND=false;resizeCanvas()}}
 function resizeCanvas(){
   const r=$('stage').getBoundingClientRect();if(!r.width)return;
-  const dpr=Math.min(r.width<900?3:2,window.devicePixelRatio||1),px=r.width*dpr/W,w=Math.round(W*px),hh=Math.round(H*px);
+  const dpr=Math.min(r.width<900?3:2,window.devicePixelRatio||1,QCAP);QDPR=dpr;const px=r.width*dpr/W,w=Math.round(W*px),hh=Math.round(H*px);
   // setting the canvas size wipes it: skip when nothing changed, and draw again at once so the next paint is never blank
   if(w===cv.width&&hh===cv.height&&bg.width===w)return;PX=px;
   cv.width=w;cv.height=hh;bg.width=w;bg.height=hh;buildBG();
@@ -1047,7 +1070,7 @@ function oppScore(overs,str,tgt){
   return{runs,wk};
 }
 function makeDelivery(str){
-  const PC=G&&G.pc||PITCHES[0],nb2=G&&(G.bouncers||0)>=RULES.BOUNCERS,wt=x=>nb2&&x.id==='bouncer'?0:x.w*(PC.mix[x.id]||1);let r=Math.random()*TYPES.reduce((a,t)=>a+wt(t),0),t=TYPES[0];for(const x of TYPES){if(!wt(x))continue;r-=wt(x);if(r<=0){t=x;break}}
+  const PC=G&&G.pc?pitchNow():PITCHES[0],nb2=G&&(G.bouncers||0)>=RULES.BOUNCERS,wt=x=>nb2&&x.id==='bouncer'?0:x.w*(PC.mix[x.id]||1);let r=Math.random()*TYPES.reduce((a,t)=>a+wt(t),0),t=TYPES[0];for(const x of TYPES){if(!wt(x))continue;r-=wt(x);if(r<=0){t=x;break}}
   const D=PHYS.delivery(Math.random,t,PC,CD,t.id==='full'&&Math.random()<RULES.BEAMER?{hc:1.08+Math.random()*.2}:null);D.type=t;D.kmh=Math.round(lerp(t.kmh[0],t.kmh[1],Math.random()));
   D.k=clamp(1.08-(str-70)/150,.85,1.15)*t.win*(D.wide?.6:1)*(G&&G.diff?G.diff.win:1)*(G&&G.pw||1)*PC.win;
   D.fate=PHYS.fate(D);D.nb=nbOf(D,Math.random()<RULES.NB);return D;
@@ -1075,7 +1098,7 @@ function newMatch(opt){
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},ext:{wd:0,nb:0},freeHit:false,bouncers:0,rev:{bat:so?DRS.SO:DRS.REV,field:so?DRS.SO:DRS.REV},appeal:null,thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n).map((n,i)=>i===0&&myName()?myName():n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
-  gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
+  wxStart(gd,M,!opt.M);gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;aimSync();$('aim').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;$('toss').hidden=true;if(AD)AD.hide();
   G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introNote').textContent=(DEVICE.phone?'Tap the screen to swing.':'Swing with Space, a click or a tap.')+' Hit as the ball reaches the bat. Too early or too late and you can get out.';
   G.phase='intro';G.hold=null;$('intro').hidden=false;$('introTour').hidden=!tourOK()||!(M.stage==='main1'||(M.order==='chase'&&M.stage==='main2'));
@@ -1386,14 +1409,14 @@ function bowlMake(bw,err){
   if(Math.abs(xc)>.85)wide=true;
   if(err>.72&&rnd()<.35)ub=1;
   ub=clamp(ub,.3,1);
-  const D=PHYS.delivery(rnd,ty,G.pc,CD,{xc,ub,wide,line:L[0].toLowerCase()});
+  const D=PHYS.delivery(rnd,ty,pitchNow(),CD,{xc,ub,wide,line:L[0].toLowerCase()});
   D.type=ty;D.kmh=Math.round(lerp(ty.kmh[0],ty.kmh[1],rnd()));D.k=1;D.fate=PHYS.fate(D);D.err=err;D.bw={type:bw.type,line:li,len:fix?-1:le};
   D.nb=nbOf(D,rnd()<.01+.45*clamp((err-.8)/.2,0,1));
   return D;
 }
 function bowlComm(d){
   const b=d.bw,ln=d.wide?'Wide of the crease':BLINE[b.line][0]+' line',le=d.ub>=1?'full toss':b.len<0?'':BLEN[b.len][0].toLowerCase()+' length';
-  setComm(d.type.label+' · '+d.kmh+' km/h',ln+(le?', '+le:'')+(d.err<.14?' · Right on the spot':d.err>.7?' · Off target':''));
+  setComm(d.type.label+' · '+d.kmh+' km/h',(d.wide?ln:cmDesc(d))+(d.err<.14?' · Right on the spot':d.err>.7?' · Off target':''));
 }
 /* how far from the ideal the computer swings at this ball; null: it leaves it */
 function cpuDD(d){
@@ -1454,7 +1477,7 @@ function drawCount(c){
 }
 function nextBall(D){
   G.del=D||makeDelivery(G.op.s);G.del.fh=!!G.freeHit;G.b0={r:G.runs,w:G.wk};if(G.del.type.id==='bouncer')G.bouncers=(G.bouncers||0)+1;G.shot=null;G.fx=null;G.rp=null;G.sig=null;G.stumps=null;G.lastBounceMark=null;G.bat={a:.35,start:-9,miss:false};G.flash='';
-  G.phase='runup';G.pt=gt;footSync();
+  G.phase='runup';G.pt=gt;footSync();if(G.M)G.M.wear=(G.M.wear||0)+1;cmRunup();
 }
 /* one line per ball: [ms, innings, legal, runs off the bat, extra, wicket, timing (batting) or meter error (bowling), 'nb'/'wd'] */
 function logBall(){
@@ -1474,7 +1497,8 @@ function endCheck(){
   if(G.balls>=G.maxBalls)return 'overs';
   return null;
 }
-function say(a){return a[Math.floor(Math.random()*a.length)]}
+/* pick a line, avoiding the last dozen or so said, so the commentary doesn't repeat itself */
+const SAID=[];function say(a){let q=a.filter(x=>!SAID.includes(x));if(!q.length)q=a;const v=q[Math.floor(Math.random()*q.length)];SAID.push(v);if(SAID.length>16)SAID.shift();return v}
 function popup(text,x,y,color,size,dur,delay){G.pop.push({text,x,y,t0:gt+(delay||0),dur:dur||1.1,color,size:size||44})}
 function burst(x,y,n,cols,power,delay){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(power||220);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t0:gt+(delay||0),life:.9+Math.random()*.7,c:cols[i%cols.length],s:2+Math.random()*3})}}
 function flashes(delay){for(let i=0;i<26;i++)G.parts.push({x:20+Math.random()*(W-40),y:72+Math.random()*56,vx:0,vy:0,t0:gt+(delay||0)+Math.random()*.9,life:.12,c:'#fff',s:3,fl:1})}
@@ -1593,7 +1617,7 @@ function showOverSummary(o){
   const box=$('overSum');box.textContent='';
   box.append(h('div',{class:'card ov'},
     h('p',{class:'tag',text:'End of over '+o+' of '+G.overs}),
-    h('h2',{text:G.overRuns+(G.overRuns===1?' run':' runs')}),dots,
+    h('h2',{text:G.overRuns+(G.overRuns===1?' run':' runs')}),dots,pshipText()?h('p',{class:'psh',text:pshipText()}):'',
     G.inn===1?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,code(G.me)+' score'),fig(crr,'Run rate'),chasing()?fig(rrr,'They need'):fig(oversText(G.balls),'Overs bowled'),fig(G.wk+'/'+G.runs,'Your figures')):!chasing()?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(G.balls?Math.round(G.runs/G.balls*G.maxBalls):'–','Projected'),fig(starStr(G.overQ/6),'Over rating')):
     h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(rrr,'Required'),fig(starStr(G.overQ/6),'Over rating')),
     battingTable(),
@@ -1604,7 +1628,7 @@ function showOverSummary(o){
 function startBreak(){
   G.phase='break';G.pt=gt;
   const o=G.balls/6;
-  setComm('End of over '+o,(G.inn===1?code(G.me)+' ':'')+G.runs+'/'+G.wk+' · '+(chasing()?'need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls):(G.maxBalls-G.balls)+' balls left'));
+  setComm('End of over '+o,(G.inn===1?code(G.me)+' ':'')+G.runs+'/'+G.wk+' · '+(chasing()?'need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls):(G.maxBalls-G.balls)+' balls left'));cmOver(o);
   {const t=G.st;G.st=G.ns;G.ns=t}
   showOverSummary(o);
   G.overRuns=0;G.overQ=0;G.overBalls=0;G.bouncers=0;G.thisOver=[];renderDots();updateBar();if(G.inn===1)renderBowl();
@@ -1630,7 +1654,7 @@ function update(dt){
     case'ceremony':if(gt-G.pt>CER_LEN)endCeremony();break;
     case'ready':if(G.walk&&G.walk.t0==null){if(G.over||G.bt[G.walk.i].out)G.walk=null;else G.walk.t0=gt}
       if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)){G.first=false;G.walk=null;nextBall()}break;
-    case'runup':if(gt-G.pt>.78){G.phase='flight';G.tRel=gt;G.pt=gt;if(G.del.nb==='foot'){umpSig('nb',0);popup('NO BALL!',CX,200,'#ff9f43',58,1.1);sfx.wide()}if(G.inn===1){bowlComm(G.del);cpuSwing()}else setComm(G.del.type.label+' · '+G.del.kmh+' km/h',G.del.wide?'Going wide':'Time your swing')}break;
+    case'runup':if(gt-G.pt>.78){G.phase='flight';G.tRel=gt;G.pt=gt;if(G.del.nb==='foot'){umpSig('nb',0);popup('NO BALL!',CX,200,'#ff9f43',58,1.1);sfx.wide()}if(G.inn===1){bowlComm(G.del);cpuSwing()}else{setComm(G.del.type.label+' · '+G.del.kmh+' km/h',G.del.wide?'Going wide':cmDesc(G.del));const sb=$('commSub').textContent;$('barComm').textContent=sb.charAt(0).toUpperCase()+sb.slice(1)}}break;
     case'flight':{
       const d=G.del,sh=G.shot;
       if(sh&&sh.hit&&t>=sh.tL){resolveBall();if(G.fx)G.fx.t0=gt;break}
@@ -1640,7 +1664,7 @@ function update(dt){
       const wait=(G.rp?G.rp.start+(G.rp.cut?.05:G.rp.len)+.1:G.fx?G.fx.dur+(G.fx.after||.4):(G.afterDelay||.5))+(G.nbShow?1.2:0);
       if(gt-G.pt>wait){
         if(G.appeal&&!G.appeal.done){appealStart();break}
-        logBall();
+        logBall();cmBall();
         G.afterDelay=0;G.noCount=false;
         const e=endCheck();
         if(e){inningsEnd(e);break}
@@ -1761,6 +1785,7 @@ function finishMatch(e){
       h('button',{class:'btn primary',onclick:()=>{newMatch();if(wantFS&&fsOK())enterFS()}},TR?(TR.done?'New '+G.tour.comp:'Next match'):'Play again'),
       h('button',{class:'btn',onclick:()=>leaveMatch()},'Home'),
       h('button',{class:'btn',onclick:()=>{G=null;show('setup');setStep(1);renderProfile();renderPickers();renderSummary()}},TR?'Points table':'Change teams'),
+      h('button',{class:'btn',onclick:()=>cmOpen()},'Commentary'),
       h('button',{class:'btn',onclick:()=>show('board')},'Leaderboard'),TR&&TR.champ?h('button',{class:'btn',onclick:()=>startCeremony()},'Watch the ceremony again'):null),
     status));
   $('overSum').hidden=true;if(AD)AD.result(box);placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over&&G.phase!=='ceremony'){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
@@ -1787,7 +1812,7 @@ function drawBall(c,x,y,r,gnd,trail,rot){
 }
 function easeOut(t){return 1-Math.pow(1-t,2.2)}
 function frame(ts){
-  const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
+  qualityTick(ts-lastTs);const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
   if(view==='match'||TURN)syncTurn();
   if(G&&view==='match'&&!G.paused&&!TURN){if(G.hold)holdTick(dt);else{gt+=dt;update(dt);ecoTick(dt)}}
   if(view==='match'&&G){render();if(G&&G.hold)drawCount(cx)}
@@ -2323,12 +2348,22 @@ function drawStadium(c,cam,people,tex,lod,noBoards){
     c.strokeStyle='rgba(160,200,240,.13)';c.lineWidth=1;for(let k=1;k<7;k++){const f=k/7;tLine(c,cam,[P3(lerp(R0,R1,f),a0,lerp(1,18,f)),P3(lerp(R0,R1,f),a1,lerp(1,18,f))])}
     c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;tLine(c,cam,[P3(R0,a0,2),P3(R0,a1,2)]);
     c.fillStyle=VG.upper;if(tPoly(c,cam,[P3(R1,a0,18),P3(R1,a1,18),P3(R2,a1,25),P3(R2,a0,25)]))c.fill();
-    const KS=lod?2:1;for(let k=0;k<8;k+=KS)for(let m=0;m<5;m+=KS){const f=(k+.5)/8,a=a0+(a1-a0)*(m+.5)/5,w=P3(lerp(R0,R1,f),a,lerp(1,18,f)+.6);
+    // each seat has its own fixed look (from a hash, so every camera agrees): a little off the grid, a size, a
+    // shirt, some in team colours, darker up under the roof; a few seats are empty, a few fans stand, a few wave flags
+    const KS=lod?2:1;for(let k=0;k<8;k+=KS)for(let m=0;m<5;m+=KS){const r1=hsh(i*977+k*131+m*17),r2=hsh(i*613+k*71+m*29+7),r3=hsh(i*421+k*53+m*11+3);
+      if(r1<.05&&!lod)continue;
+      const f=(k+.5+(r2-.5)*.32)/8,a=a0+(a1-a0)*(m+.5+(r3-.5)*.55)/5,w=P3(lerp(R0,R1,f),a,lerp(1,18,f)+.6);
       if(tDep(cam,w)<2)continue;const pp=cam.p(...w);if(pp.x<-20||pp.x>W+20||pp.y<-20||pp.y>H+20)continue;
-      const h=(i*31+k*7+m*13)%pal.length,sz=Math.min(26,Math.max(1.2,pp.s*.95))*(lod?1.6:1),bob=(lv>.1?Math.abs(Math.sin(gt*7+i+k*1.7+m))*lv:.05*Math.sin(gt*2+i+k+m))*sz*.6,y=pp.y-bob;
-      c.fillStyle=pal[h];
-      if(sz<2.2&&(k+m)%2)continue;if(sz<3.5)c.fillRect(pp.x-sz/2,y-sz/2,sz,sz);
-      else{c.beginPath();c.arc(pp.x,y+sz*.55,sz*.48,Math.PI,0);c.fill();c.fillStyle=SKIN[(i+k+m)%SKIN.length];c.beginPath();c.arc(pp.x,y,sz*.3,0,7);c.fill()}}
+      const dk=k<3?1:k<6?.86:.7,team=G&&r1>.7?(r1>.88?G.op.k:G.me.k):null,shirt=crowdCol(team||pal[(i*31+k*7+m*13)%pal.length],dk);
+      const sz=Math.min(26,Math.max(1.2,pp.s*.95))*(lod?1.6:1)*(.84+r2*.3),stand=r3>.92,bob=(lv>.1?Math.abs(Math.sin(gt*7+i+k*1.7+m))*lv*(stand?1.4:1):.05*Math.sin(gt*2+i+k+m))*sz*.6,y=pp.y-bob-(stand?sz*.45:0);
+      c.fillStyle=shirt;
+      if(sz<2.2&&(k+m)%2)continue;if(sz<3.5){c.fillRect(pp.x-sz/2,y-sz/2,sz,sz*(stand?1.5:1));continue}
+      if(stand){c.fillRect(pp.x-sz*.42,y+sz*.3,sz*.84,sz*.95);if(lv>.25){c.strokeStyle=shirt;c.lineWidth=Math.max(1,sz*.16);c.beginPath();c.moveTo(pp.x-sz*.36,y+sz*.4);c.lineTo(pp.x-sz*.6,y-sz*.45);c.moveTo(pp.x+sz*.36,y+sz*.4);c.lineTo(pp.x+sz*.6,y-sz*.45);c.stroke()}}
+      else{c.beginPath();c.arc(pp.x,y+sz*.55,sz*.48,Math.PI,0);c.fill()}
+      c.fillStyle=crowdCol(SKIN[(i+k+m)%SKIN.length],dk);c.beginPath();c.arc(pp.x,y,sz*.3,0,7);c.fill();
+      if(r2>.82){c.fillStyle=r2>.91?'#1b1b1b':crowdCol(team||'#f1faee',dk);c.beginPath();c.arc(pp.x,y-sz*.06,sz*.31,Math.PI,0);c.fill()}
+      if(r2<.025&&k<6&&sz>5){const fc=team||G&&G.me.k||'#ffc83d',wv=Math.sin(gt*5+i)*sz*.18;c.strokeStyle='#d9d9d9';c.lineWidth=Math.max(1,sz*.08);c.beginPath();c.moveTo(pp.x+sz*.4,y+sz*.3);c.lineTo(pp.x+sz*.4,y-sz*1.5);c.stroke();
+        c.fillStyle=fc;c.beginPath();c.moveTo(pp.x+sz*.4,y-sz*1.5);c.quadraticCurveTo(pp.x+sz*.9,y-sz*1.5+wv,pp.x+sz*1.5,y-sz*1.42);c.lineTo(pp.x+sz*1.5,y-sz*.92);c.quadraticCurveTo(pp.x+sz*.9,y-sz*1+wv,pp.x+sz*.4,y-sz*.98);c.fill()}}
     c.fillStyle=VG.roof;if(tPoly(c,cam,[P3(R2,a0,25),P3(R2,a1,25),P3(R1-9,a1,28),P3(R1-9,a0,28)]))c.fill();c.strokeStyle='rgba(200,225,255,.3)';c.lineWidth=1.5;tLine(c,cam,[P3(R1-9,a0,28),P3(R1-9,a1,28)]);
   }
   if(!drawnPeople&&people)people();
@@ -2779,6 +2814,9 @@ function lookOf(name){
   const hair=HAIRS[Math.floor(r()*5.4)][0],bd=r();
   return LOOKS[name]={skin:Math.floor(r()*6),hair,hc:Math.floor(r()*(r()<.85?3:6)),beard:bd<.55?'none':bd<.72?'stubble':bd<.84?'moustache':'full',head:'helmet',hcol:'team',num:1+Math.floor(r()*98)};
 }
+/* a fixed pseudo-random number in [0,1) for a seat (or anything else that needs to look the same every frame) */
+function hsh(n){n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return(n>>>0)/4294967296}
+const CROWD_C=new Map();function crowdCol(hex,k){if(k>=1||hex[0]!=='#')return hex;const key=hex+k;let v=CROWD_C.get(key);if(!v){v=shade(hex,k);CROWD_C.set(key,v)}return v}
 function shade(hex,k){const n=parseInt(String(hex).slice(1,7),16)||0;const f=v=>Math.max(0,Math.min(255,Math.round(k<1?v*k:v+(255-v)*(k-1))));return`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`}
 /* A head on the screen at x,y with radius r. a is where the face points: 0 straight at us, +/-pi/2 in profile to the
    right/left, pi away from us. gear: 'helmet', 'cap' or ''; hcol its colour. */
@@ -3042,7 +3080,7 @@ function buildBG(){
   {const b=$('stage').querySelector('.bug');SCR_A=b&&b.offsetParent?.2:-.2}
   CAMK=bowlEnd()?'bowl':'bat';CAM=CAMK==='bowl'?BOWLCAM():BATCAM();makeBoardTex();const c=bg.getContext('2d');c.setTransform(PX,0,0,PX,0,0);
   // from the bowler's end the near stumps are drawn live, in front of or behind the bowler
-  drawGround(c,CAM);drawStadium(c,CAM,null,boardTex,0,1);if(CAMK==='bat')stumps3(c,CAM,20.12);
+  drawGround(c,CAM);drawStadium(c,CAM,null,boardTex,0,1);if(CAMK==='bat')stumps3(c,CAM,20.12);wxVeil(c);
 }
 /* Practice and Normal: a ring that closes on the point where bat meets ball, green when it is time to swing */
 /* the timing ring: a small fixed ring where the ball meets the bat and a thin ring closing in on it. Kept light so the
@@ -3107,6 +3145,7 @@ function render(){
   for(const p of G.pop){if(gt<p.t0)continue;const q=(gt-p.t0)/p.dur,sc2=q<.12?lerp(.5,1.15,q/.12):1;c.save();c.globalAlpha=1-Math.pow(q,3);c.font=`700 ${p.size*sc2}px Teko,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle='rgba(5,13,24,.85)';c.lineJoin='round';const yy=p.y-q*34;c.strokeText(p.text,p.x,yy);c.fillStyle=p.color;c.fillText(p.text,p.x,yy);c.restore()}
   for(const p of G.parts){if(gt<p.t0)continue;const q=(gt-p.t0)/p.life;c.globalAlpha=Math.max(0,1-q);c.fillStyle=p.c;if(p.fl){c.beginPath();c.arc(p.x,p.y,p.s*(1-q)+1,0,7);c.fill()}else if(p.fw){c.beginPath();c.arc(p.x,p.y,p.s*(1-q*.5),0,7);c.fill()}else c.fillRect(p.x,p.y,p.s,p.s*1.6);c.globalAlpha=1}
   if(ph==='flight'&&d){c.font='600 24px Teko,Impact,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='rgba(5,13,24,.7)';const tx=d.type.label+' · '+d.kmh+' km/h';const w=c.measureText(tx).width+22;const [x0,y0]=topSlot(w);c.beginPath();c.roundRect(x0,y0,w,34,10);c.fill();c.fillStyle='#fff';c.fillText(tx,x0+11,y0+17)}
+  wxRain(c);
   drawRules(c);if(ph==='toss')drawToss(c);if(ph==='drs')drawDRS(c);
   rpSync();if(G.rp&&ph==='after')drawReplay(c);if(ph==='tour')drawTour(c);if(ph==='ceremony')drawCeremony(c);
 }
@@ -3206,7 +3245,7 @@ function renderVenue(){
   const hp=g0.home&&PITCHES.find(x=>x.id===g0.home),home=hp?(hp.id===p0.id?' The home pitch at '+g0.n+'.':' '+g0.n+' usually prepares '+hp.n.toLowerCase()+'.'):'';
   const md0=store.get('sc.mode','single'),tw=getT(),wh=md0==='wc'&&hostOf(tw&&tw.type==='wc'&&!tw.done?tw.host:store.get('sc.wcHost','in'));
   const lg=md0==='lg'?' In the T20 League every match is played at the home side\'s city on its home pitch; this choice is for other matches.':wh&&wh.f?' At this World Cup the matches move round '+wh.n+' on each city\'s home pitch; this choice is for other matches.':'';
-  $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big+home+lg;
+  $('pitchNote').textContent=p0.n+' pitch: '+p0.play+big+home+lg;wxNoteFor(g0,'wxNote');
   const cap=$('venueCap');if(cap){cap.textContent='';cap.append(h('b',{text:g0.n}),h('span',{text:g0.r+' m boundary'}),h('span',{text:g0.day>=1?'Day':g0.day>0?'Dusk':'Night'}),h('span',{text:p0.n+' pitch · '+p0.sub}))}
   if(view==='setup'&&step===2)drawVenuePrev();drawBackdrop();
 }
@@ -3392,7 +3431,7 @@ function renderMode(){
 function fsIcon(on){return on?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 /* Phone held upright in full screen: the field sits on top, the score and a big HIT button fill the rest, and pop-up cards cover the whole screen. */
 function portraitFS(){return $('viewMatch').classList.contains('fs')&&innerHeight>innerWidth}
-function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','toss','drsAsk','overSum','adBreak','pauseOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
+function placeOverlays(){const vmEl=$('viewMatch'),to=portraitFS()?vmEl:$('stage');for(const id of ['intro','toss','drsAsk','overSum','adBreak','pauseOv','commOv']){const el=$(id);if(el&&el.parentNode!==to)to.append(el)}}
 window.addEventListener('resize',()=>{placeOverlays();if(!$('result').hidden)placeResult()});
 new MutationObserver(()=>{placeOverlays();if(!$('result').hidden)placeResult()}).observe($('viewMatch'),{attributes:true,attributeFilter:['class']});
 /* On-screen match controls: pause and exit (the web page also keeps its full-screen button here) */
@@ -3598,6 +3637,166 @@ const AD=(()=>{
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};
 })();
 /*ADS:END*/
+/* ============ weather: live for the real cities, made up (but steady for the day) everywhere else ============
+   Each match takes the weather at its ground. It nudges the pitch (pitchNow: cloud and damp help seam and swing, heat
+   dries the pitch so it turns as it wears), and the commentary talks about it. The live reading comes from Open-Meteo
+   (WXNET, web only): only the ground's own city coordinates are sent, never anything about the player. */
+const CITY_LL={mumbai:[19.08,72.88],chennai:[13.06,80.28],bengaluru:[12.98,77.6],kolkata:[22.56,88.34],delhi:[28.64,77.24],mohali:[30.69,76.74],jaipur:[26.89,75.8],hyderabad:[17.4,78.48],
+  melbourne:[-37.82,144.98],sydney:[-33.89,151.22],perth:[-31.95,115.89],adelaide:[-34.92,138.6],auckland:[-36.87,174.74],london:[51.53,-.17],capetown:[-33.93,18.42],
+  johannesburg:[-26.18,28.06],bridgetown:[13.1,-59.6],dubai:[25.05,55.22],colombo:[6.92,79.87],lahore:[31.52,74.34]};
+const WX_LIVE={};
+const WX_ICON={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc83d" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#ffc83d"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 15 7 7 0 0 1-5-15z" fill="#e8eef5"/></svg>',
+  part:'<svg viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="4" fill="#ffc83d"/><path d="M7 19.5h10.5a3.8 3.8 0 0 0 .3-7.6 5.3 5.3 0 0 0-10.1 1.6A3 3 0 0 0 7 19.5z" fill="#dfe6ee"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.3 4.3 0 0 0 .4-8.6 6 6 0 0 0-11.5 1.8A3.4 3.4 0 0 0 6.5 19z" fill="#b8c4d0"/></svg>',
+  rain:'<svg viewBox="0 0 24 24"><path d="M6.5 15h11a4.3 4.3 0 0 0 .4-8.6 6 6 0 0 0-11.5 1.8A3.4 3.4 0 0 0 6.5 15z" fill="#9fb0c2"/><path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3" stroke="#4cc9f0" stroke-width="2" stroke-linecap="round"/></svg>'};
+// the weather for ground g: a fresh live reading if we have one, otherwise a believable one for the city and season
+function wxOf(g){const L=WX_LIVE[g.id];return L&&Date.now()-L.at<36e5?L.w:wxSim(g)}
+function wxSim(g){
+  const m=new Date().getMonth(),ll=CITY_LL[g.id],south=!!ll&&ll[0]<0,trop=!!ll&&Math.abs(ll[0])<20,reg=g.reg||'';
+  let x=7;for(const ch of dayKey()+g.id)x=(Math.imul(x,31)+ch.charCodeAt(0))>>>0;const R=rngf(x%2147483646+1);R();
+  const base=!ll?22:trop?28:reg==='in'||reg==='asia'?26:reg==='eng'&&!south?14:19,amp=trop?2:reg==='eng'&&!south?7:6,peak=south?0:reg==='in'||reg==='asia'?4:6;
+  const t=Math.round(base+amp*Math.cos((m-peak)/12*6.2832)+R()*4-2+(g.day>=1?2:g.day>0?0:-1));
+  const wet=(reg==='in'&&!south&&m>=5&&m<=8)||(trop&&R()<.3),grey=/cloudy/.test(g.sub);
+  const cloud=Math.round(clamp((grey?55:g.id==='clear'?-30:15)+R()*60+(wet?25:0),0,100));
+  const rain=cloud>60&&R()<(wet?.5:grey?.3:.1)?+(.2+R()*2).toFixed(1):0;
+  return{t,hum:Math.round(clamp((trop?68:50)+R()*25+(rain?15:0),20,98)),cloud,rain,code:0,wind:Math.round(5+R()*20),live:false,city:ll?g.n:''};
+}
+const wxKind=w=>w.rain>=.2||(w.code>=51&&w.code<=67)||(w.code>=80&&w.code<=82)||w.code>=95?'rain':w.cloud>=75?'cloud':w.cloud>=35?'part':'clear';
+function wxWords(w,g){const k=wxKind(w),n=[];
+  n.push(k==='rain'?(w.rain>=2||w.code>=63?'rain':'drizzle'):k==='cloud'?'overcast':k==='part'?'partly cloudy':g&&g.day<1?'clear night':'sunny');
+  if(w.hum>=75)n.push('humid');if(w.wind>=25)n.push('breezy');return n.join(', ')}
+function wxIcon(w,g){const k=wxKind(w);return WX_ICON[k==='clear'?(g&&g.day<1?'moon':'sun'):k]}
+// what the weather does to the pitch, and the line the commentators use for it
+function wxFx(w){let b=1,m=1,tn=1;const k=wxKind(w),n=[];
+  if(k==='rain'){b*=.94;m*=1.15;tn*=.85;n.push('the damp surface will skid on and help the seamers')}
+  else if(k==='cloud'){m*=1.2;n.push('the heavy cloud should help the ball swing')}
+  else if(k==='part')m*=1.07;
+  if(w.hum>=75&&k!=='rain'){m*=1.08;n.push('humid air for the swing bowlers')}
+  if(w.t>=33){b*=1.03;tn*=1.06;m*=.93;n.push('a hot, dry pitch that should turn more as it wears')}
+  else if(w.t<=12){b*=1.04;m*=1.08;n.push('cold, so the ball should zip off the surface')}
+  return{b,m:Math.min(m,1.35),tn,note:n[0]||'good batting conditions'}}
+// how worn the pitch is: 0 at the first ball of the match, 1 at the last of the second innings
+function wearOf(){const M=G&&G.M;return M?clamp((M.wear||0)/(12*(G.overs||5)),0,1):0}
+/* the pitch for the next ball: the pitch type, nudged by the weather and by wear. A copy, so G.pc (what the setup,
+   the records and the commentary name) never changes; the physics reads the copy's bounce, move and turn. */
+function pitchNow(){
+  const P=G.pc,w=G.wx||wxSim(G.gd||groundOf()),f=wxFx(w),p=wearOf(),dry=wxKind(w)==='rain'?0:clamp((w.t-18)/15,0,1),mix=Object.assign({},P.mix);
+  mix.medium=(mix.medium||1)*clamp(f.m,1,1.3);mix.spin=(mix.spin||1)*(1+(.2+.4*dry)*p);
+  return Object.assign({},P,{bounce:P.bounce*f.b*(1-.05*p),move:P.move*f.m*(1-.12*p),turn:P.turn*f.tn*(1+(.1+.2*dry)*p),mix});
+}
+// a new match takes the weather (both innings share it); a live reading that lands before the first ball replaces it
+function wxStart(g,M,fresh){
+  if(fresh){COMMS=[];BALLMAP=[]}G.wx=M&&M.wx||wxOf(g);if(M)M.wx=G.wx;wxShow();
+  if(WXNET&&!G.wx.live&&CITY_LL[g.id])WXNET.get(g).then(w=>{if(!w||!G||G.gd!==g||G.started||(G.M&&G.M.wear))return;G.wx=w;if(G.M)G.M.wx=w;wxShow();if(bg.width&&view==='match')buildBG()});
+}
+function wxShow(){const g=G.gd,w=G.wx;if(!w||!g)return;
+  const ch=$('wxChip');ch.innerHTML=wxIcon(w,g);ch.append(h('span',{text:w.t+'°C'}),w.live?h('small',{text:'LIVE'}):'');ch.hidden=false;
+  wxNoteFor(g,'introWx',w)}
+function wxNoteFor(g,id,w0){const el=$(id);if(!el)return;const w=w0||wxOf(g),f=wxFx(w);el.textContent='';el.innerHTML=wxIcon(w,g);
+  const where=w.city?w.city+(w.live?' now':' today'):g.n;
+  el.append(h('span',{},h('b',{text:where+': '+w.t+'°C, '+wxWords(w,g)}),' · humidity '+w.hum+'%, wind '+w.wind+' km/h'+(w.live?'':' (typical for the day)')+'. Expect '+f.note+'.'));el.hidden=false;
+  if(id==='wxNote'&&WXNET&&!w.live&&CITY_LL[g.id])WXNET.get(g).then(x=>{if(x&&$('wxNote')&&view==='setup')wxNoteFor(g,'wxNote',x)})}
+// a grey sky under cloud and rain (baked into the background), and rain falling across the screen
+function wxVeil(c){const w=G&&G.wx;if(!w)return;const k=wxKind(w);if(k!=='rain'&&k!=='cloud')return;
+  c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle=k==='rain'?'rgba(60,72,86,.26)':'rgba(80,90,102,.16)';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()}
+function wxRain(c){const w=G&&G.wx;if(!w||wxKind(w)!=='rain')return;const n=w.rain>=2?110:55;
+  c.save();c.strokeStyle='rgba(205,220,235,.38)';c.lineWidth=1.3;c.beginPath();
+  for(let i=0;i<n;i++){const sp=520+(i*53%200),x=((i*7919)%W+gt*40)%W,y=((i*104729)%H+gt*sp)%(H+20)-10;c.moveTo(x,y);c.lineTo(x-3,y+13)}
+  c.stroke();c.restore()}
+
+/* ============ live commentary: who is bowling to whom, what the ball does, what happened; kept ball by ball ============ */
+let COMMS=[],CM_NOW=null,BALLMAP=[];
+function cmWho(){const OR=G.opRoster||(G.opRoster=rosterFor(G.op.n)),b=G.bt&&G.bt[G.st],bt=b?shortName(G.roster[b.n-1]):'the batter';
+  return{bw:G.inn===1?'You':shortName(OR[10]),bt}}
+function cmRunup(){const d=G.del,W0=cmWho(),o=Math.floor(G.balls/6)+'.'+(G.balls%6+1),spin=d.type.spin;
+  CM_NOW={o,who:W0.bw+' to '+W0.bt,d:'',inn:G.inn,team:G.me.n};
+  const run=W0.bw==='You'?say(spin?['A few easy steps in','Floating in']:['Running in hard','Charging in','Racing to the crease']):say(spin?['Ambles in','Gives it some air','Skips in']:['Runs in','Steams in','Charging in','Comes around the corner']);
+  const rm=cmSit()||(G.overBalls===0&&Math.random()<.5?cmRemark():'');
+  setComm(o+' · '+W0.bw+' to '+W0.bt,run+'…'+(rm?' '+rm:''))}
+/* the state of the game in a line, when there is something worth saying */
+function cmSit(){const left=G.maxBalls-G.balls,need=chasing()?G.target-G.runs:null,b=G.bt[G.st],nm=b?shortName(G.roster[b.n-1]):'';
+  const last=COMMS.filter(x=>!x.sep&&x.inn===G.inn&&x.team===G.me.n).slice(-2),bw=x=>(x.who||'').split(' to ')[0];
+  if(last.length===2&&last.every(x=>x.tag==='W')&&bw(last[0])===bw(last[1])&&bw(last[1])===cmWho().bw)return say(['On a hat-trick!','Hat-trick ball. Everyone is up.']);
+  if(G.balls===0&&!G.ext.wd&&!G.ext.nb)return say(['Here we go.','The first ball of the innings.','Off we go.']);
+  if(need!=null&&need>0&&left>0){if(left<=6&&G.overBalls===0)return 'Last over: '+need+' needed from '+left+'.';
+    if(need<=6&&Math.random()<.6)return say(['Just '+need+' needed now.','Only '+need+' to win.','Within touching distance: '+need+' to go.']);
+    if(G.overBalls===0&&need*6/left>11)return 'The rate is climbing: '+(need*6/left).toFixed(1)+' an over needed.'}
+  if(b&&!b.m50&&b.runs>=45&&b.runs<50)return 'On '+b.runs+', '+nm+' is close to a fifty.';
+  if(b&&!b.m100&&b.runs>=92&&b.runs<100)return nm+' is on '+b.runs+'. Nervous nineties.';
+  return ''}
+// the ball in words: length, movement, line
+function cmDesc(d){
+  const t=d.type.id,m=PHYS.bounceAt(d),z=m?m[2]:-1,k=G&&G.wx?wxKind(G.wx):'';
+  const len=d.ub>=1?'full toss':t==='yorker'?'yorker':t==='bouncer'?'short and rising':z<2?'right in the blockhole':z<4.5?'full':z<7.5?'good length':z<9.5?'back of a length':'short';
+  const tn=d.turn||0,sw=d.swing||0;let mv='';
+  const nb=d.ub>=1;// a full toss never pitches, so it can only swing
+  if(nb){if(sw)mv=sw>0?'swinging away':'swinging in'}
+  else if(d.type.spin){if(Math.abs(tn)>.04)mv=(tn>0?'turning away':'turning in')+(Math.abs(tn)>.3?' sharply':'')}
+  else if(tn)mv=(tn>0?'seaming away':'nipping back in')+(k==='cloud'||k==='rain'?' off the damp surface':'');
+  else if(sw)mv=(sw>0?'swinging away':'swinging in')+(k==='cloud'?' under the cloud':'');
+  const xc=d.xc||0,ln=d.line==='wide'?'well wide':d.line==='off'?(xc>.35?'wide outside off':'just outside off'):d.line==='leg'?(xc<-.3?'down the leg side':'on the pads'):say(['at the stumps','on middle stump','attacking the stumps']);
+  const s=len+(mv?', '+mv:'')+', '+ln;if(CM_NOW)CM_NOW.d=s;return s.charAt(0).toUpperCase()+s.slice(1)}
+// a word on the conditions, now and then
+function cmRemark(){const w=G.wx;if(!w)return'';const k=wxKind(w),p=wearOf();
+  if(p>.45&&w.t>=26&&k!=='rain')return say(['The pitch is starting to break up.','More turn now, the surface is wearing.','Dusty patches are appearing on a good length.']);
+  if(k==='rain')return say(['Still drizzling, the ball skids on.','The umpires are happy to play on in the drizzle.','A wet ball is hard to grip.']);
+  if(k==='cloud')return say(['Heavy cloud overhead, the ball keeps moving.','Grey skies: a day for the swing bowlers.']);
+  if(w.t>=33)return say(['Hot work out there in '+w.t+'°C.','Drinks will be welcome in this heat.']);
+  if(w.t<=12)return say(['A chilly '+w.t+'°C, hands are cold.','Cold out there: the ball stings the hands.']);
+  return say(['Lovely conditions for cricket.','Clear skies and a good surface.'])}
+function cmBall(){if(!CM_NOW||!G)return;const L=G.thisOver[G.thisOver.length-1];cmAfter(L);
+  COMMS.push(Object.assign(CM_NOW,{r:$('commHead').textContent,s:$('commSub').textContent,tag:L?L.t:'',c:L?L.c:'r'}));CM_NOW=null;if(COMMS.length>400)COMMS.shift()}
+/* where the ball pitched and where the shot ended (for the shot and pitch maps), the partnership, and milestones */
+function cmAfter(L){const d=G.del;if(!d)return;
+  const b=PHYS.bounceAt(d),fx=G.fx,e=fx&&fx.tl?PHYS.at(fx.tl,fx.tl.tEnd):null;
+  BALLMAP.push({inn:G.inn,team:G.me.n,bx:b?b[0]:null,bz:b?b[2]:null,ex:e?e[0]:null,ez:e?e[2]:null,t:L?L.t:'',c:L?L.c:'r'});if(BALLMAP.length>500)BALLMAP.shift();
+  let P=G.pship;if(!P||P.inn!==G.inn){P=G.pship={inn:G.inn,r0:0,b0:0,m:0}}
+  const add=t=>{$('commSub').textContent+=' '+t;$('barComm').textContent+=' '+t};
+  if(G.runs-P.r0>=50&&P.m<50){P.m=50;add(say(['That brings up the fifty partnership.','Fifty partnership! These two have rebuilt.']))}
+  else if(G.runs-P.r0>=100&&P.m<100){P.m=100;add('A hundred partnership!')}
+  for(const x of G.bt){const n=shortName(G.roster[x.n-1]);if(x.runs>=50&&!x.m50){x.m50=1;add(say(['Fifty for '+n+'! The bat goes up.','That is a fine fifty from '+n+'.']));popup('FIFTY',CX,230,'#ffc83d',60,1.4)}
+    if(x.runs>=100&&!x.m100){x.m100=1;add('A hundred for '+n+'! What an innings.');popup('HUNDRED!',CX,230,'#ffc83d',70,1.8)}}
+  if(L&&L.c==='w'){P.r0=G.runs;P.b0=G.balls;P.m=0}}
+function pshipText(){const P=G.pship;if(!P||P.inn!==G.inn)return '';return 'Partnership '+(G.runs-P.r0)+' ('+(G.balls-P.b0)+' balls)'}
+/* a top-down shot map of an innings (lines out from the batter) and a pitch map of where each ball landed */
+function cmMaps(inn,team){const S=BALLMAP.filter(x=>x.inn===inn&&x.team===team);if(!S.length)return null;
+  const col=x=>x.c==='w'?'#ff5d5d':x.t==='6'?'#ffc83d':x.t==='4'?'#4cc9f0':x.c==='r'&&x.t==='•'?'#7f93a8':'#eef3f8';
+  const mk=(w,hh)=>{const cv=h('canvas',{width:String(w*2),height:String(hh*2),style:'width:'+w+'px;height:'+hh+'px'}),c=cv.getContext('2d');c.scale(2,2);return[cv,c]};
+  const [w1,a]=mk(150,150),cx0=75,cy0=75,k=70/RR;
+  a.fillStyle='#1f6b3a';a.beginPath();a.arc(cx0,cy0,72,0,7);a.fill();a.strokeStyle='rgba(255,255,255,.5)';a.lineWidth=1.5;a.stroke();
+  a.setLineDash([3,3]);a.strokeStyle='rgba(255,255,255,.35)';a.beginPath();a.arc(cx0,cy0,27.4*k,0,7);a.stroke();a.setLineDash([]);
+  a.fillStyle='#c9a66b';a.fillRect(cx0-1.5*k-1,cy0-(20.12-PCZ)*k,3*k+2,20.12*k);
+  const bx=cx0,by=cy0-(1-PCZ)*k;a.lineCap='round';
+  for(const x of S){if(x.ex==null)continue;a.strokeStyle=col(x);a.globalAlpha=x.t==='4'||x.t==='6'?.95:.6;a.lineWidth=x.t==='6'?2:1.4;let ux=cx0+x.ex*k,uy=cy0-(x.ez-PCZ)*k;const dd=Math.hypot(ux-cx0,uy-cy0);if(dd>73){ux=cx0+(ux-cx0)*73/dd;uy=cy0+(uy-cy0)*73/dd}a.beginPath();a.moveTo(bx,by);a.lineTo(ux,uy);a.stroke()}
+  a.globalAlpha=1;for(const x of S)if(x.ex!=null&&x.c==='w'){a.fillStyle='#ff5d5d';a.beginPath();a.arc(cx0+x.ex*k,cy0-(x.ez-PCZ)*k,3,0,7);a.fill()}
+  const [w2,q]=mk(110,150),zx=z=>142-(z+.6)/14*134,xx=x=>55+x/2.4*50;
+  q.fillStyle='#c9a66b';q.fillRect(xx(-1.52),6,xx(1.52)-xx(-1.52),140);
+  [[0,2,'Yorker'],[2,6,'Full'],[6,8,'Good'],[8,10.5,'Back'],[10.5,13.4,'Short']].forEach(([z0,z1,t],i)=>{q.fillStyle=i%2?'rgba(0,0,0,.08)':'rgba(255,255,255,.06)';q.fillRect(xx(-1.52),zx(z1),xx(1.52)-xx(-1.52),zx(z0)-zx(z1));q.fillStyle='rgba(20,30,40,.55)';q.font='600 8px Barlow,system-ui,sans-serif';q.textAlign='left';q.fillText(t,xx(-1.52)+2,zx(z1)+9)});
+  q.strokeStyle='#fff';q.lineWidth=1;q.beginPath();q.moveTo(xx(-1.32),zx(1.22));q.lineTo(xx(1.32),zx(1.22));q.stroke();q.fillStyle='#f4ead2';q.fillRect(xx(-.12),zx(0)-1,xx(.12)-xx(-.12),4);
+  for(const x of S){if(x.bz==null)continue;q.fillStyle=col(x);q.strokeStyle='rgba(5,13,24,.7)';q.beginPath();q.arc(xx(clamp(x.bx,-2.3,2.3)),zx(clamp(x.bz,-.5,13.3)),3,0,7);q.fill();q.stroke()}
+  const fig=(cv,t)=>h('div',{class:'cm-map'},cv,h('small',{text:t}));
+  return h('div',{class:'cm-maps'},fig(w1,'Shot map'),fig(w2,'Pitch map'),h('p',{class:'cm-key'},h('i',{style:'background:#ffc83d'}),'6 ',h('i',{style:'background:#4cc9f0'}),'4 ',h('i',{style:'background:#eef3f8'}),'runs ',h('i',{style:'background:#7f93a8'}),'dot ',h('i',{style:'background:#ff5d5d'}),'out'))}
+function cmOver(o){const rm=o%2===0?cmRemark():'';COMMS.push({sep:1,t:'End of over '+o+' · '+code(G.me)+' '+G.runs+'/'+G.wk+(rm?' · '+rm:''),inn:G.inn,team:G.me.n});if(rm)$('commSub').textContent+=' · '+rm}
+function cmOpen(){
+  const L=$('cmList');L.textContent='';const all=COMMS.slice().reverse();let team='';
+  if(!all.length)L.append(h('p',{class:'cm-empty',text:'The commentary starts with the first ball.'}));
+  for(const e of all){if(e.team!==team){team=e.team;L.append(h('div',{class:'cm-sep',text:team+' innings'}));const mp=cmMaps(e.inn,e.team);if(mp)L.append(mp)}
+    if(e.sep){L.append(h('div',{class:'cm-row'},h('span',{class:'ob'}),h('span'),h('p',{},h('span',{text:e.t}))));continue}
+    L.append(h('div',{class:'cm-row'},h('span',{class:'ob',text:e.o}),h('span',{class:'tg '+(e.c||''),text:e.tag||'•'}),
+      h('p',{},h('b',{text:e.who+', '+e.r}),' ',h('span',{text:(e.d?e.d.charAt(0).toUpperCase()+e.d.slice(1)+'. ':'')+(e.s||'')}))))}
+  $('commOv').hidden=false;placeOverlays()}
+$('commBtn').addEventListener('click',e=>{e.preventDefault();cmOpen()});
+$('cmClose').addEventListener('click',()=>{$('commOv').hidden=true});
+/*WX:WEB*/
+const WXNET={get(g){const ll=CITY_LL[g.id];if(!ll||typeof fetch!=='function')return Promise.resolve(null);
+  const L=WX_LIVE[g.id];if(L&&Date.now()-L.at<18e5)return Promise.resolve(L.w);
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+ll[0]+'&longitude='+ll[1]+'&current=temperature_2m,relative_humidity_2m,cloud_cover,precipitation,weather_code,wind_speed_10m';
+  const ab=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{if(ab)ab.abort()}catch(_){}},5000);
+  return fetch(u,{signal:ab?ab.signal:undefined,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{const c=j&&j.current;if(!c||typeof c.temperature_2m!=='number')return null;
+    const w={t:Math.round(c.temperature_2m),hum:Math.round(+c.relative_humidity_2m||0),cloud:Math.round(+c.cloud_cover||0),rain:+(+c.precipitation||0).toFixed(1),code:+c.weather_code||0,wind:Math.round(+c.wind_speed_10m||0),live:true,city:g.n};
+    WX_LIVE[g.id]={at:Date.now(),w};return w}).catch(()=>null).finally(()=>clearTimeout(tm))}};
+/*WX:END*/
 /*NET:WEB*/
 /* ============ score server (Supabase): checked scores and the world leaderboard (see docs/BACKEND.md).
    Off until backend.json holds the project URL and its publishable key. Then a signed-in player gets an anonymous
