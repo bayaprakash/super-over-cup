@@ -3564,7 +3564,7 @@ function leaveMatch(){
 /* Sponsor slots, web page only. The YouTube Playables build swaps this whole block for "const AD=null;", because
    YouTube allows no outside advertising there. Everything is read from sponsors.json next to the page (images in ads/);
    advertise.html lists the slots and image sizes. Each entry may carry "start"/"end" dates (YYYY-MM-DD) and "house":true
-   for our own "advertise here" fillers, which paid entries always replace.
+   for our own "become a sponsor" fillers, which paid entries always replace.
    Regions: "regions" lists two-letter country codes or the groups ASIA, MIDDLE_EAST, EUROPE, AFRICA, AMERICAS, OCEANIA;
    left out (or "GLOBAL") the ad shows everywhere. "notRegions" leaves places out. The player's country comes from the
    device's time zone (nothing is looked up online), then its language; Settings can set it, ?region=XX previews one.
@@ -3609,22 +3609,30 @@ const AD=(()=>{
     return house.length?house[(salt||0)%house.length]:paid[pos%paid.length]}
   const one=k=>pick(k,1,0);
   const txt=v=>typeof v==='string'?v.slice(0,60):'';
-  const link=(x,kids,cls)=>{const u=safeUrl(x&&x.url),p=cls?{class:cls}:{};return u?h('a',Object.assign(p,{href:u,target:u.startsWith('https:')?'_blank':null,rel:'sponsored noopener'}),...kids):h('span',p,...kids)};
+  // links open in a new tab, so a match in progress is never lost
+  const link=(x,kids,cls)=>{const u=safeUrl(x&&x.url),p=cls?{class:cls}:{};return u?h('a',Object.assign(p,{href:u,target:'_blank',rel:'sponsored noopener'}),...kids):h('span',p,...kids)};
   document.head.append(h('style',{text:`
-.spon{display:flex;align-items:center;gap:.5em;font-size:12px;color:var(--mute);min-width:0}
-.spon small{text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:10.5px;white-space:nowrap}
-.spon img{height:22px;max-width:120px;object-fit:contain}
-.spon b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spon{display:flex;align-items:center;gap:.55em;font-size:13px;color:var(--mute);min-width:0;text-decoration:none}
+.spon small{text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:10.5px;white-space:nowrap;color:var(--gold)}
+.spon img{height:28px;max-width:140px;object-fit:contain}
+.spon b{color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spon i{font-style:normal;font-weight:700;font-size:11.5px;white-space:nowrap;color:#2a1d00;background:var(--gold);border-radius:999px;padding:2px 9px;margin-left:auto}
+a.spon:hover b,a.spon:focus-visible b{text-decoration:underline}
 .hud .score{flex-wrap:wrap;row-gap:6px}
 .hud .score .spon{flex-basis:100%;border-top:1px solid var(--line);padding-top:6px}
 .bug .spon{flex-basis:100%;font-size:.8em;gap:.4em}
-.bug .spon small{font-size:.8em;flex-basis:auto;color:var(--mute)}
+.bug .spon small{font-size:.8em;flex-basis:auto}
 .bug .spon b{font-size:1.15em;font-family:var(--font-b);font-weight:700}
 .bug .spon img{height:1.6em;max-width:7em}
 #adBreak{z-index:6}
 .adb-card{width:min(640px,100%);padding:14px 16px}
 .adb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .adb-lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+a.adb-lab{font-size:12.5px;letter-spacing:.06em;font-weight:700;color:#2a1d00;background:linear-gradient(180deg,#ffd75e,var(--gold));border-color:#c99400;padding:4px 12px;text-decoration:none;animation:sponPulse 2.4s ease-in-out infinite}
+@keyframes sponPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,61,.55)}50%{box-shadow:0 0 0 6px rgba(255,200,61,0)}}
+@media (prefers-reduced-motion:reduce){a.adb-lab{animation:none}}
+a.adb-lab .sm{display:none}
+@media (max-width:460px){a.adb-lab{font-size:11px;letter-spacing:.04em;padding:3px 9px}a.adb-lab .lg{display:none}a.adb-lab .sm{display:inline}.adb-top .tag{white-space:nowrap}}
 .adb-media{display:block;border-radius:12px;overflow:hidden;background:#000}
 .adb-img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
 .adb-ph{aspect-ratio:16/9;display:grid;place-items:center;background:var(--deep);font-family:var(--font-d);font-size:40px;color:var(--ink)}
@@ -3640,11 +3648,22 @@ const AD=(()=>{
 .adr small{text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600;font-size:11px}
 .adr img{height:36px;max-width:200px;object-fit:contain}
 .adr a,.adr span{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
-.adv-foot{text-align:center;margin:6px 0 28px;font-size:13px}
+.adr.cta{border:1px solid var(--gold);border-radius:14px;padding:10px 14px;background:linear-gradient(180deg,rgba(255,200,61,.16),rgba(255,200,61,.05));justify-content:space-between}
+.adr.cta small{color:var(--gold)}
+.adr.cta>span{display:grid;gap:1px;text-align:left}
+.adr.cta>span b{font-size:14px}
+.adr.cta>span em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--mute)}
+.adr .go{color:#2a1d00;background:linear-gradient(180deg,#ffd75e,var(--gold));border-radius:10px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.adv-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,rgba(255,200,61,.18),rgba(255,200,61,.05));color:var(--ink);text-decoration:none;transition:transform .15s}
+.adv-cta:hover,.adv-cta:focus-visible{transform:translateY(-2px)}
+.adv-cta span{display:grid;gap:2px;min-width:0}
+.adv-cta small{text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:11px;color:var(--gold)}
+.adv-cta b{font-family:var(--font-d);font-size:22px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}
+.adv-cta em{font-style:normal;font-size:13px;color:var(--mute)}
+.adv-cta i{font-style:normal;flex:none;color:#2a1d00;background:linear-gradient(180deg,#ffd75e,var(--gold));border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;box-shadow:0 4px 0 #a97c00}
 .opt.reg{grid-template-columns:minmax(0,1fr)}
 @media (min-width:640px){.opt.reg{grid-template-columns:minmax(0,1fr) auto}}
 .opt select{font:inherit;font-weight:600;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
-.adv-foot a{color:var(--mute)}
 `}));
   // fit an image inside a box, keeping its shape
   function contain(c,im,x,y,w,hh,pad){const r=Math.min((w-2*pad)/im.naturalWidth,(hh-2*pad)/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;c.drawImage(im,x+(w-dw)/2,y+(hh-dh)/2,dw,dh)}
@@ -3674,10 +3693,12 @@ const AD=(()=>{
     if(!rast.has(im)){const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);rast.set(im,cv)}
     return rast.get(im)}
   // "Scoreboard by" strip on the score panel and on the in-field score box
-  const mk=()=>h('div',{class:'spon',hidden:true},h('small',{text:'Scoreboard by'}),h('img',{alt:''}),h('b'));
-  const strips=[mk(),mk()];{const sc=document.querySelector('#viewMatch .score');if(sc)sc.append(strips[0]);$('bug').append(strips[1])}
+  // the score panel's strip is a link; the one on the field is not, so a tap there never leaves the match
+  const mk=a=>h(a?'a':'div',{class:'spon',hidden:true},h('small',{text:'Scoreboard by'}),h('img',{alt:''}),h('b'),h('i',{hidden:true,text:'Become a sponsor'}));
+  const strips=[mk(true),mk(false)];{const sc=document.querySelector('#viewMatch .score');if(sc)sc.append(strips[0]);$('bug').append(strips[1])}
   function renderStrip(){const s=one('scoreboard'),im0=s&&safeImg(s.logo);
-    for(const el of strips){el.hidden=!s;if(!s)continue;const im=el.querySelector('img'),nm=el.querySelector('b');
+    for(const el of strips){el.hidden=!s;if(!s)continue;const im=el.querySelector('img'),nm=el.querySelector('b'),u=safeUrl(s.url);
+      if(el.tagName==='A'){if(u){el.href=u;el.target='_blank';el.rel='sponsored noopener'}else el.removeAttribute('href');el.querySelector('i').hidden=!(s.house&&u)}
       if(im0){im.hidden=false;im.alt=txt(s.name);im.onerror=()=>{im.hidden=true;nm.textContent=txt(s.name)};im.src=im0;nm.textContent=''}
       else{im.hidden=true;im.removeAttribute('src');nm.textContent=txt(s.name)}}}
   // the time-out itself
@@ -3697,7 +3718,7 @@ const AD=(()=>{
     const cnt=h('b',{class:'adb-count'}),bar=h('i'),skip=h('button',{class:'btn',type:'button',hidden:true,onclick:()=>end()},'Skip');
     ov.textContent='';
     ov.append(h('div',{class:'card adb-card'},
-      h('div',{class:'adb-top'},h('span',{class:'tag',text:inn?'Innings break':'Strategic time-out · '+ovs+(ovs===1?' over':' overs')}),h('span',{class:'adb-lab',text:house?'Your ad here':'Sponsored'})),
+      h('div',{class:'adb-top'},h('span',{class:'tag',text:inn?'Innings break':'Strategic time-out · '+ovs+(ovs===1?' over':' overs')}),house&&safeUrl(s.url)?h('a',{class:'adb-lab',href:safeUrl(s.url),target:'_blank',rel:'noopener','aria-label':'Become a sponsor'},h('span',{class:'lg',text:'Become a sponsor'}),h('span',{class:'sm',text:'Be a sponsor'})):h('span',{class:'adb-lab',text:'Sponsored'})),
       link(s,[im,ph].filter(Boolean),'adb-media'),
       h('p',{class:'adb-name'},h('b',{text:txt(s.name)}),s.tagline?h('span',{text:' · '+txt(s.tagline)}):null),
       h('p',{class:'adb-score',text:(inn?code(G.me)+' ':'')+G.runs+'/'+G.wk+' after '+(inn?oversText(G.balls):ovs)+(ovs===1?' over':' overs')+(inn?' · target '+(G.runs+1):'')+(inn?'':(!(G&&isFinite(G.target))?' · '+(G.maxBalls-G.balls)+' balls left':' · need '+Math.max(0,G.target-G.runs)+' from '+(G.maxBalls-G.balls)+' balls'))}),
@@ -3719,8 +3740,10 @@ const AD=(()=>{
   function tag(k){const s=one(k);return s&&!s.house&&s.name?' · by '+txt(s.name):''}
   function result(box){const s=one('match'),card=box.querySelector('.card');if(!s||!card)return;
     const im=safeImg(s.logo)?h('img',{src:safeImg(s.logo),alt:txt(s.name)}):null,nm=h('b',{text:txt(s.name)});if(im){nm.hidden=true;im.onerror=()=>{im.remove();nm.hidden=false}}
-    card.append(h('div',{class:'adr'},h('small',{text:s.house?'This spot is for sale':'Match presented by'}),link(s,[im,nm].filter(Boolean))))}
-  {const m=document.querySelector('.home-side');if(m)m.append(h('p',{class:'adv-foot'},h('a',{href:'advertise.html'},'Advertise with us')))}
+    const u=safeUrl(s.url);
+    if(s.house&&u){card.append(h('div',{class:'adr cta'},h('span',{},h('small',{text:'Sponsor this match'}),h('b',{text:'Your brand on every result'}),h('em',{text:'Boards, big screen, breaks and more'})),h('a',{class:'go',href:u,target:'_blank',rel:'noopener'},'Become a sponsor')));return}
+    card.append(h('div',{class:'adr'},h('small',{text:'Match presented by'}),link(s,[im,nm].filter(Boolean))))}
+  {const m=document.querySelector('.home-side');if(m)m.append(h('a',{class:'adv-cta',href:'advertise.html'},h('span',{},h('small',{text:'Sponsorship'}),h('b',{text:'Put your brand in the game'}),h('em',{text:'Boundary boards, the big screen, shirts and every break'})),h('i',{text:'Become a sponsor'})))}
   // the boards and grass are baked into the background: bake again when the minute hands a spot to someone else
   let sig='';
   function picks(){const all=k=>cfg&&Array.isArray(cfg[k])?cfg[k]:[],ix=(k,x)=>all(k).indexOf(x);
@@ -3733,13 +3756,13 @@ const AD=(()=>{
     refresh(true);
   }
   setInterval(()=>refresh(false),15000);
-  // Settings: which country's ads to show
+  // Settings: which country's sponsors to show
   function regionOpt(){
     const cur=store.get('sc.adRegion','auto'),auto=autoPlace(),nm=cc=>{const p=PLACES.find(x=>x[0]===cc);return p?p[1]:cc};
-    const sel=h('select',{'aria-label':'Ads for'},h('option',{value:'auto',text:'Automatic'+(auto?' ('+nm(auto)+')':'')}),h('option',{value:'GLOBAL',text:'Worldwide ads only'}),...PLACES.map(([cc,n])=>h('option',{value:cc,text:n})));
+    const sel=h('select',{'aria-label':'Sponsors for'},h('option',{value:'auto',text:'Automatic'+(auto?' ('+nm(auto)+')':'')}),h('option',{value:'GLOBAL',text:'Worldwide sponsors only'}),...PLACES.map(([cc,n])=>h('option',{value:cc,text:n})));
     sel.value=PLACES.some(x=>x[0]===cur)||cur==='GLOBAL'?cur:'auto';
     sel.addEventListener('change',()=>{store.set('sc.adRegion',sel.value);REG=place();refresh(true)});
-    return h('div',{class:'opt reg'},h('div',{},h('b',{text:'Ads for'}),h('small',{text:'Regional ads follow your country, read from this device\'s time zone. Nothing is sent anywhere.'})),sel)}
+    return h('div',{class:'opt reg'},h('div',{},h('b',{text:'Sponsors for'}),h('small',{text:'Regional sponsors follow your country, read from this device\'s time zone. Nothing is sent anywhere.'})),sel)}
   fetch('sponsors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(apply).catch(()=>{});
   return{board,scroll,balloon,chest,bat,stage,logo,screen,due,innDue,start,tick,hide,tag,result,regionOpt,pick,get region(){return REG},get group(){return group()},
     set clock(ms){clockMs=ms;refresh(false)},set place(v){REG=v;refresh(true)},get cfg(){return cfg},set cfg(v){apply(v)}};

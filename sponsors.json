@@ -1,5 +1,5 @@
 {
-  "_help": "Sponsor slots for the web version. Images go in the ads/ folder (png, jpg, webp or svg). Any entry can have \"start\" and \"end\" dates (YYYY-MM-DD) and a \"url\" (https link) that opens when a player taps the ad. Entries with \"house\": true are our own 'advertise here' fillers; they fill whatever minutes no paid entry has. Sizes and slot details are on advertise.html.",
+  "_help": "Sponsor slots for the web version. Images go in the ads/ folder (png, jpg, webp or svg). Any entry can have \"start\" and \"end\" dates (YYYY-MM-DD) and a \"url\" (https link) that opens when a player taps the ad. Entries with \"house\": true are our own 'become a sponsor' fillers; they fill whatever minutes no paid entry has. Sizes and slot details are on advertise.html.",
   "_regions": "Optional on any entry. \"regions\": [\"IN\", \"AE\"] shows it only to players in those countries (two-letter codes) or groups (ASIA, MIDDLE_EAST, EUROPE, AFRICA, AMERICAS, OCEANIA). Leave it out, or use [\"GLOBAL\"], to show it everywhere. \"notRegions\": [\"PK\"] leaves places out. The game reads the player's country from the device's time zone; add ?region=IN to the game's address to preview another country.",
   "_slots": "Optional. \"slot\": 3 pins an entry to one spot: boards 1-6, ground 1-5, balloons 1-6 (the others have one spot). Without it the entry can run in every spot of its kind. \"minutes\": 15 means 15 minutes of every hour, in each spot it runs in. The hour is the same clock for every player (UTC). Paid entries without minutes share what is left of the hour. If a spot is booked for more than 60 minutes, every booking in it shrinks in proportion. \"scroll\": true (or a speed in pixels a second, 5-120) makes a board an LED ticker.",
   "_balloons": "Hot air balloons over the day and dusk grounds. \"logo\" goes on the white band (460 x 100, dark on transparent) or \"text\" is written there. \"bg\" (a web colour such as \"#d62828\") colours the balloon.",
@@ -20,16 +20,16 @@
 
   "boards": [
     { "slot": 1, "text": "Blast Cricket", "bg": "#ffc83d", "house": true },
-    { "slot": 2, "name": "Your brand here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
-    { "slot": 3, "text": "Your ad · here", "scroll": true, "url": "advertise.html", "house": true },
+    { "slot": 2, "name": "Sponsor here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
+    { "slot": 3, "text": "Become a sponsor", "scroll": true, "url": "advertise.html", "house": true },
     { "slot": 4, "text": "Blast Cricket", "bg": "#3ddc97", "house": true },
-    { "slot": 5, "name": "Your brand here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
+    { "slot": 5, "name": "Sponsor here", "logo": "ads/board-your-brand.svg", "url": "advertise.html", "house": true },
     { "slot": 6, "text": "Blast Cricket", "bg": "#e5383b", "house": true }
   ],
 
   "balloons": [
     { "name": "Your brand here", "text": "Your brand", "url": "advertise.html", "house": true },
-    { "name": "Advertise here", "text": "Advertise here", "url": "advertise.html", "house": true }
+    { "name": "Become a sponsor", "text": "Be a sponsor", "url": "advertise.html", "house": true }
   ],
 
   "jersey": [
@@ -49,7 +49,7 @@
   ],
 
   "screen": [
-    { "name": "Your ad here", "image": "ads/screen-your-brand.svg", "house": true }
+    { "name": "Sponsor the big screen", "image": "ads/screen-your-brand.svg", "house": true }
   ],
 
   "scoreboard": [
@@ -57,11 +57,11 @@
   ],
 
   "breaks": [
-    { "name": "Your ad here", "tagline": "Sponsor the match breaks", "image": "ads/break-your-brand.svg", "url": "advertise.html", "house": true }
+    { "name": "Your brand here", "tagline": "Sponsor the time-out and the innings break", "image": "ads/break-your-brand.svg", "url": "advertise.html", "house": true }
   ],
 
   "match": [
-    { "name": "Advertise with us", "url": "advertise.html", "house": true }
+    { "name": "Become a sponsor", "url": "advertise.html", "house": true }
   ],
 
   "fours": [],
