@@ -276,8 +276,10 @@ details.add[open] summary::before{content:"– "}
 .aim.bstyle{bottom:calc(2% + max(28px,4.8cqw) + .45em)}.aim.bstyle button{font-size:.9em;min-width:max(58px,8.6cqw)}.aim.bstyle button.on{border-color:var(--gold);background:var(--gold);color:var(--gold-ink)}.aim.bstyle button[data-s=att].on{border-color:#ff7a59;background:#ff7a59;color:#2b0b00}.aim.bstyle button[data-s=def].on{border-color:var(--sky);background:var(--sky);color:#04202c}
 .bowlp{position:absolute;left:1.5%;bottom:2%;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:.35em;font-size:max(10px,1.45cqw);background:#07131fe0;border:1px solid #ffffff33;border-radius:.9em;padding:.5em .6em;box-shadow:0 .4em 1.2em #0008;max-width:40%}
 .bowlp[hidden]{display:none}
-.bp-row{display:flex;gap:.3em;justify-content:space-between}
-#bpType{display:grid;grid-template-columns:repeat(3,1fr)}
+.bp-row{display:flex;gap:.3em;justify-content:space-between}.bp-who{align-self:center;color:var(--gold);font-weight:700;font-size:.85em;text-transform:uppercase;letter-spacing:.04em;padding:0 .2em}
+.bwr-wrap{margin:10px 0 4px}.bwr-q{margin:0 0 6px;font-weight:700;text-align:center}.bwr{display:flex;gap:8px;justify-content:center}.bwr button{flex:1 1 0;max-width:180px;min-height:44px;border:1px solid var(--line);background:#0d2236;color:var(--ink);border-radius:12px;padding:6px 8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}.bwr button b{font-size:15px}.bwr button small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bwr button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--gold-ink)}.bwr button[aria-pressed=true] small{color:var(--gold-ink)}
+.bwr button{-webkit-tap-highlight-color:transparent}@container (max-height:480px){.bwr-wrap{margin:6px 0 2px}.bwr-q{margin-bottom:4px;font-size:13px}.bwr button{min-height:36px;padding:4px 6px}.bwr button small{display:none}#overSum .card.ov .actions{position:sticky;bottom:-8px;z-index:1;padding:8px 0 2px;background:linear-gradient(180deg,transparent,var(--panel) 35%)}}
+#bpType{display:grid;grid-template-columns:repeat(4,1fr)}#bpType .bp-who{grid-column:1/-1;text-align:left;font-size:.8em;line-height:1.1}
 .bp-seg{display:flex;gap:.2em;padding:0 .2em}
 .bowlp button{border:1px solid #ffffff55;background:#0d2236;color:var(--ink);border-radius:.6em;min-height:max(26px,3.4cqw);padding:0 .5em;white-space:nowrap;font:inherit;font-weight:700;cursor:pointer;touch-action:none}
 .bowlp button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--gold-ink)}
@@ -606,7 +608,7 @@ kbd{font-family:var(--font-b);font-weight:700;font-size:13px;border:1px solid #3
           <div class="card">
             <p class="tag" id="introTag">5 overs</p>
             <h2 id="introTitle" style="margin-top:8px">Ready to bat</h2>
-            <p id="introText"></p><p class="wxl" id="introWx" hidden></p>
+            <p id="introText"></p><p class="wxl" id="introWx" hidden></p><div class="bwr-wrap" id="introBwr" hidden></div>
             <div class="actions"><button class="btn primary" id="introGo">Play</button><button class="btn" id="introTour" type="button">Stadium tour</button></div>
             <p class="note" id="introNote">Swing with Space, a click or a tap. Hit as the ball reaches the bat. Too early or too late and you can get out.</p>
           </div>
@@ -1088,9 +1090,9 @@ const chasing=()=>!!G&&isFinite(G.target);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function userBats(M){return M.stage==='main1'?M.order==='bat':M.stage==='main2'?M.order!=='bat':!!M.soBat}
 function newMatch(opt){
-  opt=opt||{};
-  const TF=opt.TF!==undefined?opt.TF:tourNext(),me=findCountry(TF?TF.me:S.mine),op=opt.op||findCountry(TF?TF.op:S.opp),CH=opt.M&&opt.M.ch,ov0=CH?CH.balls/6:TF?TF.overs:S.overs;
-  const dif=DIFFS.find(d=>d.id===(CH?'normal':TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||TF&&TF.gd||groundOf(),pc=opt.pc||TF&&TF.pc||pitchOf();RR=gd.r;
+  opt=opt||{};const MPm=opt.M&&opt.M.mp;if(MPm)opt.TF=null;
+  const TF=opt.TF!==undefined?opt.TF:tourNext(),me=MPm?MPm.me:findCountry(TF?TF.me:S.mine),op=MPm?MPm.op:opt.op||findCountry(TF?TF.op:S.opp),CH=opt.M&&opt.M.ch,ov0=MPm?MPm.ov:CH?CH.balls/6:TF?TF.overs:S.overs;
+  const dif=DIFFS.find(d=>d.id===(CH||MPm?'normal':TF?TF.diff:S.diff))||DIFFS[1],gd=opt.gd||TF&&TF.gd||groundOf(),pc=opt.pc||TF&&TF.pc||pitchOf();RR=gd.r;
   let M=opt.M||null;const toss=!M&&fmtOf()==='full';
   if(!M)M=toss?{stage:'toss'}:{order:'chase',stage:'main2',so:[]};
   const so=M.stage==='so1'||M.stage==='so2',ov=so?1:ov0,bat=M.stage==='toss'||userBats(M);
@@ -1104,9 +1106,9 @@ function newMatch(opt){
      stats:{fours:0,sixes:0,dots:0,perfect:0,faced:0},ext:{wd:0,nb:0},freeHit:false,bouncers:0,rev:{bat:so?DRS.SO:DRS.REV,field:so?DRS.SO:DRS.REV},appeal:null,thisOver:[],pop:[],parts:[],shake:0,stumps:null,
      bat:{a:.35,start:-9,miss:false},flash:'',nextAt:0,tag:null,lastBounceMark:null,
      roster:rosterFor(me.n).map((n,i)=>i===0&&myName()?myName():n),bt:Array.from({length:11},(_,i)=>({n:i+1,runs:0,balls:0,fours:0,sixes:0,q:0,out:null})),st:0,ns:1,nextBat:2,overRuns:0,overQ:0,overBalls:0,paused:false};
-  wxStart(gd,M,!opt.M);gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;G.style=store.get('sc.bstyle','rot');if(!BSTYLE[G.style])G.style='rot';G.cpuStyle=null;aimSync();styleSync();$('aim').hidden=false;$('bstyle').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
+  wxStart(gd,M,!opt.M);gt=0;$('hitBtn').hidden=false;G.tour=TF;G.myL=myLook();G.gd=gd;G.pc=pc;G.pw=dif.save?1+powerOf():1;G.dir=null;G.cheer=null;G.style=store.get('sc.bstyle','rot');if(!BSTYLE[G.style])G.style='rot';G.cpuStyle=null;if(MPm){G.pw=1;G.rev={bat:0,field:0}}$('restartBtn').hidden=!!MPm;$('resumeBtn').hidden=false;aimSync();styleSync();$('aim').hidden=false;$('bstyle').hidden=false;$('foot').hidden=false;$('pauseBtn').hidden=false;
   $('result').hidden=true;$('overSum').hidden=true;$('pauseOv').hidden=true;$('toss').hidden=true;$('fieldOv').hidden=true;if(AD)AD.hide();
-  G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introNote').textContent=(DEVICE.phone?'Tap the screen to swing.':'Swing with Space, a click or a tap.')+' Hit as the ball reaches the bat. Too early or too late and you can get out.';
+  G.bowled=opt.bowled||null;G.bm=null;$('hitBtn').textContent='HIT';$('bowlP').hidden=true;$('introBwr').hidden=true;$('introNote').textContent=(DEVICE.phone?'Tap the screen to swing.':'Swing with Space, a click or a tap.')+' Hit as the ball reaches the bat. Too early or too late and you can get out.';
   G.phase='intro';G.hold=null;$('intro').hidden=false;$('introTour').hidden=!tourOK()||!(M.stage==='main1'||(M.order==='chase'&&M.stage==='main2'));
   $('introTag').textContent=(so?'Super over'+(M.so.length>0?' '+(M.so.length+1):'')+' · 6 balls, 2 wickets':plural(ov,'over'))+' · '+dif.label+' · '+gd.n;
   const tl=M.tossTxt?M.tossTxt+'. ':'';
@@ -1129,22 +1131,23 @@ function newMatch(opt){
     // the match's innings in order (the server checks the ball log against them); the chase-only format starts with
     // the computer's simulated score
     M.inns=M.inns||[];M.log=M.log||[];
-    if(!M.inns.length){M.t0=performance.now();if(M.order==='chase')M.inns.push({bat:false,sim:true,runs:o.runs,wk:o.wk,balls:ov*6,overs:ov,wkMax:10});if(NET&&!M.ch)NET.ticket(M)}
+    if(!M.inns.length){M.t0=performance.now();if(M.order==='chase')M.inns.push({bat:false,sim:true,runs:o.runs,wk:o.wk,balls:ov*6,overs:ov,wkMax:10});if(NET&&!M.ch&&!M.mp)NET.ticket(M)}
     M.inns.push({bat,runs:0,wk:0,balls:0,overs:ov,wkMax:G.wkMax});G.ii=M.inns.length-1;
   }
-  if(M.stage==='toss')tossOpen();
+  if(M.stage==='toss'){if(MP&&M.mp)MP.tossOpen();else tossOpen()}
   G.field=null;fieldUse('bal',false);
   if(!bat)setupBowl();else cpuField(true);
   if(CH)dcIntro(CH);
   show('match');
   if(!raf){lastTs=performance.now();raf=requestAnimationFrame(frame)}
+  if(MP&&M.mp)MP.begin();
 }
 /* ============ the toss: the player calls, the coin spins, the winner picks bat or bowl ============ */
 const TOSS_LEN=2.3;
 function tossOpen(){
   G.phase='toss';$('intro').hidden=true;$('hitBtn').hidden=true;$('aim').hidden=true;$('bstyle').hidden=true;$('foot').hidden=true;
   const box=$('toss');box.textContent='';
-  const call=c=>{ac();G.toss={call:c,res:Math.random()<.5?'H':'T',t0:gt};box.hidden=true;setComm('The toss','Called '+(c==='H'?'heads':'tails'))};
+  const call=c=>{ac();G.toss={call:c,res:Math.random()<.5?'H':'T',t0:gt};if(MP&&G.M&&G.M.mp)MP.tossCalled(G.toss);box.hidden=true;setComm('The toss','Called '+(c==='H'?'heads':'tails'))};
   box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:(G.tour?G.tour.comp+' · '+G.tour.label:plural(G.overs,'over'))+' · '+G.gd.n}),
     h('h2',{text:'The toss'}),h('p',{text:G.me.n+' v '+G.op.n+'. Your captain calls. Win it and you choose: bat first or bowl first.'}),
     h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>call('H')},'Heads'),h('button',{class:'btn primary',type:'button',onclick:()=>call('T')},'Tails'))));
@@ -1152,14 +1155,14 @@ function tossOpen(){
 }
 function tossDone(){
   const T=G.toss,won=T.call===T.res,box=$('toss');box.textContent='';sfx.tick();
-  const go=order=>{const M={order,stage:'main1',so:[],tossTxt:(won?'You':G.op.n)+' won the toss and chose to '+((order==='bat')===won?'bat':'bowl')+' first'};
+  const go=order=>{const M={order,stage:'main1',so:[],mp:G.M&&G.M.mp,tossTxt:(won?'You':G.op.n)+' won the toss and chose to '+((order==='bat')===won?'bat':'bowl')+' first'};if(MP&&M.mp)MP.order(order);
     newMatch({TF:G.tour,gd:G.gd,pc:G.pc,M})};
   const face=(T.res==='H'?'Heads':'Tails');
-  if(won){
+  if(won&&!(MP&&G.M&&G.M.mp&&!MP.chooser())){
     box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'It is '+face.toLowerCase()}),h('h2',{text:'You won the toss'}),h('p',{text:'Bat first and set a target, or bowl first and chase. '+G.pc.n+' pitch: '+G.pc.play}),
       h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>go('bat')},'Bat first'),h('button',{class:'btn primary',type:'button',onclick:()=>go('bowl')},'Bowl first'))));
     setComm(face+'! You won the toss','Bat or bowl?');
-  }else{
+  }else if(MP&&G.M&&G.M.mp){MP.tossWait(face,won)}else{
     // the computer chases more often, and nearly always on a turning pitch late in the day
     const cpuBat=Math.random()<(G.pc.turn>=1.4?.25:.4);
     box.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'It is '+face.toLowerCase()}),h('h2',{text:G.op.n+' won the toss'}),h('p',{text:G.op.n+' chose to '+(cpuBat?'bat':'bowl')+' first. You '+(cpuBat?'bowl first, then chase.':'bat first, then defend your total.')}),
@@ -1227,7 +1230,7 @@ function setHUD(){
   $('hudNeed').textContent=need>0?need+' off '+left:'Won';
   $('hudRR').textContent=G.balls?(G.runs*6/G.balls).toFixed(2):'0.00';
   $('hudRRR').textContent=need>0&&left>0?(need*6/left).toFixed(2):'–';
-  if(!chasing()){$('hudTarget').textContent='–';$('hudNeed').textContent=G.inn===1?'You bowl':'Set a target';$('hudRRR').textContent='–'}
+  if(!chasing()){$('hudTarget').textContent='–';$('hudNeed').textContent=G.inn===1?(MP&&G.M&&G.M.mp?'Fielding':'You bowl'):'Set a target';$('hudRRR').textContent='–'}
   else if(G.inn===1)$('hudNeed').textContent=need>0?'They need '+need:'Reached';
   updateBar();
 }
@@ -1272,6 +1275,7 @@ function press(){
   if(G.over)return;if(G.phase==='after'&&G.rp&&!G.rp.cut&&gt-G.pt>G.rp.start+.35){G.rp.cut=1;return}
   if(G.phase==='break'){if(gt-G.pt>.5)endBreak();return}
   if(G.inn===1){bowlPress();return}
+  if(MP&&G.M&&G.M.mp&&!MP.canSwing())return;/* online: only the device with the striker swings */
   if(G.phase==='runup'||G.phase==='ready'){setComm('Wait for the ball','Swing when it reaches the bat');return}
   if(G.phase!=='flight'||G.shot)return;
   ac();
@@ -1306,20 +1310,31 @@ function swing(d,t,dd){
    The player bowls every over: pick the delivery, line and length, then stop the meter in the green. The computer bats:
    it samples how far its swing is from the ideal (dd) and the same swing code as the player's decides the rest.
    Accurate, varied bowling on the stumps spreads its timing; the same ball again and again lets it settle. */
-const BOWL_T=[['fast','Fast'],['medium','Swing'],['spin','Spin'],['yorker','Yorker'],['bouncer','Bouncer'],['slow','Slower']];
+const BOWL_T=[['fast','Fast'],['medium','Swing'],['spin','Spin'],['yorker','Yorker'],['bouncer','Bouncer'],['slow','Slower'],['flight','Flighted'],['quick','Quicker'],['arm','Arm ball']];
+/* the player picks a bowler before every over; the bowler decides which deliveries are on the panel. mix: the pitch's
+   liking for that kind of bowling (PITCHES mix), shown as "suits the pitch" on the picker */
+const BOWLERS={pace:{n:'Fast bowler',b:'Fast',mix:'fast',d:['fast','yorker','bouncer','slow']},swing:{n:'Swing bowler',b:'Swing',mix:'medium',d:['medium','yorker','bouncer','slow']},spin:{n:'Spinner',b:'Spin',mix:'spin',d:['spin','flight','quick','arm']}};
 const BLINE=[['Leg',-.26],['Stumps',0],['Off',.3]],BLEN=[['Short',-.12],['Good',0],['Full',.1]];
-const AI={s0:.13,e:.5,line:[.85,1.12,1.05],type:{fast:1,medium:.97,spin:.95,yorker:1.15,bouncer:1.08,slow:1.04},rep:.1,repT:.03,ov:{1:.9,5:.92,10:.93,20:.98},diff:{easy:.85,normal:1,hard:1.22},def:{1:.1,5:.25,10:.4,20:.65},defOut:1.6,defOff:.6,defSig:.7,defPw:.55,pw:.9};
+const AI={s0:.13,e:.5,line:[.85,1.12,1.05],type:{fast:1,medium:.97,spin:.95,yorker:1.15,bouncer:1.08,slow:1.04,flight:1,quick:1,arm:1.05},pitch:.35,rep:.1,repT:.03,ov:{1:.9,5:.92,10:.93,20:.98},diff:{easy:.85,normal:1,hard:1.22},def:{1:.1,5:.25,10:.4,20:.65},defOut:1.6,defOff:.6,defSig:.7,defPw:.55,pw:.9};
 const BM_T=.95;
 const figStr=b=>b.wk+' for '+b.runs+' in '+oversText(b.balls)+' overs';
-function bwType(id){const T=id==='slow'?Object.assign({},TYPES[1],{id:'medium',label:'Slower ball',T:TYPES[1].T*1.24,kmh:[98,112],slow:1}):TYPES.find(t=>t.id===id)||TYPES[0];return T}
+const SPIN_V={flight:{label:'Flighted',T:1.12,ub:.74,kmh:[64,78],slow:1},quick:{label:'Quicker one',T:.86,ub:.68,kmh:[88,98]},arm:{label:'Arm ball',T:.92,kmh:[84,94],spin:0}};
+function bwType(id){const T=id==='slow'?Object.assign({},TYPES[1],{id:'medium',label:'Slower ball',T:TYPES[1].T*1.24,kmh:[98,112],slow:1}):SPIN_V[id]?Object.assign({},TYPES[2],SPIN_V[id],{T:TYPES[2].T*SPIN_V[id].T}):TYPES.find(t=>t.id===id)||TYPES[0];return T}
+const bwrOf=()=>BOWLERS[G&&G.bwr]||BOWLERS.pace;
+/* the bowler picker: on the intro card before the first over and on the over card before each of the others */
+function bwrRow(){const P=G&&G.pc?pitchNow():null,mx=k=>P?P.mix[BOWLERS[k].mix]||1:1,hi=Math.max(...Object.keys(BOWLERS).map(mx)),suits=k=>hi>=1.2&&mx(k)>=hi-.05;
+  return h('div',{class:'bwr',role:'group','aria-label':'Who bowls this over'},...Object.keys(BOWLERS).map(k=>h('button',{type:'button','data-k':k,'aria-pressed':String(G.bwr===k),onclick:e=>{e.stopPropagation();bwrSet(k)}},h('b',{text:BOWLERS[k].b}),h('small',{text:suits(k)?'Suits the pitch':BOWLERS[k].d.slice(1).map(x=>BOWL_T.find(y=>y[0]===x)[1]).join(', ')}))))}
+function bwrSync(){for(const b of document.querySelectorAll('.bwr button'))b.setAttribute('aria-pressed',String(!!G&&b.dataset.k===G.bwr))}
+function bwrSet(k){if(!G||G.inn!==1||G.over||!BOWLERS[k]||(G.phase!=='intro'&&G.phase!=='break'))return;
+  G.bwr=k;store.set('sc.bwr',k);if(!BOWLERS[k].d.includes(G.bw.type))G.bw.type=BOWLERS[k].d[0];bwrSync();renderBowl()}
 function setupBowl(){
   const me=G.me,op=G.op,mn=myName(),R=rosterFor(me.n).map((n,i)=>i===0&&mn?mn:n);
   // the batting side wears G.me's kit and the fielding side G.op's, so the two swap for this innings
   G.inn=1;G.me=op;G.op=me;G.roster=rosterFor(op.n);G.myL=null;G.opRoster=R.slice(1,11).concat([R[0]]);if(mn)LOOKS[mn]=myLook();
-  G.pw=1;G.dir=null;G.bw={type:'fast',line:1,len:1,xc:0,dl:0,last:[]};G.drag=null;G.bm=null;const M=G.M,so=M.stage==='so1'||M.stage==='so2',tgt=chasing();
-  $('aim').hidden=true;$('bstyle').hidden=true;$('foot').hidden=true;$('hitBtn').textContent='BOWL';const dg=dragAim();$('introNote').textContent=dg?(DEVICE.hand?'Slide a finger anywhere to move the target, let go to run in, then tap in the green.':'Drag on the pitch to aim and let go to run in, then tap in the green. Keys 1 to 6 pick the delivery, the arrows move the aim.'):DEVICE.phone?'Tap the screen to run in, then tap in the green. Pick the delivery and the line and length on the panel.':'Bowl with Space, a click or a tap. Keys 1 to 6 pick the delivery, the arrows the line and length.';
+  G.pw=1;G.dir=null;G.bwr=BOWLERS[store.get('sc.bwr','pace')]?store.get('sc.bwr','pace'):'pace';G.bwrLast=null;G.bw={type:BOWLERS[G.bwr].d[0],line:1,len:1,xc:0,dl:0,last:[]};G.drag=null;G.bm=null;const M=G.M,so=M.stage==='so1'||M.stage==='so2',tgt=chasing();
+  $('aim').hidden=true;$('bstyle').hidden=true;$('foot').hidden=true;$('hitBtn').textContent='BOWL';const dg=dragAim();$('introNote').textContent=dg?(DEVICE.hand?'Slide a finger anywhere to move the target, let go to run in, then tap in the green.':'Drag on the pitch to aim and let go to run in, then tap in the green. Keys 1 to 4 pick the delivery, the arrows move the aim.'):DEVICE.phone?'Tap the screen to run in, then tap in the green. Pick the delivery and the line and length on the panel.':'Bowl with Space, a click or a tap. Keys 1 to 4 pick the delivery, the arrows the line and length.';{const r=$('introBwr');r.textContent='';r.append(h('p',{class:'bwr-q',text:'Who bowls the first over?'}),bwrRow());r.hidden=false}
   $('introTitle').textContent=so?'Super over: you bowl':tgt?'Defend '+(G.target-1):me.n+' to bowl';
-  const how=dg?' Pick the delivery, drag on the pitch to where it should land, let go and tap again in the green.':' Pick the delivery, line and length, tap Bowl to start the meter and tap again in the green.';
+  const how=dg?' Pick your bowler, then the delivery, drag on the pitch to where it should land, let go and tap again in the green.':' Pick your bowler, then the delivery, line and length, tap Bowl to start the meter and tap again in the green.';
   $('introText').textContent=so?(tgt?op.n+' need '+G.target+' from 6 balls with two wickets.':'One over at '+op.n+': they have two wickets.')+how:tgt?'You made '+M.main.runs+'/'+M.main.wk+'. '+op.n+' need '+G.target+' from '+G.maxBalls+' balls.'+how:(M.tossTxt?M.tossTxt+'. ':'')+'Bowl '+plural(G.overs,'over')+' at '+op.n+'.'+how+' Then you chase what they make. '+G.pc.n+' pitch: '+G.pc.play;
   $('hudBadge').replaceWith(Object.assign(badge(op,'lg'),{id:'hudBadge'}));$('hudTeam').textContent=op.n;$('bugBadge').replaceWith(Object.assign(badge(op,'sm'),{id:'bugBadge'}));
   setComm(G.tour?G.tour.comp+' · '+G.tour.label:so?'Super over':tgt?'Defend '+(G.target-1):'You bowl first',tgt?op.n+' need '+G.target+' from '+G.maxBalls+' balls':'Bowl '+plural(G.overs,'over')+', then chase',true);
@@ -1329,7 +1344,7 @@ function renderBowl(){
   const bw=G&&G.bw;if(!bw)return;const T=$('bpType'),Li=$('bpLine'),Le=$('bpLen'),fix=bw.type==='yorker'||bw.type==='bouncer';
   T.textContent='';Li.textContent='';Le.textContent='';
   const b=(lab,on,f,dis)=>h('button',{type:'button',tabindex:'-1','aria-pressed':String(on),disabled:!!dis,onpointerdown:e=>{e.preventDefault();e.stopPropagation();f()}},lab);
-  BOWL_T.forEach(([id,l])=>T.append(b(l,bw.type===id,()=>bwSet('type',id))));
+  const BW=bwrOf();T.append(h('span',{class:'bp-who',text:BW.n}));BOWL_T.filter(([id])=>BW.d.includes(id)).forEach(([id,l])=>T.append(b(l,bw.type===id,()=>bwSet('type',id))));
   BLINE.forEach(([l],i)=>Li.append(b(l,bw.line===i,()=>bwSet('line',i))));
   BLEN.forEach(([l],i)=>Le.append(b(l,!fix&&bw.len===i,()=>bwSet('len',i),fix)));
   const dg=dragAim(),M=$('bpMode');$('bpLL').hidden=dg;
@@ -1397,7 +1412,7 @@ function bowlAim(c,cam){
 }
 function bwSet(k,v){
   if(!G||G.inn!==1||G.phase!=='ready'||G.bm)return;const bw=G.bw;
-  if(k==='type')bw.type=v;else{bw[k]=clamp(v,0,2);if(k==='line')bw.xc=BLINE[bw.line][1];else bw.dl=BLEN[bw.len][1]}renderBowl();
+  if(k==='type'){if(bwrOf().d.includes(v))bw.type=v}else{bw[k]=clamp(v,0,2);if(k==='line')bw.xc=BLINE[bw.line][1];else bw.dl=BLEN[bw.len][1]}renderBowl();
 }
 function bowlKey(e){
   if(G.phase!=='ready'||G.bm)return false;const k=e.key;
@@ -1405,19 +1420,20 @@ function bowlKey(e){
   if(dragAim()&&/^Arrow/.test(k)){const s=CAMK==='bowl'?1:-1;if(k==='ArrowLeft'||k==='ArrowRight')aimNudge((k==='ArrowLeft'?1:-1)*s*.08,0);else aimNudge(0,(k==='ArrowUp'?1:-1)*s*.03);return true}
   if(k==='ArrowLeft'||k==='ArrowRight'){bwSet('line',G.bw.line+(k==='ArrowLeft'?-1:1));return true}
   if(k==='ArrowUp'||k==='ArrowDown'){bwSet('len',G.bw.len+(k==='ArrowUp'?-1:1));return true}
-  if(/^[1-6]$/.test(k)){bwSet('type',BOWL_T[+k-1][0]);return true}
+  if(/^[1-4]$/.test(k)){bwSet('type',bwrOf().d[+k-1]);return true}
   return false;
 }
-function bowlVis(){const v=G.phase==='ready'&&!G.hold&&!G.paused&&!G.over&&!G.bm&&!walkOn(),el=$('bowlP');if(el.hidden===v)el.hidden=!v}
+function bowlVis(){const v=G.phase==='ready'&&!G.hold&&!G.paused&&!G.over&&!G.bm&&!G.mpWait&&!walkOn()&&!(MP&&G.M&&G.M.mp&&!MP.canBowl()),el=$('bowlP');if(el.hidden===v)el.hidden=!v}
 const bmU=()=>{const x=((gt-G.bm.t0)/BM_T)%2;return x<1?x:2-x};
 function bowlPress(){
   if(G.phase==='runup'||G.phase==='flight'||G.phase==='after')return;
-  if(G.phase!=='ready'||G.hold||walkOn()||G.fset)return;
+  if(G.phase!=='ready'||G.hold||walkOn()||G.fset||G.mpWait)return;
+  if(MP&&G.M&&G.M.mp&&!MP.canBowl())return;
   if(!G.bm&&fieldBusy()){setComm('The field is moving','Wait for the fielders to get to their spots');return}
   ac();if(!G.bm){G.bm={t0:gt};return}
   const err=clamp(Math.abs(bmU()-.5)/.5,0,1);G.bm=null;
   if(err<.14)tone(990,.12,'sine',.18);
-  nextBall(bowlMake(G.bw,err));
+  {const D=bowlMake(G.bw,err);if(MP&&G.M&&G.M.mp)MP.bowl(D);else nextBall(D)}
 }
 /* the delivery the player asked for, spoiled by how far the meter was from the middle (err 0..1) */
 function bowlMake(bw,err){
@@ -1430,7 +1446,7 @@ function bowlMake(bw,err){
   ub=clamp(ub,.3,1);
   const D=PHYS.delivery(rnd,ty,pitchNow(),CD,{xc,ub,wide,line:L[0].toLowerCase()});
   D.type=ty;D.kmh=Math.round(lerp(ty.kmh[0],ty.kmh[1],rnd()));D.k=1;D.fate=PHYS.fate(D);D.err=err;D.bw={type:bw.type,line:li,len:fix?-1:le};
-  D.nb=nbOf(D,rnd()<.01+.45*clamp((err-.8)/.2,0,1));
+  D.nb=nbOf(D,rnd()<.01+.45*clamp((err-.8)/.2,0,1));D.u=[rnd(),rnd(),rnd()];
   return D;
 }
 function bowlComm(d){
@@ -1459,6 +1475,7 @@ function cpuDD(d){
   if(!free&&b.line===2&&!d.fate.out&&Math.random()<.12)return null;
   const skill=clamp(1+(G.me.s-75)/80,.8,1.25)*(AI.diff[G.diff.id]||1)*(AI.ov[G.overs]||1);
   let sig=AI.s0*(1-AI.e*d.err)*AI.line[b.line]*(AI.type[b.type]||1)*(d.ub>=1?.8:1)*(1-AI.rep*rep-AI.repT*repT)/skill;
+  if(G.pc)sig*=Math.pow(pitchNow().mix[d.type.id]||1,AI.pitch);
   // in longer games, and to balls on the stumps, it often just defends: easier to time, but little power
   const P=cpuPlan();G.cpuStyle=P?P.s:null;
   d.pw=free?1:AI.pw;if(!free&&Math.random()<(AI.def[G.overs]||.3)*(d.fate.out?AI.defOut:AI.defOff)*(P?P.dm:1)){sig*=AI.defSig;d.pw=AI.defPw}
@@ -1479,6 +1496,7 @@ function drawMeter(c){
 const FOOT={f:.95,b:-.35},FOOT_FIT={f:{spin:1.12,full:1.1,yorker:1.1,medium:1.03,fast:.95,bouncer:.88},b:{bouncer:1.1,fast:1.06,medium:1.04,spin:.97,full:.95,yorker:.9}};
 function footStep(w){
   if(!G||G.inn===1||G.over||G.hold||G.paused||view!=='match'||(G.phase!=='runup'&&G.phase!=='flight'))return;
+  if(MP&&G.M&&G.M.mp&&!MP.canSwing())return;
   const d=G.del;if(!d||d.foot||G.shot)return;
   if(G.phase==='flight'&&gt-G.tRel>d.TA-.3)return;
   const dz=FOOT[w],fit=FOOT_FIT[w][d.type.id]||1;d.dz=dz;d.foot=w;d.footT=gt;
@@ -1539,8 +1557,9 @@ function flashes(delay){for(let i=0;i<26;i++)G.parts.push({x:20+Math.random()*(W
 /* apply outcome of the ball at the moment of contact / pass */
 /* apply the outcome of the ball: a shot was settled by the physics when it was played; a miss by where the ball went */
 const fielderName=fi=>fi===8?'the keeper':fi===9?'slip':fi===10?'the bowler':fieldName(FPOL[fi][0],FPOL[fi][1]);
+const uR=i=>{const u=G&&G.del&&G.del.u;return u&&typeof u[i]==='number'?u[i]:Math.random()};/* the umpire's rolls: the bowler's, online */
 function resolveBall(){
-  const d=G.del,sh=G.shot;
+  const d=G.del,sh=G.shot;if(MP&&G.M&&G.M.mp&&G.inn!==1)MP.shot();
   if(d.wide&&(!sh||!sh.hit)&&!d.nb&&d.fate&&d.fate.k==='stumped'&&!d.fh){
     // stumped off a wide: the wide still counts (Law 22.9), the ball is bowled again
     G.runs+=1;G.overRuns+=1;G.ext.wd++;G.wk++;batOut('st');setTimeout(sfx.out,300);const t0=gt+.3;
@@ -1565,7 +1584,7 @@ function resolveBall(){
     if(tl.res==='caught'&&safe){
       sfx.hit(.2);popup('CAUGHT…',CX,255,'#93abc2',60,1.1,ev);popup('NOT OUT · '+(nb?'NO BALL':'FREE HIT'),CX,318,'#ffc83d',44,1.6,ev+.5);
       finishBall('•','r',['Caught, but not out',nb?'It was a no ball: a batter cannot be caught off one.':'Free hit: a batter cannot be caught off one.']);G.fx.after=1;
-    }else if(tl.res==='caught'&&(tl.fi===8||tl.fi===9)&&sh.j==='edge'&&Math.random()<DRS.MISS_EDGE){
+    }else if(tl.res==='caught'&&(tl.fi===8||tl.fi===9)&&sh.j==='edge'&&uR(0)<DRS.MISS_EDGE){
       sfx.hit(.2);popup('NOT OUT',CX,255,'#3ddc97',64,1.4,ev+.3);popup('Appeal for caught behind',CX,318,'#ffffff',34,1.4,ev+.3);G.stats.dots++;
       finishBall('•','r',['Appeal for caught behind','Not out, says the umpire. Was there an edge?']);G.fx.after=.9;G.appeal={kind:'ct',edge:true,on:false};
     }else if(tl.res==='caught'){
@@ -1600,7 +1619,7 @@ function resolveBall(){
       popup('STUMPED!',CX,255,'#ff5d5d',76,1.5,.3);umpSig('out',.6);applause(.4,.5);
       finishBall('W','w',['Stumped! '+why,say(['Down the track and beaten. The keeper does the rest.','Out of the crease, and the bails are off.','Lightning work from the keeper.'])]);
     }else if((f.k==='lbw'||f.k==='pad')&&(d.dz||0)<=.5&&!d.wide){
-      const T=track(d,f),on=Math.random()<umpLBW(T),why=sh?(sh.late?'Too late':NAMES[sh.j]):'No shot offered';
+      const T=track(d,f),on=uR(1)<umpLBW(T),why=sh?(sh.late?'Too late':NAMES[sh.j]):'No shot offered';
       if(on){G.wk++;batOut('lbw');sfx.out();G.shake=.15;popup('LBW!',CX,255,'#ff5d5d',76,1.5);umpSig('out',.55);applause(.4,.2);
         finishBall('W','w',['LBW! '+why,say(['Trapped in front.','Up goes the finger.','The umpire gives it.'])])}
       else{G.stats.dots++;sfx.tick();popup(T.nout&&!T.near?'PADDED':'NOT OUT',CX,300,T.nout&&!T.near?'#93abc2':'#3ddc97',48,1.1);
@@ -1613,7 +1632,7 @@ function resolveBall(){
         const sp=CAM.p(0,.5,0);burst(sp.x,sp.y,18,['#f4e4b8','#ffc83d'],200)}
       G.rp=mkReplay(lbw?'lbw':'bowled',{fate:f});umpSig('out',lbw?.55:.15);applause(.4,.2);
       finishBall('W','w',[(lbw?'LBW! ':'Bowled! ')+why,lbw?say(['Trapped in front.','Plumb, in line and hitting.','Up goes the finger.']):say(['Clean bowled. The stumps are shattered.','Through the gate and into the stumps.','Beaten all ends up.'])]);
-    }else if(sh&&!sh.hit&&!sh.late&&f.k==='miss'&&Math.random()<DRS.FALSE_CT){
+    }else if(sh&&!sh.hit&&!sh.late&&f.k==='miss'&&uR(2)<DRS.FALSE_CT){
       G.wk++;batOut('c');sfx.out();popup('CAUGHT BEHIND!',CX,255,'#ff5d5d',66,1.5);umpSig('out',.5);applause(.35,.2);
       finishBall('W','w',['Given out, caught behind','The umpire heard a noise as it passed the bat.']);G.appeal={kind:'ct',edge:false,on:true};
     }else{
@@ -1653,6 +1672,7 @@ function showOverSummary(o){
     h('h2',{text:G.overRuns+(G.overRuns===1?' run':' runs')}),dots,overStrip(),pshipText()?h('p',{class:'psh',text:pshipText()}):'',
     G.inn===1?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,code(G.me)+' score'),fig(crr,'Run rate'),chasing()?fig(rrr,'They need'):fig(oversText(G.balls),'Overs bowled'),fig(G.wk+'/'+G.runs,'Your figures')):!chasing()?h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(G.balls?Math.round(G.runs/G.balls*G.maxBalls):'–','Projected'),fig(starStr(G.overQ/6),'Over rating')):
     h('div',{class:'figs'},fig(G.runs+'/'+G.wk,'Score'),fig(crr,'Run rate'),fig(rrr,'Required'),fig(starStr(G.overQ/6),'Over rating')),
+    G.inn===1&&G.balls<G.maxBalls?h('div',{class:'bwr-wrap'},h('p',{class:'bwr-q',text:'Who bowls the next over?'}),bwrRow()):'',
     battingTable(),
     h('p',{class:'note',text:'Tap, click or press Space to continue.'}),
     h('div',{class:'actions'},G.inn===1?h('button',{class:'btn',type:'button',onclick:()=>fieldOpen()},'Set field'):'',h('button',{class:'btn primary',type:'button',onclick:()=>endBreak()},G.inn===1?'Bowl the next over':'Next over'))));
@@ -1676,7 +1696,7 @@ function update(dt){
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
   // the follow camera's aim point eases towards the ball here, at the same rate at any frame rate
   if(G.fx&&G.fx.tl){const fx=G.fx,b=PHYS.at(fx.tl,fxT(fx)),L=fx.look||(fx.look=[0,0,18]),k=1-Math.exp(-7.7*dt);L[0]+=(b[0]-L[0])*k;L[2]+=(b[2]-L[2])*k;L[1]=b[1]*.45}
-  if(G.inn===1)bowlVis();
+  if(G.inn===1)bowlVis();if(MP&&G.M&&G.M.mp)MP.tick();
   switch(G.phase){
     case'intro':break;
     case'toss':if(G.toss&&!G.toss.done&&gt-G.toss.t0>TOSS_LEN+.5){G.toss.done=1;tossDone()}break;
@@ -1686,8 +1706,8 @@ function update(dt){
     case'tour':if(gt-G.pt>TOUR_LEN)endTour();break;
     case'ceremony':if(gt-G.pt>CER_LEN)endCeremony();break;
     case'ready':if(G.walk&&G.walk.t0==null){if(G.over||G.bt[G.walk.i].out)G.walk=null;else G.walk.t0=gt}
-      if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)&&!fieldBusy()){G.first=false;G.walk=null;nextBall()}break;
-    case'runup':if(gt-G.pt>.78){G.phase='flight';G.tRel=gt;G.pt=gt;if(G.del.nb==='foot'){umpSig('nb',0);popup('NO BALL!',CX,200,'#ff9f43',58,1.1);sfx.wide()}if(G.inn===1){bowlComm(G.del);cpuSwing()}else{setComm(G.del.type.label+' · '+G.del.kmh+' km/h',G.del.wide?'Going wide':cmDesc(G.del));const sb=$('commSub').textContent;$('barComm').textContent=sb.charAt(0).toUpperCase()+sb.slice(1)}}break;
+      if(G.inn===1){if(G.walk&&gt-G.walk.t0>WALK_LEN)G.walk=null;break}if(MP&&G.M&&G.M.mp){MP.batReady();break}if(gt-G.pt>(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)&&!fieldBusy()){G.first=false;G.walk=null;nextBall()}break;
+    case'runup':if(gt-G.pt>.78){G.phase='flight';G.tRel=gt;G.pt=gt;if(G.del.nb==='foot'){umpSig('nb',0);popup('NO BALL!',CX,200,'#ff9f43',58,1.1);sfx.wide()}if(G.inn===1){bowlComm(G.del);if(MP&&G.M&&G.M.mp)MP.swingIn();else cpuSwing()}else{if(MP&&G.M&&G.M.mp)MP.runIn();setComm(G.del.type.label+' · '+G.del.kmh+' km/h',G.del.wide?'Going wide':cmDesc(G.del));const sb=$('commSub').textContent;$('barComm').textContent=sb.charAt(0).toUpperCase()+sb.slice(1)}}break;
     case'flight':{
       const d=G.del,sh=G.shot;
       if(sh&&sh.hit&&t>=sh.tL){resolveBall();if(G.fx)G.fx.t0=gt;break}
@@ -1697,6 +1717,7 @@ function update(dt){
       const wait=(G.rp?G.rp.start+(G.rp.cut?.05:G.rp.len)+.1:G.fx?G.fx.dur+(G.fx.after||.4):(G.afterDelay||.5))+(G.nbShow?1.2:0);
       if(gt-G.pt>wait){
         if(G.appeal&&!G.appeal.done){appealStart();break}
+        if(MP&&G.M&&G.M.mp&&!MP.after())break;
         logBall();cmBall();
         G.afterDelay=0;G.noCount=false;
         const e=endCheck();
@@ -1794,7 +1815,7 @@ function finishMatch(e){
   else if(tie)line='Scores level. Nobody wins this one.';
   else line=bf?'Lost by '+plural(10-G.oppWk,'wicket')+(G.defLeft?' with '+G.defLeft+' balls left':''):'Lost by '+plural(G.oppRuns-G.runs,'run')+(G.wk>=10?' (all out)':'');
   // records
-  const save=G.diff.save,bestBefore=REC.best[G.overs]||0,isBest=save&&G.runs>bestBefore;
+  const save=G.diff.save&&!(G.M&&G.M.mp),bestBefore=REC.best[G.overs]||0,isBest=save&&G.runs>bestBefore;
   if(save){
     REC.matches++;if(win){REC.wins++;REC.winsBy[G.me.n]=(REC.winsBy[G.me.n]||0)+1}
     REC.runs+=G.runs;REC.sixes+=G.stats.sixes;REC.fours+=G.stats.fours;if(isBest)REC.best[G.overs]=G.runs;
@@ -1824,7 +1845,7 @@ function finishMatch(e){
   $('overSum').hidden=true;if(AD)AD.result(box);placeResult();if(win){box.hidden=true;setTimeout(()=>{if(G&&G.over&&G.phase!=='ceremony'){box.hidden=false;try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}},3000)}else box.hidden=false;setTimeout(()=>{try{const pb=box.querySelector('.btn.primary');if(pb&&!box.hidden)pb.focus({preventScroll:true})}catch(e){}},win?3700:700);
   try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
   setHUD();if(win&&TR&&TR.champ)startCeremony();else if(win){confetti();fireworks();G.cheer={t0:gt,lvl:1,dur:9};popup('CONGRATULATIONS!',CX,250,'#ffc83d',84,3.1);applause(1,.05)}else if(!tie)applause(.3,.25);
-  if(!save)status.textContent='Practice match: not saved to your records. Switch to Normal or Hard to count.';
+  if(!save)status.textContent=G.M&&G.M.mp?'Online match: not saved to your records.':'Practice match: not saved to your records. Switch to Normal or Hard to count.';if(MP&&G.M&&G.M.mp)MP.result(box);
   else{
     const g0=G;pushRemote().catch(()=>{}).then(()=>{if(NET&&NET.on&&S.me&&g0.M){NET.finish(g0,win,PT,status);return}status.textContent=!S.me?'Playing as guest. Sign in with your email to keep records and join the leaderboard.':sharedSave==='shared'?'Saved to the shared leaderboard.':'Saved on this device. The shared leaderboard is not available for this view.'});
     if(!S.me)status.textContent='Playing as guest. Sign in with your email to keep records and join the leaderboard.';
@@ -3548,7 +3569,7 @@ function openPause(title,text){
   G.paused=true;$('pauseTitle').textContent=title;const p=document.querySelector('#pauseOv p');if(p)p.textContent=text;$('pauseOv').hidden=false;
 }
 function leaveMatch(){
-  if(G)G.paused=false;$('pauseOv').hidden=true;$('result').hidden=true;$('overSum').hidden=true;$('stage').classList.remove('rp');if(AD)AD.hide();
+  if(MP)MP.leave();if(G)G.paused=false;$('pauseOv').hidden=true;$('result').hidden=true;$('overSum').hidden=true;$('stage').classList.remove('rp');if(AD)AD.hide();
   G=null;renderPickers();renderSummary();show('home');
 }
 {const ctl=$('stageCtl'),fb=$('fsBtn');if(ctl&&fb)ctl.prepend(fb);
@@ -3840,10 +3861,11 @@ function wxRain(c){const w=G&&G.wx;if(!w||wxKind(w)!=='rain')return;const n=w.ra
 let COMMS=[],CM_NOW=null,BALLMAP=[];
 function cmWho(){const OR=G.opRoster||(G.opRoster=rosterFor(G.op.n)),b=G.bt&&G.bt[G.st],bt=b?shortName(G.roster[b.n-1]):'the batter';
   return{bw:G.inn===1?'You':shortName(OR[10]),bt}}
-function cmRunup(){const d=G.del,W0=cmWho(),o=Math.floor(G.balls/6)+'.'+(G.balls%6+1),spin=d.type.spin;
+function cmRunup(){const d=G.del,W0=cmWho(),o=Math.floor(G.balls/6)+'.'+(G.balls%6+1),spin=d.type.id==='spin';
   CM_NOW={o,who:W0.bw+' to '+W0.bt,d:'',inn:G.inn,team:G.me.n};
   const run=W0.bw==='You'?say(spin?['A few easy steps in','Floating in']:['Running in hard','Charging in','Racing to the crease']):say(spin?['Ambles in','Gives it some air','Skips in']:['Runs in','Steams in','Charging in','Comes around the corner']);
-  const fn=G.overBalls===0&&G.fNote;G.fNote=null;if(fn){const k=G.field||'bal';popup(FSETS[k].n.toUpperCase()+' FIELD',CX,150,k==='att'?'#ff7a59':k==='def'?'#4cc9f0':'#ffc83d',36,1.4)}const sit=fn||cmSit(),rm=sit||(G.overBalls===0&&Math.random()<.5?cmRemark():'');if(sit&&VOICE)VOICE.say(sit,true);
+  const nb=G.inn===1&&G.overBalls===0&&G.bwr!==G.bwrLast?(G.bwrLast!=null?say(['A change of bowling: ','New bowler: ']):'')+bwrOf().n+' from this end.':'';if(G.inn===1&&G.overBalls===0)G.bwrLast=G.bwr;
+  const fn=G.overBalls===0&&G.fNote;G.fNote=null;if(nb&&!fn)popup(bwrOf().n.toUpperCase(),CX,150,'#ffc83d',36,1.4);if(fn){const k=G.field||'bal';popup(FSETS[k].n.toUpperCase()+' FIELD',CX,150,k==='att'?'#ff7a59':k==='def'?'#4cc9f0':'#ffc83d',36,1.4)}const sit=fn||nb||cmSit(),rm=sit||(G.overBalls===0&&Math.random()<.5?cmRemark():'');if(sit&&VOICE)VOICE.say(sit,true);
   setComm(o+' · '+W0.bw+' to '+W0.bt,run+'…'+(rm?' '+rm:''))}
 /* the state of the game in a line, when there is something worth saying */
 function cmSit(){const left=G.maxBalls-G.balls,need=chasing()?G.target-G.runs:null,b=G.bt[G.st],nm=b?shortName(G.roster[b.n-1]):'';
@@ -4007,12 +4029,597 @@ const NET=(()=>{
     }).catch(()=>{status.textContent='Saved on this device. The score server could not be reached, so this match was not ranked.'});
   }
   fetch('backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
-    if(!j||typeof j.url!=='string'||!/^https:\/\/[^\s/]+$/.test(j.url.replace(/\/$/,''))||typeof j.publishableKey!=='string'||!j.publishableKey)return;
+    // https only, except a Supabase on this computer or the local network (tools/local_run.py)
+    if(!j||typeof j.url!=='string'||!/^(https:\/\/[^\s/]+|http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?)$/.test(j.url.replace(/\/$/,''))||typeof j.publishableKey!=='string'||!j.publishableKey)return;
     cfg={url:j.url.replace(/\/$/,''),key:j.publishableKey};boardState='loading';board();$('boardNote').after(h('p',{class:'note'},h('a',{href:'dashboard.html',target:'_blank',rel:'noopener',text:'Open the world dashboard: every player and country'})));setInterval(()=>{if(!document.hidden&&view==='board')board()},60000);renderProfile();
   }).catch(()=>{});
-  return{get on(){return !!cfg},ticket,finish,board,summary};
+  return{get on(){return !!cfg},ticket,finish,board,summary,call,token,get uid(){return sess&&sess.u||null}};
 })();
 /*NET:END*/
+/*MP:WEB*/
+/* ============ online play: team rooms of up to 22 people (Supabase Realtime, see docs/BACKEND.md) ============
+   One player makes a room and gets a five-letter code; friends type it in. Every device joins the public channel
+   "bc-<code>". The room has two sides of 11 seats in batting order. Each person sits in one or more seats; an empty
+   seat is played by that side's captain, and a captain can give a seat to the computer.
+   In a match the person who has the batter on strike plays the shot, the fielding captain picks a bowler before each
+   over and that seat's person bowls it, and everyone else watches the same ball. The batter's device decides each
+   ball, so a swing never waits for the network: the bowler sends the delivery, the batter's device plays it and sends
+   the shot and then the score after it, and every other device plays the shot back and takes that score.
+   The host (who made the room) keeps the seats and notices who has gone: a seat whose person has been away for 20 s
+   goes to their captain until they are back. If the host goes, the match ends.
+   Messages are numbered per sender: a gap asks that sender to send again, and a dropped connection rejoins and catches
+   up. Sent: nicknames, the teams, the ground and pitch, and the balls. Never the email.
+   On until backend.json holds the project URL and its publishable key ("online": false turns it off). */
+const MP=(()=>{
+  const V=2,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',GRACE=60000,AWAY=20000,SILENT=45000,PICK=15000,MAXP=22,OVS=[2,5,10],
+    id=Math.random().toString(36).slice(2,10),KINDS=['pace','swing','spin'],
+    KIND0=['pace','swing','pace','spin','swing','pace','spin','swing','pace','spin','pace'];
+  let cfg=null,ws=null,topic='',jref=null,ref=0,joined=false,closing=false,tries=0,hb=0,pg=0,pc=0,joinT=0,
+    room=null,amHost=false,R=null,members={},seen={},helloSent=false,checked=false,view0='',
+    out=[],pend=[],sent=0,got={},box={},gapT=0,heard=0,
+    Q={},shots={},snaps={},bwrs={},tossOrder=null,lost=false,silentAt=0,mySide=0,pickAt=0,fixQ=null,
+    diag={miss:0,keys:[],balls:0,snaps:0,took:0,fixed:0};
+  const clean=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+  const nm=()=>clean((S.me&&S.me.nick)||myName(),16);
+  const hex=v=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v:null;
+  const team=c=>({n:clean(c&&c.n,18)||'Friends XI',k:hex(c&&c.k)||'#7a8da0',t:hex(c&&c.t)||'#ffffff',s:clamp(+(c&&c.s)||70,50,95)});
+  const newCode=()=>{let c='';for(let i=0;i<5;i++)c+=ABC[Math.floor(Math.random()*ABC.length)];return c};
+  const live=()=>!!(G&&G.M&&G.M.mp);
+  const SVG='<svg viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm8 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM1.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5zm14 0c0-2-.7-3.8-1.9-5.2.7-.2 1.5-.3 2.4-.3 3.3 0 6 2.5 6 5.5z" fill="currentColor"/></svg>';
+  document.head.append(h('style',{text:`
+.mp-ov{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px;background:#020a13d9}
+.mp-ov[hidden]{display:none}.mp-ov .card{width:min(440px,100%);max-height:100%;overflow:auto;box-sizing:border-box}.mp-ov .card.wide{width:min(760px,100%)}
+.mp-code{font-family:var(--font-d);font-size:60px;line-height:1;letter-spacing:.18em;color:var(--gold);margin:10px 0 4px;padding-left:.18em}
+.mp-code.sm{font-size:30px;margin:0;padding:0}
+.mp-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.mp-head h2{margin:0}.mp-head .btn{min-height:34px;padding:2px 12px}
+.mp-in{display:block;box-sizing:border-box;font:inherit;font-weight:700;font-size:30px;letter-spacing:.24em;text-transform:uppercase;text-align:center;width:100%;padding:10px;margin:12px 0 4px;border-radius:12px;border:1px solid var(--line);background:#0d2236;color:var(--ink)}
+.mp-seg{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}.mp-seg button{flex:1 1 0;max-width:110px;min-height:40px;border:1px solid var(--line);background:#0d2236;color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.mp-seg button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--gold-ink)}
+.mp-wait{position:absolute;left:50%;top:13%;transform:translateX(-50%);z-index:4;background:#07131fe6;border:1px solid #ffffff33;color:var(--ink);border-radius:999px;padding:.4em 1em;font-weight:700;font-size:max(12px,1.5cqw);white-space:nowrap;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}.mp-wait[hidden]{display:none}
+.mp-lab{margin:12px 0 0;font-weight:700}.mp-err{color:#ff8a8a;font-weight:600;min-height:1.2em;margin:6px 0 0}.mp-ov .actions{margin-top:14px}
+.mp-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;text-align:left}
+.mp-side h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mp-side h3 small{font-weight:600;color:var(--muted,#9fb3c8)}
+.mp-seat{display:flex;gap:4px;margin:0 0 4px}.mp-seat button{min-height:32px;border:1px solid var(--line);background:#0d2236;color:var(--ink);border-radius:8px;font:inherit;font-size:13px;cursor:pointer;padding:3px 6px}
+.mp-seat .s{flex:1 1 auto;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.mp-seat .s.open{color:var(--muted,#9fb3c8);font-style:italic}
+.mp-seat .s.me{border-color:var(--gold);color:var(--gold)}.mp-seat .s.cpu{color:#c4a7ff}.mp-seat .s.away{opacity:.55}
+.mp-seat .k,.mp-seat .c{flex:0 0 auto;font-size:11px;font-weight:700}.mp-seat button:disabled{cursor:default;opacity:.8}
+.mp-pick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(640px,96%);max-height:92%;overflow:auto;box-sizing:border-box;background:#07131ff2;border:1px solid var(--gold);border-radius:16px;padding:12px 14px;color:var(--ink)}
+.mp-pick[hidden]{display:none}.mp-pick h3{margin:0 0 8px;text-align:center}.mp-pick .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.mp-pick button{min-height:38px;line-height:1.15;border:1px solid var(--line);background:#0d2236;color:var(--ink);border-radius:10px;font:inherit;font-weight:700;text-align:left;padding:4px 8px;cursor:pointer}
+.mp-pick button small{display:block;font-weight:500;font-size:11px;color:var(--muted,#9fb3c8)}.mp-pick button:disabled{opacity:.4;cursor:default}
+.mp-on .bwr-wrap,.mp-on #introBwr{display:none!important}
+.mp-in.sm{font-size:22px;letter-spacing:.12em;margin:0;flex:1 1 auto;min-width:0}.mp-add{display:flex;gap:8px;margin:12px 0 0}.mp-add .btn{flex:0 0 auto}
+.mp-fl{margin:8px 0 0;text-align:left}.mp-fr{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}.mp-fr .who{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-fr .btn{min-height:34px;padding:2px 12px}.mp-fr small{color:var(--muted,#9fb3c8)}
+.mp-fr .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5b6b7a;margin-right:8px;vertical-align:middle}.mp-fr .dot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+.mp-inv{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;width:min(420px,94%);box-sizing:border-box;background:#0b1d2e;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;color:var(--ink);box-shadow:0 8px 30px #0008}
+.mp-inv[hidden]{display:none}.mp-inv p{margin:0}.mp-inv .actions{margin-top:10px}
+@media (max-width:560px){.mp-teams{grid-template-columns:1fr}}`}));
+  const ovEl=h('div',{class:'mp-ov',hidden:true,role:'dialog','aria-modal':'true','aria-label':'Play online'});document.body.append(ovEl);
+  const pill=h('div',{class:'mp-wait',hidden:true,role:'status'});$('stage').append(pill);
+  const pickEl=h('div',{class:'mp-pick',hidden:true,role:'dialog','aria-label':'Pick the bowler'});$('stage').append(pickEl);
+
+  /* ---- the connection: Phoenix channel messages over one WebSocket (protocol vsn 1.0.0) ---- */
+  function connect(){
+    if(!cfg||!room)return;closing=false;joined=false;checked=false;members={};topic='realtime:bc-'+room;
+    let s;try{s=new WebSocket(cfg.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(cfg.key)+'&vsn=1.0.0')}catch(e){retry();return}
+    ws=s;
+    s.onopen=()=>{if(ws!==s)return;tries=0;jref=String(++ref);
+      raw({topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{enabled:true,key:id},private:false}},ref:jref,join_ref:jref})};
+    s.onmessage=e=>{if(ws!==s)return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m&&typeof m==='object')recv(m)};
+    s.onclose=()=>{if(ws!==s)return;ws=null;joined=false;if(!closing)retry()};
+    s.onerror=()=>{};
+    clearInterval(hb);hb=setInterval(()=>raw({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}),25000);
+    clearInterval(pg);pg=setInterval(()=>{if(amHost&&joined&&pc%5===0)ctl({t:'ping'});pc++;watch()},2000);
+  }
+  function retry(){if(closing||!room)return;const d=Math.min(10000,1000*Math.pow(2,tries++));setTimeout(()=>{if(!closing&&room&&!ws)connect()},d)}
+  function raw(o){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}}
+  function push(p){raw({topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:p},ref:String(++ref),join_ref:jref})}
+  function send(m){m.s=++sent;m.f=id;out.push(m);if(out.length>3000)out.shift();if(joined)push(m);else pend.push(m)}
+  function ctl(m){m.s=0;m.f=id;if(joined)push(m)}
+  function recv(m){
+    const P0=m.payload||{};
+    if(m.event==='phx_reply'&&m.topic===topic&&m.ref===jref){
+      if(P0.status!=='ok'){fail('Could not join the room. Check your connection and try again.');return}
+      joined=true;raw({topic,event:'presence',payload:{type:'presence',event:'track',payload:{n:nm(),r:amHost?'host':'guest',v:V}},ref:String(++ref),join_ref:jref});
+      for(const x of pend.splice(0))push(x);
+      for(const f in got)ctl({t:'resend',to:f,a:got[f]+1});
+      if(amHost&&view0==='room')lobby('room');
+      return}
+    if(m.topic!==topic)return;
+    if(m.event==='broadcast'&&P0.event==='m'&&P0.payload&&typeof P0.payload==='object')msg(P0.payload);
+    else if(m.event==='presence_state')pres(P0,{});
+    else if(m.event==='presence_diff')pres(P0.joins||{},P0.leaves||{});
+    else if(m.event==='phx_error'||m.event==='phx_close'){const s=ws;ws=null;joined=false;try{s&&s.close()}catch(_){}if(!closing)retry()}
+  }
+  function pres(j,l){
+    if(typeof j!=='object'||typeof l!=='object')return;
+    for(const k in l)if(!(k in j))delete members[k];
+    for(const k in j)if(k!==id){const mt=j[k]&&Array.isArray(j[k].metas)&&j[k].metas[0];members[k]=mt&&typeof mt==='object'?mt:{};seen[k]=Date.now()}
+    // a new room whose code is already taken: pick another
+    if(amHost&&!checked){checked=true;if(R&&R.order.length<2&&Object.keys(members).some(k=>members[k].r==='host')){room=newCode();R.code=room;lobby('room');rejoin();return}}
+    if(!amHost&&!helloSent&&Object.keys(members).some(k=>members[k].r==='host')){helloSent=true;
+      send({t:'hello',n:nm(),team:team(findCountry(S.mine)),v:V});lobby('found')}
+    watch();
+  }
+  function rejoin(){const s=ws;ws=null;joined=false;if(s){s.onclose=null;try{s.close()}catch(_){}}connect()}
+  function msg(m){
+    if(m.f===id||typeof m.f!=='string'||m.f.length>12)return;
+    if(m.to&&m.to!==id)return;
+    heard=Date.now();silentAt=0;seen[m.f]=heard;
+    if(!m.s){
+      if(m.t==='resend'&&typeof m.a==='number'){for(const x of out)if(x.s>=m.a)push(x)}
+      else if(m.t==='bye')byeFrom(m.f);
+      return}
+    if(typeof m.s!=='number')return;
+    if(got[m.f]==null)got[m.f]=m.s-1;// the first we hear from them: earlier messages were before we joined
+    const g=got[m.f];if(m.s<=g||m.s>g+3000)return;
+    const B=box[m.f]||(box[m.f]={});B[m.s]=m;
+    while(B[got[m.f]+1]){const x=B[++got[m.f]];delete B[got[m.f]];try{handle(x)}catch(e){console.warn('MP',e)}}
+    if(Object.keys(B).length&&!gapT)gapT=setTimeout(()=>{gapT=0;for(const f in box)if(Object.keys(box[f]).length)ctl({t:'resend',to:f,a:got[f]+1})},1500);
+  }
+
+  /* ---- the room: two sides of 11 seats, kept by the host ---- */
+  const P=k=>R&&R.ppl[k];
+  function cap(s){// the side's captain: the one picked, or while they are away the first of that side who is here
+    if(!R)return null;const c=R.cap[s];if(c&&P(c)&&!P(c).away&&P(c).side===s)return c;
+    for(const k of R.order)if(P(k)&&P(k).side===s&&!P(k).away)return k;return null}
+  function seatCtl(s,i){const v=R.seats[s][i];if(v==='cpu')return{by:cap(s),cpu:1};if(v&&P(v)&&!P(v).away&&P(v).side===s)return{by:v,cpu:0};return{by:cap(s),cpu:0}}
+  const nameOf=k=>k===id?'You':clean(P(k)&&P(k).n,16)||'A friend';
+  const ctlName=(s,i)=>{const c=seatCtl(s,i);return c.cpu?'Computer':c.by?nameOf(c.by):'Nobody'};
+  const seatLabel=(s,i)=>{const v=R.seats[s][i];return v==='cpu'?'Computer':v&&P(v)?nameOf(v)+(P(v).away?' (away)':''):'Open seat'+(cap(s)===id?' · you':'')};
+  const hostName=()=>R?nameOf(R.host):'the host';
+  const sideCount=s=>R.order.filter(k=>P(k).side===s&&!P(k).away).length;
+  function hostInit(){
+    const t=team(findCountry(S.mine));
+    R={r:0,v:V,host:id,ov:OVS.includes(store.get('sc.mpov',5))?store.get('sc.mpov',5):5,st:'lobby',team:[t,null],cap:[null,null],
+      seats:[Array(11).fill(null),Array(11).fill(null)],kind:[KIND0.slice(),KIND0.slice()],ppl:{},order:[]};
+    addP(id,nm(),t,0);
+  }
+  function addP(k,n,t,side){
+    R.ppl[k]={n:clean(n,16),side,away:0,t:team(t)};R.order.push(k);
+    if(!R.cap[side]||!P(R.cap[side])||P(R.cap[side]).side!==side){R.cap[side]=k;if(side===1||!R.team[side])R.team[side]=sideTeam(side,t)}
+    const i=R.seats[side].indexOf(null);if(i>=0)R.seats[side][i]=k;
+  }
+  function sideTeam(side,t){t=team(t);const o=R.team[1-side];
+    if(o&&o.n===t.n){const c=BASE_COUNTRIES.find(c=>c.n!==o.n&&c.n===S.opp)||BASE_COUNTRIES.find(c=>c.n!==o.n);t=team(c)}return t}
+  function unseat(k){for(const s of[0,1])R.seats[s]=R.seats[s].map(v=>v===k?null:v)}
+  function dropP(k){unseat(k);const p=P(k);delete R.ppl[k];R.order=R.order.filter(x=>x!==k);
+    if(p)for(const s of[0,1])if(R.cap[s]===k)R.cap[s]=R.order.find(x=>P(x).side===s)||null}
+  function pub(){R.r++;send({t:'room',R:JSON.parse(JSON.stringify(R))});if(!ovEl.hidden&&view0==='room')lobby('room')}
+  // a change asked for by a player: the host checks it and tells everyone
+  function act(k,a,o){
+    if(!R||!P(k))return;const p=P(k),s=o.sd===1?1:0,i=o.i|0,in11=i>=0&&i<11;
+    if(R.st!=='lobby')return;
+    if(a==='sit'&&in11){const v=R.seats[s][i];if(v&&v!=='cpu'&&P(v))return;
+      if(p.side!==s)moveSide(k,s,false);R.seats[s][i]=k}
+    else if(a==='stand'&&in11){if(R.seats[s][i]===k)R.seats[s][i]=null}
+    else if(a==='cpu'&&in11){if(cap(s)!==k)return;const v=R.seats[s][i];if(v==='cpu')R.seats[s][i]=null;else if(!v||!P(v))R.seats[s][i]='cpu'}
+    else if(a==='kind'&&in11&&KINDS.includes(o.k)){if(R.seats[s][i]!==k&&cap(s)!==k)return;R.kind[s][i]=o.k}
+    else if(a==='side'){if(p.side===s)return;moveSide(k,s,true)}
+    else if(a==='ov'&&k===R.host&&OVS.includes(o.ov))R.ov=o.ov;
+    else return;
+    pub();
+  }
+  function moveSide(k,s,sit){const p=P(k);unseat(k);const old=p.side;p.side=s;
+    if(R.cap[old]===k)R.cap[old]=R.order.find(x=>x!==k&&P(x).side===old)||null;
+    if(!R.cap[s]||!P(R.cap[s])||P(R.cap[s]).side!==s){R.cap[s]=k;if(!R.team[s]||sideCount(s)<=1)R.team[s]=sideTeam(s,p.t)}
+    if(sit){const i=R.seats[s].indexOf(null);if(i>=0)R.seats[s][i]=k}}
+  // (sd: the side; s is taken by the message number)
+  function req(a,o){if(amHost)act(id,a,o||{});else send(Object.assign({t:'req',a},o||{}))}
+  function byeFrom(k){
+    if(R&&k===R.host){gone(hostName()+' closed the room.');return}
+    if(!amHost||!P(k))return;delete members[k];
+    if(R.st==='lobby')dropP(k);else P(k).away=1;
+    pub();watch();
+  }
+
+  // a shot or score from someone marked away, or for a ball already played here, is left over from a dropped
+  // connection: the captain played that ball instead
+  const stale=x=>live()&&!!R&&(!!(P(x.f)&&P(x.f).away)||Math.floor(x.n/1000)===(G.ii|0)&&x.n<curN());
+  function handle(x){
+    switch(x.t){
+      case'hello':if(!amHost)return;
+        if(x.v!==V){send({t:'nope',to:x.f,why:'You have a different version of the game from the host. Both of you reload the page and try again.'});return}
+        if(P(x.f)){P(x.f).away=0;pub();return}
+        if(R.st!=='lobby'){send({t:'nope',to:x.f,why:'That room is in the middle of a match. Ask the host to let you in after it.'});return}
+        if(R.order.length>=MAXP){send({t:'nope',to:x.f,why:'That room is full: 22 players.'});return}
+        addP(x.f,x.n,x.team,sideCount(1)<sideCount(0)||!R.cap[1]?1:0);pub();break;
+      case'req':if(amHost&&typeof x.a==='string')act(x.f,x.a,x);break;
+      case'room':{if(amHost)return;const hk=R?R.host:Object.keys(members).find(k=>members[k].r==='host');if(x.f!==hk)return;
+        if(!x.R||typeof x.R!=='object'||!x.R.ppl||!Array.isArray(x.R.order))return;if(R&&x.R.r<=R.r)return;R=x.R;if(live()&&P(id)&&P(id).away)G.mpWasAway=1;}
+        if(!ovEl.hidden&&(view0==='room'||view0==='found'))lobby('room');break;
+      case'start':if(!R||x.f!==R.host)return;if(x.R&&typeof x.R==='object')R=x.R;if(!P(id)){fail('The match started without you.');return}begin0(x);break;
+      case'lobby':if(!R||x.f!==R.host)return;if(x.R&&typeof x.R==='object')R=x.R;if(P(id))lobby('room');break;
+      case'end':if(R&&x.f===R.host)gone(clean(x.why,160)||'The match was ended.');break;
+      case'toss':if(G&&G.phase==='toss'&&!G.toss&&(x.res==='H'||x.res==='T')&&(x.call==='H'||x.call==='T')){
+        const c=x.side===mySide?x.call:x.call==='H'?'T':'H';G.toss={call:c,res:x.res,t0:gt};setComm('The toss',hostName()+' called '+(x.call==='H'?'heads':'tails'))}break;
+      case'order':if((x.o==='bat'||x.o==='bowl')&&(x.side===0||x.side===1)){tossOrder={o:x.o,side:x.side,by:x.f};tossGo()}break;
+      case'ball':{if(!x.D||typeof x.D!=='object'||typeof x.n!=='number'||Q[x.n])break;// the first delivery for a ball stands
+        const p=P(x.f);if(live()&&p&&Math.floor(x.n/1000)===(G.ii|0)&&p.side===bSide())break;// never from the batting side
+        Q[x.n]=x;break}
+      case'shot':if(typeof x.n==='number'&&x.D&&typeof x.D==='object'&&!stale(x)&&!shots[x.n])shots[x.n]=x;break;
+      case'snap':if(typeof x.n==='number'&&x.st&&typeof x.st==='object'){
+        // this device played that ball itself while it was cut off, and its seat went to the captain: the captain's ball stands
+        if(live()&&G.mpWasAway&&x.n===G.mpSnap&&Math.floor(x.n/1000)===(G.ii|0)&&x.f!==id){fixQ=x;break}
+        if(!stale(x)&&!snaps[x.n])snaps[x.n]=x}break;
+      case'bwr':if(typeof x.k==='string'&&Number.isInteger(x.seat)&&x.seat>=0&&x.seat<11&&bwrs[x.k]==null)bwrs[x.k]=x.seat;break;
+      case'nope':fail(clean(x.why,160)||'Could not join the room.');break;
+    }
+  }
+
+  /* ---- the match ---- */
+  function start(){
+    if(!amHost||R.st!=='lobby')return;
+    for(const k of R.order.slice())if(k!==id&&!members[k])dropP(k);
+    if(!sideCount(0)||!sideCount(1)){lobby('room','Each side needs at least one player.');return}
+    for(const s of[0,1])if(!R.team[s])R.team[s]=sideTeam(s,P(cap(s)).t);
+    R.st='match';R.r++;store.set('sc.mpov',R.ov);
+    const st={t:'start',R:JSON.parse(JSON.stringify(R)),gd:groundOf().id,pc:pitchOf().id};send(st);begin0(st);
+  }
+  function begin0(st){
+    mySide=P(id).side;const gd=GROUNDS.find(g=>g.id===st.gd)||groundOf(),pc=PITCHES.find(p=>p.id===st.pc)||pitchOf();
+    Q={};shots={};snaps={};bwrs={};tossOrder=null;lost=false;ovEl.hidden=true;view0='';document.body.classList.add('mp-on');
+    const ov=OVS.includes(+R.ov)?+R.ov:5;
+    ac();newMatch({TF:null,gd,pc,M:{stage:'toss',so:[],mp:{ov,me:team(R.team[mySide]),op:team(R.team[1-mySide]),side:mySide}}});try{enterFS()}catch(e){}
+    // a match that a message started has no tap to go full screen with: ask again on the next one
+    document.addEventListener('pointerdown',()=>{if(live())enterFS()},{once:true,capture:true});
+  }
+  const bSide=()=>G.inn===1?1-mySide:mySide;
+  const curN=()=>(G.ii|0)*1000+(G.mpK|0)+1;
+  const ovKey=()=>(G.ii|0)+':'+Math.floor(G.balls/6);
+  const bowlerSeat=()=>{const v=G&&bwrs[ovKey()];return typeof v==='number'?v:null};
+  // what this device does with the next ball: bat (it has the striker), bowl (it has this over's bowler) or watch
+  function role(){
+    if(!R||!live()||G.inn==null&&G.phase==='toss')return'watch';const bs=bSide();
+    if(bs===mySide){const c=seatCtl(bs,G.st|0);return c.by===id?(c.cpu?'cpubat':'bat'):'watch'}
+    const b=bowlerSeat();if(b==null)return'watch';const c=seatCtl(1-bs,b);return c.by===id?(c.cpu?'cpubowl':'bowl'):'watch'}
+  // called at the end of newMatch, every innings: the batting side's names go on the card
+  function begin(){
+    G.mpWait=null;G.mpSaid=0;G.mpK=0;G.mpBall=0;G.mpMode=null;G.mpReplay=0;G.mpCpu=0;G.mpBK='';G.mpCpuT=0;
+    if(!R||!G.roster||G.M.stage==='toss')return;const bs=bSide(),def=rosterFor(G.me.n);
+    G.roster=G.roster.map((n,i)=>{const v=R.seats[bs][i];if(v&&v!=='cpu'&&P(v))return v===id?nm()||n:clean(P(v).n,16)||def[i]||n;return i===0&&n===myName()&&v!==id?def[0]||n:n});
+  }
+  function tossOpenMP(){
+    G.phase='toss';$('intro').hidden=true;$('hitBtn').hidden=true;$('aim').hidden=true;$('bstyle').hidden=true;$('foot').hidden=true;
+    if(amHost){tossOpen();return}
+    const b=$('toss');b.textContent='';
+    b.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'Online · '+plural(G.overs,'over')+' · '+G.gd.n}),h('h2',{text:'The toss'}),
+      h('p',{text:G.me.n+' v '+G.op.n+'. '+hostName()+' calls heads or tails. The side that wins chooses: bat first or bowl first.'})));
+    setComm('The toss','Waiting for '+hostName()+' to call',true);b.hidden=false;placeOverlays();
+  }
+  function tossCalled(T){send({t:'toss',call:T.call,res:T.res,side:mySide})}
+  const chooser=()=>cap(mySide)===id;
+  function order(o){send({t:'order',o,side:mySide})}
+  function tossWait(face,won){
+    const b=$('toss');b.textContent='';const s=won?mySide:1-mySide,w=cap(s);
+    b.append(h('div',{class:'card toss'},h('p',{class:'tag',text:'It is '+face.toLowerCase()}),h('h2',{text:(won?G.me.n:G.op.n)+' won the toss'}),h('p',{text:'Waiting for '+(w?nameOf(w):'their captain')+' to choose: bat first or bowl first.'})));
+    setComm((won?G.me.n:G.op.n)+' won the toss','Waiting for '+(w?nameOf(w):'their captain'));G.mpTossWait=1;setTimeout(tossGo,0);
+  }
+  function tossGo(){
+    if(!tossOrder||!G||!G.mpTossWait)return;const T=tossOrder;tossOrder=null;G.mpTossWait=0;
+    const mine=T.side===mySide?T.o:T.o==='bat'?'bowl':'bat',wt=T.side===mySide?G.me.n:G.op.n;
+    newMatch({TF:null,gd:G.gd,pc:G.pc,M:{order:mine,stage:'main1',so:[],mp:G.M.mp,tossTxt:wt+' won the toss and chose to '+T.o+' first'}});
+  }
+  /* the bowler's device: the delivery goes to everyone; the ball is played here when the batter's shot comes back */
+  const canBowl=()=>{const r=role();return !live()||G.inn!==1||r==='bowl'};
+  function bowl(D){
+    if(live()&&G.inn===1&&!['bowl','cpubowl'].includes(role()))return;
+    const n=curN();G.mpWait={n,at:Date.now()};G.bm=null;const x={t:'ball',n,ii:G.ii|0,D:JSON.parse(JSON.stringify(D)),fl:G.field||'bal'};
+    Q[n]=x;send(x);setComm('You bowl to '+ctlName(bSide(),G.st|0),'Waiting for them to play it…');
+  }
+  function cpuBowl(){
+    const k=BOWLERS[G.bwr]?G.bwr:'pace',d=BOWLERS[k].d,bw=G.bw,r=Math.random;
+    bw.type=d[r()<.55?0:Math.floor(r()*d.length)];bw.line=r()<.6?1:r()<.5?0:2;bw.len=r()<.55?1:r()<.5?0:2;bw.xc=BLINE[bw.line][1];bw.dl=BLEN[bw.len][1];
+    bowl(bowlMake(bw,clamp(Math.abs(gauss())*.22,0,.95)));
+  }
+  function fixD(D){
+    const b=D.bw&&typeof D.bw==='object'?D.bw:(D.bw={type:'fast',line:1,len:1});
+    D.type=bwType(typeof b.type==='string'?b.type:'fast');
+    for(const k in D)if(typeof D[k]==='number'&&!Number.isFinite(D[k]))D[k]=0;
+    if(D.u&&!Array.isArray(D.u))D.u=null;return D;
+  }
+  // a field change from the bowler's side: walk the fielders there first
+  function fieldFrom(n){const x=Q[n];if(x&&x.fl&&x.fl!==G.field&&fieldOf(x.fl)){fieldUse(x.fl,true);return true}return false}
+  function tick(){
+    if(!R)return;
+    if(fixQ&&!G.mpBall&&G.phase==='ready'){if(fixQ.n===curN()-1){take(fixQ.st,1);diag.fixed++}delete snaps[fixQ.n];fixQ=null;G.mpWasAway=0}
+    pickSync();
+    if(G.inn===1&&!G.over){
+      const r=role();
+      if(r==='bowl'||r==='cpubowl')kindSync();
+      if(G.phase==='ready'&&!G.hold&&!G.paused&&!(G.walk&&G.walk.t0!=null&&gt-G.walk.t0<WALK_LEN)){
+        const n=curN();
+        if(G.mpWait&&G.mpWait.watch&&(r==='bowl'||r==='cpubowl')&&!Q[n])G.mpWait=null;// this device has just been handed the bowler
+        if(!G.mpWait&&r!=='bowl'&&r!=='cpubowl')G.mpWait={n,at:Date.now(),watch:1};
+        if(!G.mpWait&&r==='cpubowl'){if(!G.mpCpuT)G.mpCpuT=Date.now()+900;else if(Date.now()>G.mpCpuT&&!fieldBusy()){G.mpCpuT=0;cpuBowl()}}
+        if(G.mpWait){const x=shots[G.mpWait.n];
+          if(x&&!fieldFrom(x.n)){delete shots[x.n];delete Q[x.n];G.mpWait=null;G.mpShot=x;G.mpBall=x.n;G.mpMode='watch';G.mpSeat=null;G.mpCur=x.n;nextBall(fixD(x.D))}}
+      }
+    }
+    label();
+  }
+  function label(){
+    let w='';
+    if(live()&&!G.paused&&!G.over&&!G.hold&&G.M.stage!=='toss'&&['ready','runup','flight','after','intro','break'].includes(G.phase)){
+      const bs=bSide(),fs=1-bs,b=bowlerSeat(),c=cap(fs);
+      const bat=ctlName(bs,G.st|0);
+      if(b==null)w=bat+' batting · '+(c===id?'pick the bowler':(c?nameOf(c):'their captain')+' is picking the bowler…');
+      else w=bat+' batting · '+ctlName(fs,b)+' bowling';
+      if(G.phase==='after'&&G.mpSaid)w='Waiting for '+ctlName(bs,G.mpSeat!=null?G.mpSeat:G.st|0)+'…';
+    }
+    if(pill.textContent!==w)pill.textContent=w;if(pill.hidden!==!w)pill.hidden=!w;
+    // the big button says what this device does: only the bowler bowls and only the batter hits
+    if(live()&&!G.over){const r=role(),hb=$('hitBtn'),t=G.inn===1?(r==='bowl'?'BOWL':'WATCH'):(r==='bat'?'HIT':'WATCH');if(hb.textContent!==t)hb.textContent=t}
+  }
+  // the fielding captain picks this over's bowler: not the one who bowled the last over, and no more than a fifth of the overs each
+  function eligible(s){
+    const ii=G.ii|0,o=Math.floor(G.balls/6),last=bwrs[ii+':'+(o-1)],cnt=Array(11).fill(0),max=Math.max(1,Math.ceil(G.overs/5));
+    for(const k in bwrs)if(k.split(':')[0]===String(ii))cnt[bwrs[k]]++;
+    let ok=cnt.map((c,i)=>i!==last&&c<max);if(!ok.some(Boolean))ok=cnt.map((c,i)=>i!==last);
+    return{ok,cnt};
+  }
+  function pickSync(){
+    const show=live()&&G.inn===1&&!G.over&&G.M.stage!=='toss'&&(G.phase==='intro'||G.phase==='break'||G.phase==='ready')&&G.balls<G.maxBalls&&bowlerSeat()==null&&cap(mySide)===id;
+    if(show){const key=ovKey();
+      if(pickEl.dataset.k!==key){pickEl.dataset.k=key;pickAt=Date.now();pickEl.textContent='';const E=eligible(mySide),g=h('div',{class:'g'});
+        for(let i=0;i<11;i++){const c=seatCtl(mySide,i),kd=BOWLERS[R.kind[mySide][i]]||BOWLERS.pace;
+          g.append(h('button',{type:'button',disabled:!E.ok[i],onclick:e=>{e.stopPropagation();pick(i)}},(i+1)+'. '+seatLabel(mySide,i),h('small',{text:kd.n+(E.cnt[i]?' · '+plural(E.cnt[i],'over')+' bowled':'')})))}
+        pickEl.append(h('h3',{text:'Who bowls over '+(Math.floor(G.balls/6)+1)+'?'}),g)}
+      else if(Date.now()-pickAt>PICK){const E=eligible(mySide);pick(Math.max(0,E.ok.indexOf(true)))}
+    }else pickEl.dataset.k='';
+    if(pickEl.hidden===show)pickEl.hidden=!show;
+  }
+  function pick(i){const k=ovKey();if(bwrs[k]!=null)return;bwrs[k]=i;send({t:'bwr',k,seat:i});pickEl.hidden=true;pickEl.dataset.k=''}
+  // this device has the over: the panel shows that bowler's deliveries
+  function kindSync(){const k=ovKey();if(G.mpBK===k||!G.bw)return;G.mpBK=k;const s=bowlerSeat(),kd=R.kind[mySide][s];
+    G.bwr=BOWLERS[kd]?kd:'pace';if(!BOWLERS[G.bwr].d.includes(G.bw.type))G.bw.type=BOWLERS[G.bwr].d[0];renderBowl()}
+  function swingIn(){
+    const x=G.mpShot,sh=x&&x.sh&&typeof x.sh==='object'?x.sh:null;G.mpShot=null;
+    if(sh&&sh.hit&&!(sh.tl&&typeof sh.tl==='object'&&sh.sp))sh.hit=false;
+    G.shot=sh;if(sh&&x.b){G.bat.start=+x.b.s||0;G.bat.miss=!!x.b.m;G.bat.t0=gt}
+  }
+  // the batting side's devices at the crease: the one with the striker plays the ball, the rest wait for its shot
+  function batReady(){
+    if(G.paused||G.hold)return;
+    if(gt-G.pt<=(G.first?1.1:.55)+(G.walk?WALK_LEN-.2:0)||fieldBusy())return;
+    const n=curN(),r=role(),go=()=>{G.first=false;G.walk=null;G.mpSaid=0;G.mpBall=n;G.mpSeat=G.st|0};
+    if(r==='bat'||r==='cpubat'){
+      if(!joined){if(!G.mpSaid){G.mpSaid=1;setComm('Reconnecting…','Your ball waits until you are back')}return}
+      const s=shots[n];
+      // someone else already played this ball (the captain while this device was away, or the last batter before they
+      // went): play their shot and take their score; this device only decides it if their score never comes
+      if(s){if(fieldFrom(n))return;delete shots[n];delete Q[n];go();G.mpMode='watch';G.mpShot=s;G.mpFrom=s.f;diag.took++;nextBall(fixD(s.D));return}
+      const x=Q[n];
+      if(!x){if(!G.mpSaid){G.mpSaid=1;setComm(bowlerSeat()==null?'Waiting for the bowler':ctlName(1-bSide(),bowlerSeat())+' to bowl','Waiting for the next ball…')}return}
+      if(fieldFrom(n))return;
+      delete Q[n];go();G.mpMode='bat';G.mpReplay=0;G.mpCpu=r==='cpubat';nextBall(fixD(x.D));
+    }else{
+      const s=shots[n];if(!s||fieldFrom(n))return;
+      delete shots[n];delete Q[n];go();G.mpMode='watch';G.mpShot=s;G.mpFrom=s.f;nextBall(fixD(s.D));
+    }
+  }
+  // the ball reaches the batter: a watcher plays the shot that came in, the computer plays its own
+  function runIn(){if(G.mpMode==='watch'||G.mpReplay)swingIn();else if(G.mpCpu){G.bw=G.bw||{last:[]};cpuSwing()}}
+  const canSwing=()=>!live()||G.inn===1||(G.mpMode==='bat'&&!G.mpCpu&&!G.mpReplay);
+  function shot(){
+    const n=G.mpBall;if(!n||G.mpMode!=='bat'||G.mpReplay||G.mpShotN===n)return;G.mpShotN=n;
+    send({t:'shot',n,D:JSON.parse(JSON.stringify(G.del)),sh:G.shot?JSON.parse(JSON.stringify(G.shot)):null,b:{s:G.bat.start,m:G.bat.miss}});
+  }
+  const KEYS=['runs','wk','balls','overBalls','overRuns','bouncers','freeHit','st','ns','nextBat'];
+  function state(){const o={};for(const k of KEYS)o[k]=G[k];o.ext=G.ext;o.bt=G.bt;o.thisOver=G.thisOver;o.overQ=G.overQ;o.stats=G.stats;return JSON.parse(JSON.stringify(o))}
+  function after(){
+    const n=G.mpBall;if(!n)return true;
+    const done=()=>{G.mpK=(G.mpK|0)+1;G.mpBall=0;G.mpMode=null;G.mpFrom=null;G.mpReplay=0;G.mpCpu=0;G.mpShot=null;G.mpCur=0;G.mpSaid=0};
+    if(G.mpMode==='bat'){if(G.mpSnap!==n){G.mpSnap=n;diag.snaps++;send({t:'snap',n,st:state()})}done();return true}
+    const x=snaps[n];
+    if(!x){
+      // the batter who played it has gone and this device now has their seat: its own score for the ball stands
+      if(G.inn!==1&&G.mpSeat!=null&&seatCtl(mySide,G.mpSeat).by===id&&!(G.mpFrom&&members[G.mpFrom])){G.mpSnap=n;diag.took++;send({t:'snap',n,st:state()});done();return true}
+      if(!G.mpSaid){G.mpSaid=1;setComm('Waiting for '+ctlName(bSide(),G.mpSeat!=null?G.mpSeat:G.st|0),'The ball is still being played on their screen')}return false}
+    delete snaps[n];take(x.st);done();return true;
+  }
+  // the batter's score wins; a difference is counted (the devices should never disagree)
+  const js=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
+  function take(s,quiet){
+    const mine=state(),bad=[];if(!quiet)diag.balls++;
+    for(const k of KEYS.concat(['ext','thisOver']))if(js(mine[k])!==js(s[k]))bad.push(k);
+    if(Array.isArray(s.bt))mine.bt.forEach((b,i)=>{const o=s.bt[i]||{};for(const f in Object.assign({},b,o))if(js(b[f])!==js(o[f]))bad.push('bt.'+f)});
+    if(bad.length&&!quiet){diag.miss++;diag.keys.push(bad.join('+'))}
+    for(const k of KEYS){const v=s[k];if(typeof v==='number'&&Number.isFinite(v))G[k]=v;else if(typeof v==='boolean')G[k]=v}
+    if(s.ext&&typeof s.ext==='object')G.ext={wd:+s.ext.wd||0,nb:+s.ext.nb||0};
+    if(Array.isArray(s.bt)&&s.bt.length===11)G.bt=s.bt.map((b,i)=>{const o={n:i+1,out:null};if(b&&typeof b==='object')for(const k in b){const v=b[k];if(k!=='n'&&(typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean'||typeof v==='string'&&v.length<6))o[k]=v}return o});
+    if(Array.isArray(s.thisOver))G.thisOver=s.thisOver.slice(0,12).map(o=>({t:clean(o&&o.t,4),c:clean(o&&o.c,2)}));
+    if(typeof s.overQ==='number')G.overQ=s.overQ;
+    G.st=clamp(G.st|0,0,10);G.ns=clamp(G.ns|0,0,10);setHUD();renderDots();
+  }
+  /* ---- the result, the next match, people who have gone ---- */
+  function result(box){
+    const a=box.querySelector('.actions');if(!a)return;a.textContent='';const note=h('p',{class:'note'});
+    if(amHost&&!lost)a.append(h('button',{class:'btn primary',type:'button',onclick:()=>{R.st='lobby';for(const k of R.order.slice())if(k!==id&&(!members[k]||P(k).away))dropP(k);R.r++;send({t:'lobby',R:JSON.parse(JSON.stringify(R))});lobby('room')}},'Back to the room'));
+    a.append(h('button',{class:'btn',type:'button',onclick:()=>leaveMatch()},'Home'),h('button',{class:'btn',type:'button',onclick:()=>cmOpen()},'Commentary'));
+    a.after(note);note.textContent=lost?'The room has closed.':amHost?'Take everyone back to the room to change seats and play again.':'Waiting for '+hostName()+' to start another match.';
+  }
+  // the room has gone (the host left, or lost touch): say so
+  function gone(why){
+    if(lost)return;lost=true;closeRoom();pickEl.hidden=true;
+    if(live()&&!G.over){openPause('Match over',why+' The match is over and will not be saved.');$('resumeBtn').hidden=true;$('restartBtn').hidden=true}
+    else if(live()&&G.over){const n=$('result').querySelector('.note');if(n)n.textContent=why}
+    else if(!ovEl.hidden)fail(why);
+  }
+  function end(why){send({t:'end',why});gone(why)}
+  function watch(){
+    if(!room||lost||!R)return;const now=Date.now();
+    if(amHost){let ch=false;
+      for(const k of R.order.slice()){const p=P(k);if(!p||k===id)continue;
+        if(members[k]){if(p.away){p.away=0;ch=true}}
+        else if(!p.away&&now-(seen[k]||(seen[k]=now))>(R.st==='match'?AWAY:6000)){if(R.st==='lobby')dropP(k);else p.away=1;ch=true}}
+      if(ch)pub();
+      if(R.st==='match'&&live()&&!G.over)for(const s of[0,1])if(!cap(s)){end('Everyone on '+R.team[s].n+' has left.');return}
+    }else{
+      if(members[R.host])seen.h=now;else if(now-(seen.h||(seen.h=now))>GRACE){gone('Lost touch with '+hostName()+'.');return}
+      if(live()&&!G.over&&!G.paused&&heard&&now-heard>SILENT&&!silentAt){silentAt=now;openPause('Waiting for the room','No word from the others for a while. Keep waiting, or leave the match.')}
+    }
+  }
+
+  /* ---- friends: a code each, requests, who has the game open, invites into a room (supabase/migrations/*_friends.sql).
+     Uses the score server's anonymous account. Starts only once the player opens Friends; sent: the nickname. ---- */
+  let fCode=store.get('sc.fcode',null),fList=null,fMsg='',fT=0,fBeat=0,inv=null,ib=null,ibTries=0,ibAt=0,lastInv=null;
+  const rpc=(fn,body)=>NET.call('/rest/v1/rpc/'+fn,{method:'POST',auth:1,body:body||{}});
+  const invEl=h('div',{class:'mp-inv',hidden:true,role:'alertdialog','aria-live':'assertive'});document.body.append(invEl);
+  const noteEl=h('div',{class:'mp-inv',hidden:true,role:'status'});document.body.append(noteEl);let noteT=0;
+  function toast(t){if(view==='match')return;noteEl.textContent=t;noteEl.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{noteEl.hidden=true},6000)}
+  async function fHello(){try{const j=await rpc('bc_hello',{p_nick:nm()||'Player'});if(j&&j.code){if(fCode!==j.code){fCode=j.code;store.set('sc.fcode',fCode)}fStart()}return true}catch(e){return false}}
+  async function fLoad(){try{const j=await rpc('bc_friend_list');if(Array.isArray(j)){fList=j.map(x=>({code:clean(x.code,8),nick:clean(x.nick,16)||'A friend',state:x.state,on:!!x.online}));if(view0==='friends')lobby('friends')}}catch(e){}}
+  // while the game is open: say so every minute (the green dot), and listen to this player's own inbox
+  function fStart(){
+    if(!fBeat)fBeat=setInterval(()=>{if(!document.hidden)fHello()},60000);
+    if(!ib)inboxOpen();
+  }
+  async function inboxOpen(){
+    const tok=await NET.token(),u=NET.uid;if(!tok||!u||!cfg)return;
+    let s;try{s=new WebSocket(cfg.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(cfg.key)+'&vsn=1.0.0')}catch(e){return}
+    ib=s;ibAt=Date.now();const tp='realtime:bcu-'+u;let hbI=0;
+    s.onopen=()=>{ibTries=0;s.send(JSON.stringify({topic:tp,event:'phx_join',ref:'1',join_ref:'1',payload:{config:{broadcast:{self:false},presence:{enabled:false},private:true},access_token:tok}}));
+      hbI=setInterval(()=>{try{s.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'h'}))}catch(e){}
+        if(Date.now()-ibAt>50*60000){try{s.close()}catch(e){}}},25000)};// the sign-in lasts an hour: rejoin with a fresh one
+    s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m||m.topic!==tp||m.event!=='broadcast')return;const x=m.payload&&m.payload.payload;if(x&&typeof x==='object')inboxGot(x)};
+    s.onclose=()=>{clearInterval(hbI);if(ib===s){ib=null;setTimeout(()=>{if(!ib)inboxOpen()},Math.min(60000,2000*Math.pow(2,ibTries++)))}};
+    s.onerror=()=>{};
+  }
+  function inboxGot(x){
+    if(x.t==='invite'&&/^[A-HJ-NP-Z2-9]{5}$/.test(x.room||'')){inv={n:clean(x.n,16)||'A friend',room:x.room,at:Date.now()};invShow()}
+    else if(x.t==='ask'){if(view0!=='friends')toast(clean(x.n,16)+' wants to be friends. Open Play online, then Friends.');fLoad()}
+    else if(x.t==='friend')fLoad();
+  }
+  // an invite pops up unless a match is on (then it waits until the match is over); it lasts two minutes
+  function invShow(){
+    if(!inv||Date.now()-inv.at>120000){inv=null;invEl.hidden=true;return}
+    if(view==='match'||(room&&inv.room===room)){invEl.hidden=true;return}
+    const I=inv;invEl.textContent='';
+    invEl.append(h('p',{},h('b',{text:I.n}),' invites you to play in room '+I.room+'.'),
+      h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>{inv=null;invEl.hidden=true;if(room)closeRoom();R=null;ac();joinRoom(I.room)}},'Join'),
+        h('button',{class:'btn',type:'button',onclick:()=>{inv=null;invEl.hidden=true}},'Not now')));
+    invEl.hidden=false;
+  }
+  setInterval(()=>{if(inv)invShow()},2000);
+  function fixCode(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length===7&&v.startsWith('BC'))v=v.slice(2);return /^[A-HJ-NP-Z2-9]{5}$/.test(v)?'BC-'+v:null}
+  async function fDo(fn,body,ok){fMsg='';const r=await rpc(fn,body).catch(()=>'error');fMsg=ok(r)||'';await fLoad();if(view0==='friends')lobby('friends')}
+  function friendsView(c,err){
+    if(!NET||!NET.on){c.append(h('h2',{text:'Friends'}),h('p',{text:'Friends need the score server.'}));return}
+    const back=()=>{clearInterval(fT);fT=0;if(room&&R&&P(id))lobby('room');else lobby('menu')};
+    const A=(...b)=>h('div',{class:'actions'},...b);
+    c.append(h('h2',{text:'Friends'}));
+    if(!fCode){
+      c.append(h('p',{text:'Get your friend code, send it to your friends, and add theirs. Friends see your nickname and when you have the game open, and can invite you into their room.'}),
+        h('p',{class:'mp-err',role:'status',text:err||''}),
+        A(h('button',{class:'btn primary',type:'button',onclick:async e=>{e.target.disabled=true;if(await fHello()){fLoad();lobby('friends')}else lobby('friends','Could not reach the server. Check your connection and try again.')}},'Get my friend code'),h('button',{class:'btn',type:'button',onclick:back},'Back')));
+      return}
+    if(fList==null)fLoad();
+    if(!fT)fT=setInterval(()=>{if(view0==='friends')fLoad();else{clearInterval(fT);fT=0}},15000);
+    const me=h('div',{class:'mp-head'},h('span',{text:'Your code'}),h('span',{class:'mp-code sm',text:fCode}));
+    if(navigator.clipboard)me.append(h('button',{class:'btn',type:'button',onclick:e=>{navigator.clipboard.writeText(fCode).then(()=>{e.target.textContent='Copied'}).catch(()=>{})}},'Copy'));
+    const inp=h('input',{class:'mp-in sm',type:'text',maxlength:'8',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Your friend’s code',placeholder:'BC-XXXXX'});
+    const add=()=>{const v=fixCode(inp.value);if(!v){fMsg='Friend codes look like BC-7K3Q9.';lobby('friends');return}
+      fDo('bc_friend_add',{p_code:v},r=>({asked:'Request sent. You will be friends when they say yes.',friends:'You are now friends.',already:'You have already added them.',self:'That is your own code.',not_found:'No player has that code. Check it with your friend.',full:'You have too many friends and requests.',no_player:'Try again in a moment.'})[r]||'Could not add them. Check your connection.')};
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')add()});
+    c.append(me,h('div',{class:'mp-add'},inp,h('button',{class:'btn primary',type:'button',onclick:add},'Add friend')),h('p',{class:'mp-err',role:'status',text:err||fMsg||''}));
+    const L=h('div',{class:'mp-fl'}),inRoom=room&&R&&P(id)&&R.st==='lobby';
+    const rows=fList||[];
+    if(!rows.length)L.append(h('p',{class:'note',text:fList?'No friends yet. Send your code to a friend, or add theirs.':'Loading…'}));
+    for(const f of rows){
+      const r=h('div',{class:'mp-fr'}),who=h('span',{class:'who'},h('i',{class:'dot'+(f.on?' on':''),'aria-label':f.on?'Online':'Offline'}),h('b',{text:f.nick}),h('small',{text:' '+f.code}));
+      r.append(who);
+      if(f.state==='friend'){
+        if(inRoom)r.append(h('button',{class:'btn primary',type:'button',disabled:!f.on,title:f.on?'':'They do not have the game open',onclick:e=>{e.target.disabled=true;fDo('bc_invite',{p_code:f.code,p_room:room},x=>x==='sent'?'Invite sent to '+f.nick+'.':'Could not send the invite.')}},'Invite'));
+        r.append(h('button',{class:'btn',type:'button','aria-label':'Remove '+f.nick,onclick:()=>{if(r.dataset.sure){fDo('bc_friend_remove',{p_code:f.code},()=>f.nick+' is no longer a friend.')}else{r.dataset.sure=1;r.lastChild.textContent='Sure?'}}},'Remove'));
+      }else if(f.state==='asks'){
+        r.append(h('button',{class:'btn primary',type:'button',onclick:()=>fDo('bc_friend_answer',{p_code:f.code,p_yes:true},x=>x==='friends'?'You are now friends with '+f.nick+'.':'')},'Accept'),
+          h('button',{class:'btn',type:'button',onclick:()=>fDo('bc_friend_answer',{p_code:f.code,p_yes:false},()=>'')},'Decline'));
+        who.append(h('small',{text:' wants to be friends'}));
+      }else{
+        who.append(h('small',{text:' · waiting for a yes'}));
+        r.append(h('button',{class:'btn',type:'button',onclick:()=>fDo('bc_friend_remove',{p_code:f.code},()=>'Request taken back.')},'Cancel'));
+      }
+      L.append(r)}
+    c.append(L,A(h('button',{class:'btn',type:'button',onclick:back},inRoom?'Back to the room':'Back')),
+      h('p',{class:'note',text:'Friends see your nickname, and a green dot when you have the game open. '+(inRoom?'Invite an online friend and it pops up on their screen.':'Make a room to invite friends into it.')}));
+  }
+  // a friend code from an earlier visit: be online for friends straight away
+  setTimeout(function go(){if(!fCode||!cfg)return;if(NET&&NET.on)fHello();else setTimeout(go,1500)},1500);
+  /* ---- the lobby ---- */
+  function seatRow(s,i){
+    const v=R.seats[s][i],p=v&&v!=='cpu'?P(v):null,mine=v===id,capt=cap(s)===id,kd=R.kind[s][i],B=BOWLERS[kd]||BOWLERS.pace,lob=R.st==='lobby';
+    const lab=(i+1)+'. '+(v==='cpu'?'Computer':p?(mine?'You':clean(p.n,16)||'A friend')+(R.cap[s]===v?' ★':''):'Open seat');
+    const main=h('button',{type:'button',class:'s'+(v==='cpu'?' cpu':p?'':' open')+(mine?' me':'')+(p&&p.away?' away':''),disabled:!lob||(p&&!mine),
+      'aria-label':lab+(mine?': tap to leave this seat':!p?': tap to sit here':''),onclick:()=>req(mine?'stand':'sit',{sd:s,i})},lab);
+    const kb=h('button',{type:'button',class:'k',disabled:!lob||!(mine||capt),'aria-label':'Bowls '+B.n+(mine||capt?': tap to change':''),
+      onclick:()=>req('kind',{sd:s,i,k:KINDS[(KINDS.indexOf(kd)+1)%3]})},B.b);
+    const row=h('div',{class:'mp-seat'},main,kb);
+    if(capt&&lob&&(!p||v==='cpu'))row.append(h('button',{type:'button',class:'c','aria-label':v==='cpu'?'Take this seat back from the computer':'Give this seat to the computer',onclick:()=>req('cpu',{sd:s,i})},v==='cpu'?'Open':'CPU'));
+    return row;
+  }
+  function lobby(k,err){
+    view0=k;ovEl.textContent='';ovEl.hidden=false;pickEl.hidden=true;
+    const c=h('div',{class:'card'}),A=(...b)=>h('div',{class:'actions'},...b),B=(t,f,p,dis)=>h('button',{class:'btn'+(p?' primary':''),type:'button',disabled:!!dis,onclick:f},t);
+    if(k==='menu'){
+      c.append(h('h2',{text:'Play online'}),h('p',{text:'Make a room and send its code to your friends, or type in the code a friend sent you. Up to 11 people a side: each plays their own cricketers.'+(nm()?' You play as '+nm()+'.':'')}),
+        A(B('Make a room',()=>hostRoom(),1),B('Join with a code',()=>lobby('join')),NET&&NET.on?B('Friends',()=>lobby('friends')):null,B('Cancel',()=>leave())),
+        h('p',{class:'note',text:'Everyone needs to be online. Online matches are not saved to your records.'}));
+    }else if(k==='room'&&R&&P(id)){
+      c.className='card wide';const me=P(id),host=amHost;
+      const head=h('div',{class:'mp-head'},h('h2',{text:host?'Your room':hostName()+'’s room'}),h('span',{class:'mp-code sm','aria-label':'Room code '+(room||'').split('').join(' '),text:room||''}));
+      if(navigator.clipboard)head.append(h('button',{class:'btn',type:'button',onclick:e=>{navigator.clipboard.writeText(room).then(()=>{e.target.textContent='Copied'}).catch(()=>{})}},'Copy code'));
+      c.append(head);
+      if(host){const seg=h('div',{class:'mp-seg',role:'group','aria-label':'Match length'});
+        for(const o of OVS)seg.append(h('button',{type:'button','aria-pressed':String(o===R.ov),onclick:()=>req('ov',{ov:o})},plural(o,'over')));
+        c.append(h('p',{class:'mp-lab',text:'Match length'}),seg)}
+      else c.append(h('p',{text:plural(R.ov,'over')+' each. '+hostName()+' starts the match.'}));
+      const T=h('div',{class:'mp-teams'});
+      for(const s of[0,1]){const t=R.team[s],cp=cap(s);
+        const col=h('div',{class:'mp-side'},h('h3',{},t?badge(t,'sm'):'',t?t.n:'Waiting for a player',h('small',{text:cp?'captain '+nameOf(cp):''})));
+        for(let i=0;i<11;i++)col.append(seatRow(s,i));T.append(col)}
+      c.append(T,h('p',{class:'note',text:'Tap an open seat to play it, and the button beside it to choose how that seat bowls. Empty seats are played by the captain (★); a captain can give a seat to the computer.'}),
+        h('p',{class:'mp-err',role:'status',text:err||''}),
+        A(host?B('Start match',()=>start(),1,!(sideCount(0)&&sideCount(1))):null,NET&&NET.on?B('Invite friends',()=>lobby('friends')):null,B('Switch side',()=>req('side',{sd:1-me.side})),B('Leave',()=>leave())),
+        h('p',{class:'note',text:R.order.length+' of '+MAXP+' players. '+(host?'Send the code to your friends.':'')}));
+    }else if(k==='join'){
+      const inp=h('input',{class:'mp-in',type:'text',maxlength:'5',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Room code',placeholder:'CODE'}),er=h('p',{class:'mp-err',role:'status',text:err||''});
+      const go=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{5}$/.test(v)){er.textContent='Room codes are five letters and numbers.';return}joinRoom(v)};
+      inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});
+      c.append(h('h2',{text:'Join a room'}),h('p',{text:'Type the five-letter code your friend sent you.'}),inp,er,A(B('Join',go,1),B('Back',()=>{leave();lobby('menu')})));
+      setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+    }else if(k==='joining'||k==='found'||k==='room'){
+      c.append(h('p',{class:'tag',text:'Room '+(room||'')}),h('h2',{text:k==='joining'?'Joining…':amHost?'Opening the room…':'Found the room'}),h('p',{text:k==='joining'?'Looking for room '+room+'.':'Getting your seat…'}),A(B('Cancel',()=>leave())));
+    }else if(k==='friends'){
+      friendsView(c,err);
+    }else if(k==='error'){
+      c.append(h('h2',{text:'Online play'}),h('p',{class:'mp-err',text:err}),A(B('Try again',()=>{leave();lobby('menu')},1),B('Close',()=>leave())));
+    }
+    ovEl.append(c);
+  }
+  function fail(t){closeRoom();lobby('error',t)}
+  function hostRoom(){closeRoom();room=newCode();amHost=true;reset();hostInit();R.code=room;lobby('room');connect()}
+  function joinRoom(code){closeRoom();room=code;amHost=false;reset();lobby('joining');connect();
+    joinT=setTimeout(()=>{if(!amHost&&!helloSent)fail('No one is in room '+code+'. Check the code with your friend, and that their room is still open.')},8000)}
+  function reset(){out=[];pend=[];sent=0;got={};box={};Q={};shots={};snaps={};bwrs={};R=null;members={};seen={};helloSent=false;lost=false;silentAt=0;tossOrder=null;heard=Date.now()}
+  function closeRoom(){
+    if(ws&&joined)ctl({t:'bye'});closing=true;clearInterval(hb);clearInterval(pg);clearTimeout(joinT);clearTimeout(gapT);gapT=0;
+    const s=ws;ws=null;joined=false;if(s){try{s.close()}catch(e){}}room=null;amHost=false;
+  }
+  function leave(){closeRoom();R=null;ovEl.hidden=true;ovEl.textContent='';view0='';pill.hidden=true;pickEl.hidden=true;document.body.classList.remove('mp-on')}
+  function open(){if(!cfg)return;ac();lobby('menu')}
+  addEventListener('pagehide',()=>{if(room&&joined)ctl({t:'bye'})});
+  fetch('backend.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(j&&/^https?:\/\/[^\s]+$/.test(j.url||'')&&typeof j.publishableKey==='string'&&j.publishableKey&&j.online!==false){cfg={url:j.url.replace(/\/+$/,''),key:j.publishableKey};if(view==='home')renderHome()}
+  }).catch(()=>{});
+  return{get on(){return !!cfg},tile:()=>{ICON.mp=SVG;return tile('','mp','Play online','With friends: up to 11 a side, make a room or join with a code',open)},
+    canBowl,begin,tossOpen:tossOpenMP,tossCalled,order,tossWait,chooser,bowl,tick,swingIn,batReady,runIn,canSwing,shot,after,result,leave,open,role,
+    get diag(){return diag},get ws(){return ws},get R(){return R},get id(){return id},
+    // for the tests: the connection drops without a goodbye, then comes back
+    drop(){const s=ws;ws=null;joined=false;if(s){s.onclose=null;s.onmessage=null;try{s.close()}catch(e){}}},back(){if(!ws&&room)connect()}};
+})();
+/*MP:END*/
 /* Winning celebration: fireworks with launch whooshes, booms and crackles. */
 function fireworks(){
   const ts=[.1,.7,1.3,1.9,2.5,3.1,3.8],pal=[['#ffc83d','#fff3c4'],['#4cc9f0','#ffffff'],['#ff5d5d','#ffc83d'],['#3ddc97','#ffffff'],['#c4a7ff','#4cc9f0'],['#ff9933','#ffffff']];
@@ -4107,7 +4714,7 @@ function renderHome(){
     ...(typeof renderPlayer==='function'?[tile('','player','My player',playerLine(),()=>show('player'))]:[]),
     tile('','locker','Locker',fmtNum(ECO.coins)+' coins · '+tierOf(ECO.rating).n,()=>show('locker')),
     tile('','board','Leaderboard','Top scores, wins and sixes',()=>show('board')),
-    tile('','gear','Settings','Replays, camera shake, controls',()=>show('settings')));
+    tile('','gear','Settings','Replays, camera shake, controls',()=>show('settings')));if(MP&&MP.on)m.children[0].after(MP.tile());
 }
 /* settings: each one a pair of buttons, saved on this device */
 const SETTINGS=[
